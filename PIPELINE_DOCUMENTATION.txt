@@ -1,0 +1,381 @@
+================================================================================
+PANCREAS CT - CLINICAL 3D VISUALIZATION PLATFORM
+Step-by-Step Pipeline: From Raw NIfTI Files to Interactive Web Application
+================================================================================
+
+
+================================================================================
+1. RAW INPUT DATA
+================================================================================
+
+Source: Medical Segmentation Decathlon - Task07_Pancreas
+Location: D:\PhD\MICCAI\Panceras 281\Task07_Pancreas\Task07_Pancreas
+
+Structure:
+  Task07_Pancreas/
+  ├── dataset.json            Metadata (name, labels, modality, license)
+  ├── imagesTr/               281 training CT volumes
+  │   ├── pancreas_001.nii.gz
+  │   ├── pancreas_002.nii.gz
+  │   └── ...
+  ├── labelsTr/               281 corresponding segmentation masks
+  │   ├── pancreas_001.nii.gz
+  │   └── ...
+  └── imagesTs/               139 test CT volumes (no labels)
+
+File Format: NIfTI (.nii.gz)
+  - Gzip-compressed NIfTI-1 format
+  - Standard neuroimaging/medical imaging volumetric format
+  - Contains: 3D voxel array + affine transformation matrix + header metadata
+  - Header stores: voxel dimensions (mm), data type, orientation
+
+CT Volume (imagesTr):
+  - Shape: typically 512 x 512 x Z (Z varies per patient, e.g., 110 slices)
+  - Voxel values: Hounsfield Units (HU), range ~ -1024 to +3071
+  - Voxel spacing: e.g., 0.645 x 0.645 x 2.5 mm (varies per scan)
+  - Represents: X-ray attenuation of tissue at each voxel
+
+Label Volume (labelsTr):
+  - Shape: identical to corresponding CT volume
+  - Voxel values: integer labels
+      0 = Background (no annotation)
+      1 = Pancreas (normal parenchyma)
+      2 = Pancreatic Tumor (cancerous tissue)
+  - Size: much smaller than CT (~16-59 KB vs 20-52 MB) because mostly zeros
+
+
+================================================================================
+2. DATA LOADING (Python - nibabel)
+================================================================================
+
+Library: nibabel (Neuroimaging in Python)
+Function: load_nifti()
+
+Step 2.1 - File Reading:
+  - User selects a case from the sidebar dropdown OR uploads .nii.gz files
+  - The .nii.gz file bytes are stored in Streamlit session state
+  - Written to a temporary file (nibabel requires a file path)
+  - nibabel.load() reads the NIfTI header and memory-maps the data
+
+Step 2.2 - Data Extraction:
+  - img.get_fdata() returns the 3D numpy array (float64)
+  - img.header.get_zooms()[:3] returns voxel spacing in mm (e.g., 0.645, 0.645, 2.5)
+  - The affine matrix encodes the mapping from voxel indices to world coordinates (mm)
+
+Step 2.3 - Label Preprocessing:
+  - Label data is rounded to integers: np.round(data).astype(np.int16)
+  - This ensures clean label boundaries (no floating-point interpolation artifacts)
+
+Step 2.4 - Label Map Resolution:
+  - Auto-detect: if max label <= 2 -> Task07 Pancreas preset (2 labels)
+                  if max label > 2  -> FLARE Multi-organ preset (13 labels)
+  - Each label ID is mapped to: name, RGB color, hex color, clinical description
+
+Result: Two numpy arrays (CT float64, Labels int16) + voxel spacing tuple
+
+
+================================================================================
+3. VOLUMETRIC MEASUREMENTS (Python - numpy)
+================================================================================
+
+Function: compute_label_stats()
+
+For each unique label (excluding background=0):
+
+Step 3.1 - Volume Calculation:
+  - Count voxels: mask = (label_data == label_id), count = mask.sum()
+  - Voxel volume: voxel_spacing[0] * voxel_spacing[1] * voxel_spacing[2] (mm^3)
+  - Total volume: count * voxel_volume / 1000 (converts mm^3 to cm^3)
+  - 1 cm^3 = 1 mL (clinically useful unit)
+
+Step 3.2 - Bounding Box and Extent:
+  - np.argwhere(mask) returns all voxel coordinates where label is present
+  - min/max along each axis * voxel_spacing = bounding box in mm
+  - Extent = max - min along each axis (physical size of the structure)
+  - Max diameter = largest extent dimension
+
+Step 3.3 - Centroid:
+  - Mean of all voxel coordinates * voxel_spacing = center of mass in mm
+  - Used to compute distance between tumor and pancreas centroids
+
+Result: Per-label dict with volume_cm3, max_diameter_mm, extent_mm, centroid_mm, voxel count
+
+
+================================================================================
+4. 3D SURFACE MESH EXTRACTION (Python - PyVista/VTK)
+================================================================================
+
+Library: PyVista (Python wrapper for VTK - Visualization Toolkit)
+Function: extract_meshes_vtk()
+Pipeline: Identical to 3D Slicer's internal surface extraction
+
+Step 4.1 - VTK Grid Construction:
+  - pv.ImageData(dimensions=shape+1, spacing=voxel_sizes)
+  - Creates a structured grid where each cell holds a label value
+  - grid.cell_data["labels"] = label_data.flatten(order="F")
+  - Fortran order flattening to match VTK's expected memory layout
+
+Step 4.2 - Label Isolation (Thresholding):
+  - grid.threshold(value=(label_id, label_id), scalars="labels")
+  - Extracts only the cells that match the target label
+  - Equivalent to binary masking but in VTK's pipeline
+
+Step 4.3 - Surface Extraction:
+  - mesh.extract_surface()
+  - Extracts the outer boundary faces of the thresholded volume
+  - Similar to marching cubes but operates on the VTK grid directly
+
+Step 4.4 - Triangulation:
+  - mesh.triangulate()
+  - Converts all polygonal faces to triangles
+  - Required for subsequent decimation and for Three.js rendering
+  - Three.js only renders triangle meshes
+
+Step 4.5 - Laplacian Smoothing:
+  - mesh.smooth(n_iter=50, relaxation_factor=0.1)
+  - Iteratively moves each vertex toward the average of its neighbors
+  - n_iter=50: number of smoothing passes (configurable via sidebar slider)
+  - relaxation_factor=0.1: how far to move each iteration (0=none, 1=full)
+  - This is the SAME algorithm 3D Slicer uses internally
+  - Removes staircase artifacts from voxelized surfaces
+
+Step 4.6 - Mesh Decimation:
+  - mesh.decimate(ratio)  (e.g., 0.6 = reduce to 40% of original faces)
+  - Quadric error mesh simplification
+  - Reduces polygon count for faster web rendering
+  - Preserves overall shape while removing unnecessary detail
+  - Only applied if mesh has > 500 faces
+
+Step 4.7 - Normal Computation:
+  - mesh.compute_normals(auto_orient_normals=True)
+  - Computes per-vertex normals for smooth shading
+  - auto_orient ensures normals point outward consistently
+  - Critical for correct lighting in Three.js
+
+Step 4.8 - Data Export:
+  - Vertices: np.array(mesh.points, dtype=float32) -> Nx3 array of XYZ positions
+  - Faces: mesh.faces reshaped to Nx3 array of vertex indices per triangle
+  - Normals: np.array(mesh.point_normals, dtype=float32) -> Nx3 array
+
+Result: Per-label dict with vertices, faces, normals arrays (float32/int32)
+
+Performance: ~1.5 seconds per structure at full 512x512x110 resolution
+
+
+================================================================================
+5. THREE.JS 3D VIEWER (JavaScript - Three.js)
+================================================================================
+
+Function: build_threejs_viewer()
+Library: Three.js v0.162.0 (loaded via ES module importmap from CDN)
+
+Step 5.1 - Data Transfer (Python -> JavaScript):
+  - Vertex/face/normal arrays are base64-encoded in Python
+  - Embedded directly in the HTML as string literals
+  - JavaScript decodes base64 -> ArrayBuffer -> Float32Array / Int32Array
+  - This avoids JSON overhead for large binary mesh data
+
+Step 5.2 - Scene Setup:
+  - THREE.Scene with dark navy background (#1a2332)
+  - THREE.PerspectiveCamera (35 degree FOV)
+  - THREE.WebGLRenderer with antialiasing, ACES filmic tone mapping
+  - Pixel ratio capped at 2x for performance
+
+Step 5.3 - Lighting (3D Slicer Headlight Simulation):
+  KEY INSIGHT: 3D Slicer uses a "headlight" - a light attached to the camera
+  that moves with it. This ensures the model is uniformly lit from all angles.
+  Plotly cannot do this (fixed light position), but Three.js can.
+
+  - DirectionalLight (intensity 1.5) attached to camera, position (0, 0.3, 1)
+    -> Always illuminates the front of whatever the camera is looking at
+  - Fill DirectionalLight (intensity 0.4) at (0, -0.2, -0.8)
+    -> Softly illuminates the back side to prevent total darkness
+  - AmbientLight (intensity 0.5)
+    -> Base illumination for all surfaces regardless of angle
+  - HemisphereLight (sky: #eef4ff, ground: #334455, intensity 0.25)
+    -> Subtle top-to-bottom gradient for natural feel
+
+  Result: Model looks uniformly bright from every rotation angle, like 3D Slicer
+
+Step 5.4 - Mesh Construction:
+  - THREE.BufferGeometry for each organ/tumor
+  - Position attribute from vertex array
+  - Index buffer from face array
+  - Normal attribute from normal array (or computed if missing)
+  - THREE.MeshStandardMaterial with:
+      metalness: 0.05 (nearly non-metallic, organic look)
+      roughness: 0.5 (semi-glossy surface)
+      DoubleSide rendering (visible from both sides)
+      Per-organ color from label config RGB values
+
+Step 5.5 - Camera Positioning:
+  - Bounding box computed from all meshes
+  - Camera placed at 2.2x the max dimension, offset diagonally
+  - OrbitControls for mouse interaction:
+      Left drag: rotate
+      Right drag: pan
+      Scroll: zoom
+      Damping enabled for smooth movement
+
+Step 5.6 - Interactive Features:
+  - Legend overlay (top-right): click to toggle structure visibility
+  - Toolbar buttons: Reset, Anterior, Posterior, Left, Right, Superior, Inferior
+  - Animated camera transitions (smoothstep interpolation)
+  - Mesh info display (vertex/face counts)
+
+
+================================================================================
+6. SLICE VIEWER (JavaScript - HTML5 Canvas)
+================================================================================
+
+Function: build_slice_viewer_html()
+
+Step 6.1 - Volume Data Preparation (Python):
+  Function: prepare_volume_data()
+  - CT volume downsampled to 256x256xZ using scipy.ndimage.zoom (bilinear)
+  - Labels downsampled with nearest-neighbor interpolation (order=0) to preserve label IDs
+  - CT windowed to abdomen window: W=400, L=-150 to 250 HU -> mapped to 0-255 uint8
+  - Both arrays base64-encoded and embedded in HTML
+
+Step 6.2 - Client-Side Rendering:
+  - JavaScript decodes base64 -> Uint8Array for both CT and labels
+  - Voxel access function: V(arr, x, y, z) = arr[x*SY*SZ + y*SZ + z] (C-order indexing)
+
+Step 6.3 - Slice Rendering:
+  Three HTML5 Canvas elements, one per orientation:
+
+  Axial (fix Z, show XY plane):
+    - For each pixel (x, y): read CT value, read label value
+    - If label > 0: blend CT grayscale with label color (alpha=0.45)
+    - Write to ImageData pixel buffer, putImageData to canvas
+
+  Coronal (fix Y, show XZ plane):
+    - Rows = Z (flipped so superior is up), Cols = X
+    - Same blending logic
+
+  Sagittal (fix X, show YZ plane):
+    - Rows = Z (flipped), Cols = Y
+    - Same blending logic
+
+Step 6.4 - Navigation:
+  - Horizontal slider bar below each panel (HTML range input)
+  - Mouse wheel scrolling on each panel (wheel event listener)
+  - Both update the slice index and re-render instantly
+  - All data is in memory - zero server roundtrips, zero loading delay
+
+Step 6.5 - Segmentation Overlay Colors:
+  - Pancreas: RGB(230, 175, 45) - gold/amber
+  - Tumor: RGB(220, 50, 50) - red
+  - Alpha blending: pixel = CT_gray * 0.55 + label_color * 0.45
+
+
+================================================================================
+7. PLOTLY 3D GRID VIEW (Python - Plotly)
+================================================================================
+
+Function: build_plotly_3d()
+Alternative view with measurement grid and axis labels.
+
+- Uses the same VTK-extracted mesh vertices and faces
+- go.Mesh3d trace per structure
+- High ambient lighting (0.85) to minimize dark-side effect
+- Axis labels: LR (mm), AP (mm), SI (mm)
+- aspectmode="data" preserves real voxel proportions
+- Interactive legend for toggling structures
+
+
+================================================================================
+8. CLINICAL REPORT (HTML via components.html)
+================================================================================
+
+Rendered as a self-contained HTML page inside an iframe to avoid
+Streamlit's markdown parser issues with special characters (<, >, etc.)
+
+Content:
+- Scan metadata (case name, matrix size, voxel spacing, field of view)
+- Per-structure cards with color dot, name, description, measurements
+- For Task07 Pancreas cases with both labels present:
+    - AJCC 8th Edition T-staging based on max tumor dimension:
+        T1a: <= 0.5 cm
+        T1b: 0.5-1 cm
+        T1c: 1-2 cm
+        T2: 2-4 cm
+        T3: >4 cm, extends beyond pancreas
+        T4: >6 cm, involves celiac axis or SMA
+    - Tumor-to-pancreas volume ratio
+    - Centroid distance between tumor and pancreas
+    - Clinical disclaimer about automated assessment limitations
+
+
+================================================================================
+9. EXPORT CAPABILITIES
+================================================================================
+
+Step 9.1 - Interactive HTML Export:
+  - Generates a self-contained HTML file with embedded Three.js viewer
+  - Includes all mesh data (base64-encoded), Three.js library (CDN link)
+  - Opens in any modern browser without a server
+  - File size: typically 1-5 MB depending on mesh complexity
+
+Step 9.2 - STL Export (3D Printing):
+  - Per-structure STL file generation
+  - ASCII STL format with computed face normals
+  - Compatible with: 3D printers, Blender, MeshLab, CAD software
+  - Uses the VTK-smoothed mesh (same quality as the viewer)
+
+
+================================================================================
+10. APPLICATION ARCHITECTURE SUMMARY
+================================================================================
+
+Framework: Streamlit 1.31 (Python web app framework)
+Rendering: Three.js 0.162 (WebGL 3D) + HTML5 Canvas (2D slices) + Plotly (grid view)
+Processing: PyVista/VTK (mesh extraction) + nibabel (NIfTI I/O) + numpy/scipy
+
+Data Flow:
+  .nii.gz file
+      |
+      v
+  nibabel.load() -> numpy array (float64) + voxel spacing
+      |
+      +---> compute_label_stats() -> volume, extent, centroid measurements
+      |
+      +---> extract_meshes_vtk() -> VTK pipeline -> vertices + faces + normals
+      |         |
+      |         +---> build_threejs_viewer() -> Three.js HTML (3D model)
+      |         +---> build_plotly_3d() -> Plotly figure (grid view)
+      |
+      +---> prepare_volume_data() -> downsampled uint8 arrays
+                |
+                +---> build_slice_viewer_html() -> Canvas HTML (slice views)
+
+All computation happens ONCE when "Load Case" is clicked.
+Tab switching displays pre-computed content with zero recomputation.
+Slice navigation is 100% client-side JavaScript (no server calls).
+
+
+================================================================================
+11. HOW TO RUN
+================================================================================
+
+Prerequisites:
+  Python 3.9+
+  pip install streamlit plotly numpy nibabel pyvista scipy
+
+Run:
+  cd "D:\PhD\MICCAI\pancreas - 3d\presentation - 3d CT Scan"
+  streamlit run app.py --server.port 8502
+
+Open: http://localhost:8502
+
+Steps:
+  1. Select a case from the sidebar dropdown
+  2. Check "Load CT volume" for slice views
+  3. Click "Load Case"
+  4. Wait for "Computing 3D surfaces..." spinner (~3-5 seconds)
+  5. Browse tabs: 3D Slicer View | 3D Model Only | 3D Grid View | Clinical Report | Export
+
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================

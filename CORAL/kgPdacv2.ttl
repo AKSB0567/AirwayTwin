@@ -1,0 +1,474 @@
+@prefix ex: <http://example.org/pancreas-kg#> .
+
+ex:Patient_pdac_000 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_000 ;
+    ex:patientID "pdac_000" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_000,
+        ex:Tx_Gemcitabine_pdac_000 .
+
+ex:Patient_pdac_001 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_001 ;
+    ex:patientID "pdac_001" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_001,
+        ex:Tx_FOLFIRINOX_pdac_001,
+        ex:Tx_Gemcitabine_pdac_001 .
+
+ex:Patient_pdac_002 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_002 ;
+    ex:patientID "pdac_002" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_002,
+        ex:Tx_Gemcitabine_pdac_002,
+        ex:Tx_Oxaliplatin_pdac_002 .
+
+ex:Patient_pdac_003 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_003 ;
+    ex:patientID "pdac_003" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_003,
+        ex:Tx_FOLFIRINOX_pdac_003,
+        ex:Tx_Gemcitabine_pdac_003 .
+
+ex:Patient_pdac_004 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_004 ;
+    ex:patientID "pdac_004" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_004 .
+
+ex:Patient_pdac_005 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_005 ;
+    ex:patientID "pdac_005" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_005 .
+
+ex:Patient_pdac_006 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_006 ;
+    ex:patientID "pdac_006" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_006,
+        ex:Tx_Gemcitabine_pdac_006 .
+
+ex:Patient_pdac_007 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_007 ;
+    ex:patientID "pdac_007" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_007,
+        ex:Tx_Gemcitabine_pdac_007 .
+
+ex:Patient_pdac_008 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_008 ;
+    ex:patientID "pdac_008" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_008,
+        ex:Tx_FOLFIRINOX_pdac_008,
+        ex:Tx_Gemcitabine_pdac_008 .
+
+ex:Patient_pdac_009 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_009 ;
+    ex:patientID "pdac_009" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_009,
+        ex:Tx_Oxaliplatin_pdac_009 .
+
+ex:Patient_pdac_010 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_010 ;
+    ex:patientID "pdac_010" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_010,
+        ex:Tx_Gemcitabine_pdac_010,
+        ex:Tx_Oxaliplatin_pdac_010 .
+
+ex:Patient_pdac_011 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_011 ;
+    ex:patientID "pdac_011" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_011,
+        ex:Tx_Gemcitabine_pdac_011 .
+
+ex:Patient_pdac_012 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_012 ;
+    ex:patientID "pdac_012" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_012,
+        ex:Tx_Gemcitabine_pdac_012 .
+
+ex:Patient_pdac_013 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_013 ;
+    ex:patientID "pdac_013" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_013,
+        ex:Tx_Gemcitabine_pdac_013,
+        ex:Tx_Oxaliplatin_pdac_013 .
+
+ex:Patient_pdac_014 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_014 ;
+    ex:patientID "pdac_014" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_014,
+        ex:Tx_Oxaliplatin_pdac_014 .
+
+ex:Patient_pdac_015 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_015 ;
+    ex:patientID "pdac_015" ;
+    ex:receivedTreatment ex:Tx_Gemcitabine_pdac_015 .
+
+ex:Patient_pdac_016 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_016 ;
+    ex:patientID "pdac_016" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_016 .
+
+ex:Patient_pdac_017 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_017 ;
+    ex:patientID "pdac_017" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_017,
+        ex:Tx_Gemcitabine_pdac_017 .
+
+ex:Patient_pdac_018 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_018 ;
+    ex:patientID "pdac_018" ;
+    ex:receivedTreatment ex:Tx_Abraxane_pdac_018,
+        ex:Tx_FOLFIRINOX_pdac_018,
+        ex:Tx_Gemcitabine_pdac_018 .
+
+ex:Patient_pdac_019 a ex:Patient ;
+    ex:hasCTScan ex:CTScan_pdac_019 ;
+    ex:patientID "pdac_019" ;
+    ex:receivedTreatment ex:Tx_FOLFIRINOX_pdac_019,
+        ex:Tx_Gemcitabine_pdac_019,
+        ex:Tx_Oxaliplatin_pdac_019 .
+
+ex:CTScan_pdac_000 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_000 .
+
+ex:CTScan_pdac_001 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_001 .
+
+ex:CTScan_pdac_002 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_002 .
+
+ex:CTScan_pdac_003 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_003 .
+
+ex:CTScan_pdac_004 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_004 .
+
+ex:CTScan_pdac_005 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_005 .
+
+ex:CTScan_pdac_006 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_006 .
+
+ex:CTScan_pdac_007 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_007 .
+
+ex:CTScan_pdac_008 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_008 .
+
+ex:CTScan_pdac_009 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_009 .
+
+ex:CTScan_pdac_010 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_010 .
+
+ex:CTScan_pdac_011 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_011 .
+
+ex:CTScan_pdac_012 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_012 .
+
+ex:CTScan_pdac_013 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_013 .
+
+ex:CTScan_pdac_014 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_014 .
+
+ex:CTScan_pdac_015 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_015 .
+
+ex:CTScan_pdac_016 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_016 .
+
+ex:CTScan_pdac_017 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_017 .
+
+ex:CTScan_pdac_018 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_018 .
+
+ex:CTScan_pdac_019 a ex:CTScan ;
+    ex:hasTumor ex:Tumor_pdac_019 .
+
+ex:Metastasis_Liver_pdac_000 a ex:Liver .
+
+ex:Metastasis_Liver_pdac_001 a ex:Liver .
+
+ex:Metastasis_Liver_pdac_003 a ex:Liver .
+
+ex:Metastasis_Liver_pdac_005 a ex:Liver .
+
+ex:Metastasis_Liver_pdac_015 a ex:Liver .
+
+ex:Metastasis_Liver_pdac_018 a ex:Liver .
+
+ex:Metastasis_Lung_pdac_008 a ex:Lung .
+
+ex:Metastasis_LymphNode_pdac_000 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_001 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_002 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_003 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_005 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_006 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_007 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_009 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_010 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_011 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_012 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_013 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_015 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_017 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_018 a ex:LymphNode .
+
+ex:Metastasis_LymphNode_pdac_019 a ex:LymphNode .
+
+ex:Organ_Pancreas_pdac_001 a ex:Pancreas .
+
+ex:Organ_PancreaticBody_pdac_008 a ex:PancreaticBody .
+
+ex:Organ_PancreaticBody_pdac_009 a ex:PancreaticBody .
+
+ex:Organ_PancreaticBody_pdac_010 a ex:PancreaticBody .
+
+ex:Organ_PancreaticBody_pdac_011 a ex:PancreaticBody .
+
+ex:Organ_PancreaticBody_pdac_016 a ex:PancreaticBody .
+
+ex:Organ_PancreaticHead_pdac_000 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_003 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_005 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_007 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_012 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_013 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_014 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_015 a ex:PancreaticHead .
+
+ex:Organ_PancreaticHead_pdac_018 a ex:PancreaticHead .
+
+ex:Organ_PancreaticTail_pdac_000 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_002 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_004 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_006 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_009 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_011 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_016 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_017 a ex:PancreaticTail .
+
+ex:Organ_PancreaticTail_pdac_019 a ex:PancreaticTail .
+
+ex:Tumor_pdac_000 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_000,
+        ex:Metastasis_LymphNode_pdac_000 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_000,
+        ex:Organ_PancreaticTail_pdac_000 ;
+    ex:tumorSize "182 cm" .
+
+ex:Tumor_pdac_001 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_001,
+        ex:Metastasis_LymphNode_pdac_001 ;
+    ex:locatedIn ex:Organ_Pancreas_pdac_001 ;
+    ex:tumorSize "166.6 cm" .
+
+ex:Tumor_pdac_002 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_002 ;
+    ex:locatedIn ex:Organ_PancreaticTail_pdac_002 ;
+    ex:tumorSize "25 mm" .
+
+ex:Tumor_pdac_003 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_003,
+        ex:Metastasis_LymphNode_pdac_003 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_003 ;
+    ex:tumorSize "3.6 cm" .
+
+ex:Tumor_pdac_004 a ex:Tumor ;
+    ex:locatedIn ex:Organ_PancreaticTail_pdac_004 .
+
+ex:Tumor_pdac_005 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_005,
+        ex:Metastasis_LymphNode_pdac_005 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_005 ;
+    ex:tumorSize "2 cm" .
+
+ex:Tumor_pdac_006 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_006 ;
+    ex:locatedIn ex:Organ_PancreaticTail_pdac_006 ;
+    ex:tumorSize "2.9 cm" .
+
+ex:Tumor_pdac_007 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_007 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_007 ;
+    ex:tumorSize "2.9 cm" .
+
+ex:Tumor_pdac_008 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Lung_pdac_008 ;
+    ex:locatedIn ex:Organ_PancreaticBody_pdac_008 ;
+    ex:tumorSize "154.9 cm" .
+
+ex:Tumor_pdac_009 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_009 ;
+    ex:locatedIn ex:Organ_PancreaticBody_pdac_009,
+        ex:Organ_PancreaticTail_pdac_009 ;
+    ex:tumorSize "2.1 cm" .
+
+ex:Tumor_pdac_010 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_010 ;
+    ex:locatedIn ex:Organ_PancreaticBody_pdac_010 ;
+    ex:tumorSize "3 cm" .
+
+ex:Tumor_pdac_011 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_011 ;
+    ex:locatedIn ex:Organ_PancreaticBody_pdac_011,
+        ex:Organ_PancreaticTail_pdac_011 ;
+    ex:tumorSize "3.7 cm" .
+
+ex:Tumor_pdac_012 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_012 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_012 ;
+    ex:tumorSize "2.0 cm" .
+
+ex:Tumor_pdac_013 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_013 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_013 ;
+    ex:tumorSize "80 mm" .
+
+ex:Tumor_pdac_014 a ex:Tumor ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_014 ;
+    ex:tumorSize "4.6 cm" .
+
+ex:Tumor_pdac_015 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_015,
+        ex:Metastasis_LymphNode_pdac_015 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_015 ;
+    ex:tumorSize "22 mm" .
+
+ex:Tumor_pdac_016 a ex:Tumor ;
+    ex:locatedIn ex:Organ_PancreaticBody_pdac_016,
+        ex:Organ_PancreaticTail_pdac_016 ;
+    ex:tumorSize "2.8 cm" .
+
+ex:Tumor_pdac_017 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_017 ;
+    ex:locatedIn ex:Organ_PancreaticTail_pdac_017 ;
+    ex:tumorSize "3.9 cm" .
+
+ex:Tumor_pdac_018 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_Liver_pdac_018,
+        ex:Metastasis_LymphNode_pdac_018 ;
+    ex:locatedIn ex:Organ_PancreaticHead_pdac_018 ;
+    ex:tumorSize "4.3 cm" .
+
+ex:Tumor_pdac_019 a ex:Tumor ;
+    ex:hasMetastasis ex:Metastasis_LymphNode_pdac_019 ;
+    ex:locatedIn ex:Organ_PancreaticTail_pdac_019 ;
+    ex:tumorSize "5 cm" .
+
+ex:Tx_Abraxane_pdac_000 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_001 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_003 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_006 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_008 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_017 a ex:Abraxane .
+
+ex:Tx_Abraxane_pdac_018 a ex:Abraxane .
+
+ex:Tx_FOLFIRINOX_pdac_001 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_002 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_003 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_004 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_005 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_007 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_008 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_009 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_010 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_011 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_012 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_013 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_014 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_016 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_018 a ex:FOLFIRINOX .
+
+ex:Tx_FOLFIRINOX_pdac_019 a ex:FOLFIRINOX .
+
+ex:Tx_Gemcitabine_pdac_000 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_001 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_002 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_003 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_006 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_007 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_008 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_010 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_011 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_012 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_013 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_015 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_017 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_018 a ex:Gemcitabine .
+
+ex:Tx_Gemcitabine_pdac_019 a ex:Gemcitabine .
+
+ex:Tx_Oxaliplatin_pdac_002 a ex:Oxaliplatin .
+
+ex:Tx_Oxaliplatin_pdac_009 a ex:Oxaliplatin .
+
+ex:Tx_Oxaliplatin_pdac_010 a ex:Oxaliplatin .
+
+ex:Tx_Oxaliplatin_pdac_013 a ex:Oxaliplatin .
+
+ex:Tx_Oxaliplatin_pdac_014 a ex:Oxaliplatin .
+
+ex:Tx_Oxaliplatin_pdac_019 a ex:Oxaliplatin .
+

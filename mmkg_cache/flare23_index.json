@@ -1,0 +1,195 @@
+[
+  {
+    "case_id": "FLARE23_0217",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 76.39,
+    "tumor_cm3": 0,
+    "liver_cm3": 1429.7
+  },
+  {
+    "case_id": "FLARE23_0305",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 119.31,
+    "tumor_cm3": 0,
+    "liver_cm3": 1717.08
+  },
+  {
+    "case_id": "FLARE23_0491",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      13,
+      14
+    ],
+    "has_pancreas": true,
+    "has_tumor": true,
+    "has_liver": true,
+    "pancreas_cm3": 87.11,
+    "tumor_cm3": 1.6,
+    "liver_cm3": 1433.18
+  },
+  {
+    "case_id": "FLARE23_0583",
+    "labels": [
+      14
+    ],
+    "has_pancreas": false,
+    "has_tumor": true,
+    "has_liver": false,
+    "pancreas_cm3": 0,
+    "tumor_cm3": 36.03,
+    "liver_cm3": 0
+  },
+  {
+    "case_id": "FLARE23_0747",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 62.42,
+    "tumor_cm3": 0,
+    "liver_cm3": 1307.2
+  },
+  {
+    "case_id": "FLARE23_1047",
+    "labels": [
+      14
+    ],
+    "has_pancreas": false,
+    "has_tumor": true,
+    "has_liver": false,
+    "pancreas_cm3": 0,
+    "tumor_cm3": 1.64,
+    "liver_cm3": 0
+  },
+  {
+    "case_id": "FLARE23_1283",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 61.23,
+    "tumor_cm3": 0,
+    "liver_cm3": 1115.89
+  },
+  {
+    "case_id": "FLARE23_1391",
+    "labels": [
+      14
+    ],
+    "has_pancreas": false,
+    "has_tumor": true,
+    "has_liver": false,
+    "pancreas_cm3": 0,
+    "tumor_cm3": 76.26,
+    "liver_cm3": 0
+  },
+  {
+    "case_id": "FLARE23_1488",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 87.96,
+    "tumor_cm3": 0,
+    "liver_cm3": 1811.55
+  },
+  {
+    "case_id": "FLARE23_1517",
+    "labels": [
+      14
+    ],
+    "has_pancreas": false,
+    "has_tumor": true,
+    "has_liver": false,
+    "pancreas_cm3": 0,
+    "tumor_cm3": 151.2,
+    "liver_cm3": 0
+  },
+  {
+    "case_id": "FLARE23_1823",
+    "labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "has_pancreas": true,
+    "has_tumor": false,
+    "has_liver": true,
+    "pancreas_cm3": 103.31,
+    "tumor_cm3": 0,
+    "liver_cm3": 1685.69
+  }
+]

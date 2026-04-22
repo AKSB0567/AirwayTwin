@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Pancreas">
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/2504000"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/2504000"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID170"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID170"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#locatedIn">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID39038"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID39038"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/246090004"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/246090004"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Organ">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/116194001"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T001136313"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/116194001"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T001136313"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#CTScan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/169064005"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T047116"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/169064005"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T047116"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID10321"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID10321"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#visualEmbedding">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#organTumorCount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#tumorCoveragePercent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/246115007"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/246115007"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Oxaliplatin">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Medication"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/C030110"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/C030110"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/395819002"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/395819002"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#organVolume">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/786041005"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T629614"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/786041005"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T629614"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#ImageFeature">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/199737005"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/199737005"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Spleen">
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/35819009"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/35819009"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D013154"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D013154"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID86"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID86"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#totalTumorCount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#CTScan"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/246206008"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/246206008"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#hasCTScan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Patient"/>
+    <rdfs:range rdf:resource="http://example.org/pancreas-kg#CTScan"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Patient">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/116154003"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T047725"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/116154003"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T047725"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#connectedToOrgan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/272741003"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/272741003"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Liver">
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/303410000"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/303410000"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C78.7"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C78.7"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D008099"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D008099"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID58"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID58"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#extractionModel">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#hasTumor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#CTScan"/>
+    <rdfs:range rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#distanceToConnectedOrgan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID39062"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID39062"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#hasVisualization">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://example.org/pancreas-kg#Image"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#organName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#tumorVolume">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/258261001"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T563247"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/258261001"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T563247"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#hasFeature">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#embeddingDimension">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#confidenceScore">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/443125007"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/443125007"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#FOLFIRINOX">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Medication"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Tumor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/108369006"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T190624"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/108369006"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T190624"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID3957"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID3957"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Right_Kidney">
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/9846003"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/9846003"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#patientID">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Patient"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Image">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/708175003"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/T011956"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/708175003"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/T011956"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID13173"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID13173"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#tumorSize">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID39085"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID39085"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/371479009"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/371479009"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#PancreaticBody">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.1"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.1"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID172"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID172"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/40133006"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/40133006"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#datasetSource">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Patient"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#featureValue">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#hasMetastasis">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C78"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C78"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D009362"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D009362"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID5231"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID5231"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/315004001"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/315004001"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Abraxane">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Medication"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D000068196"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D000068196"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/414123001"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/414123001"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Gemcitabine">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Medication"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/C056507"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/C056507"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/387316004"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/387316004"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#featureName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#featureCategory">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#ImageFeature"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Lung">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D008168"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D008168"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID1301"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID1301"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/39607008"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/39607008"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#ctScanID">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#CTScan"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#filePath">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#embeddingModel">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#PancreaticTail">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.2"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.2"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID173"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID173"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/73239005"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/73239005"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Left_Kidney">
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/18639004"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/18639004"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#imageType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Image"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#tumorID">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/pancreas-kg#Tumor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#PancreaticHead">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.0"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C25.0"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID171"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID171"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/64163001"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/64163001"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#LymphNode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/pancreas-kg#Organ"/>
+    <rdfs:seeAlso rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C77"/>
+    <skos:exactMatch rdf:resource="http://purl.bioontology.org/ontology/ICD10CM/C77"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D008198"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D008198"/>
+    <rdfs:seeAlso rdf:resource="http://radlex.org/RID/RID5876"/>
+    <skos:exactMatch rdf:resource="http://radlex.org/RID/RID5876"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/59441001"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/59441001"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#Medication">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:seeAlso rdf:resource="http://id.nlm.nih.gov/mesh/D004364"/>
+    <skos:exactMatch rdf:resource="http://id.nlm.nih.gov/mesh/D004364"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/410942007"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/410942007"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/pancreas-kg#receivedTreatment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:seeAlso rdf:resource="http://snomed.info/sct/277132007"/>
+    <skos:exactMatch rdf:resource="http://snomed.info/sct/277132007"/>
+  </rdf:Description>
+</rdf:RDF>

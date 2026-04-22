@@ -1,0 +1,37 @@
+# ===== Large datasets (download separately) =====
+LiTs/
+Flare23/
+mmkg_cache/Case-*/
+mmkg_cache/LiTs-*/
+mmkg_cache/FLARE23_*/
+box_download/
+video_frames/
+screenshots/
+# mmkg_cache index JSONs are tracked; large per-case caches are not
+!mmkg_cache/*.json
+
+# ===== Large media =====
+*.mp4
+*.pptx
+~$*.pptx
+~$*.docx
+
+# ===== Zip archives =====
+*.zip
+!dataset_archives/README.txt
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ===== Streamlit / OS =====
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+*.log
