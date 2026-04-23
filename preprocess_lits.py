@@ -3,14 +3,15 @@ Pre-process LiTs (Liver Tumor Segmentation) cases for the integrated PDAC platfo
 Mirrors the structure produced by preprocess_cases.py / preprocess_all_cases.py so that
 LiTs cases can drop into VKG / TKG / MMKG alongside the Task07 pancreas cases.
 
-Outputs:
-  - mmkg_cache/LiTs-1/{metadata.json, meshes.json, volume.json}
-  - mmkg_cache/LiTs-2/...
-  - mmkg_cache/LiTs-3/...
-  - LiTs/cases/LiTs-{1,2,3}/snap_{ax,cor,sag}.png   (preview thumbnails)
-  - mmkg_cache/lits_index.json                      (cohort metadata for TKG/MMKG)
+Outputs (one per LiTs volume, all 131):
+  - mmkg_cache/LiTs-NNN/{metadata.json, meshes.json, volume.json, tumor_frames.json}
+  - LiTs/cases/LiTs-NNN/snap_{ax,cor,sag}.png   (preview thumbnails)
+  - mmkg_cache/lits_index.json                  (cohort metadata for TKG/MMKG)
+
+Naming: LiTs-NNN where NNN = zero-padded lits_index (000..130).
+Use CLI arg --selected or --idx N to restrict; default processes all 131.
 """
-import os, io, json, zipfile, base64
+import os, io, json, sys, zipfile, base64, shutil, time
 import numpy as np
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -20,12 +21,16 @@ OUT_PREV = os.path.join(LITS_DIR, "cases")
 os.makedirs(OUT_CACHE, exist_ok=True)
 os.makedirs(OUT_PREV, exist_ok=True)
 
-# 3 representative cases (high tumor burden, varying volume size)
+# Legacy 3 representative cases — retained for reference; real cases use LiTs-NNN now.
 SELECTED = {
-    "LiTs-1": 129,   # largest tumor (~484k vox)
-    "LiTs-2": 100,   # second largest
-    "LiTs-3": 130,   # high burden, smaller volume
+    "LiTs-1": 129,
+    "LiTs-2": 100,
+    "LiTs-3": 130,
 }
+
+def case_id_for(idx):
+    """LiTs-000 .. LiTs-130, zero-padded so sort order matches numeric order."""
+    return f"LiTs-{idx:03d}"
 
 # LiTs label convention: 0=bg, 1=liver, 2=liver tumor
 LABEL_CONFIG = {
@@ -159,86 +164,114 @@ def save_preview_png(ct, seg, case_dir):
     Image.fromarray(sag.transpose(1, 0, 2)[::-1]).save(os.path.join(case_dir, "snap_sag.png"))
 
 
+def process_case(idx):
+    """Run full preprocessing for a single LiTs index. Returns (meta_dict, cohort_row)."""
+    cid = case_id_for(idx)
+    ct, seg = load_pair(idx)
+    stats = compute_stats(seg)
+    meshes = extract_meshes(seg)
+    vol = prepare_volume(ct, seg)
+
+    case_dir = os.path.join(OUT_CACHE, cid)
+    os.makedirs(case_dir, exist_ok=True)
+    meta = {
+        "case_id": cid,
+        "source": "LiTs",
+        "lits_index": idx,
+        "shape": list(ct.shape),
+        "voxel_sizes": VOXEL.tolist(),
+        "stats": stats,
+        "label_config": {str(k): {"name": v["name"], "rgb": v["rgb"], "hex": v["hex"]} for k, v in LABEL_CONFIG.items()},
+    }
+    with open(os.path.join(case_dir, "metadata.json"), "w") as f:
+        json.dump(meta, f, indent=2)
+    with open(os.path.join(case_dir, "meshes.json"), "w") as f:
+        json.dump(meshes, f)
+    with open(os.path.join(case_dir, "volume.json"), "w") as f:
+        json.dump(vol, f)
+
+    # Preview thumbnails for VKG + TKG cohort panels
+    save_preview_png(ct, seg, os.path.join(OUT_PREV, cid))
+
+    cohort_row = {
+        "case_id": cid,
+        "lits_index": idx,
+        "shape": list(ct.shape),
+        "liver_cm3": stats.get("1", {}).get("volume_cm3", 0),
+        "tumor_cm3": stats.get("2", {}).get("volume_cm3", 0),
+        "tumor_max_diameter_mm": stats.get("2", {}).get("max_diameter_mm", 0),
+        "has_tumor": stats.get("2", {}).get("voxels", 0) > 50,
+    }
+    return meta, cohort_row
+
+
+def cleanup_legacy_names():
+    """Remove old LiTs-1, LiTs-2, LiTs-3 dirs (pre-zero-padded naming)."""
+    for old in ("LiTs-1", "LiTs-2", "LiTs-3"):
+        for base in (OUT_CACHE, OUT_PREV):
+            p = os.path.join(base, old)
+            if os.path.isdir(p):
+                shutil.rmtree(p, ignore_errors=True)
+                print(f"  removed legacy {p}")
+
+
 def main():
     print("=" * 60)
-    print("LiTs preprocessor for integrated PDAC platform")
+    print("LiTs preprocessor — ALL 131 cases (isotropic 256^3)")
     print("=" * 60)
 
-    cohort_meta = []
-    for case_id, idx in SELECTED.items():
-        print(f"\n--- {case_id} (LiTs volume-{idx}) ---")
-        ct, seg = load_pair(idx)
-        print(f"  Shape: {ct.shape}  voxel: {VOXEL.tolist()} mm")
+    # Parse CLI
+    args = sys.argv[1:]
+    if "--selected" in args:
+        targets = sorted(set(SELECTED.values()))  # original 3 representative
+    elif "--idx" in args:
+        targets = [int(args[args.index("--idx") + 1])]
+    elif "--range" in args:
+        ri = args.index("--range")
+        lo, hi = int(args[ri + 1]), int(args[ri + 2])
+        targets = list(range(lo, hi))
+    else:
+        # Default: ALL 131 cases (0..130)
+        targets = list(range(131))
+    print(f"Targets: {len(targets)} cases")
 
-        stats = compute_stats(seg)
-        for lid, s in stats.items():
-            print(f"  {s['name']}: {s['volume_cm3']} cm3  max_d: {s['max_diameter_mm']} mm")
-
-        meshes = extract_meshes(seg)
-        vol = prepare_volume(ct, seg)
-
-        case_dir = os.path.join(OUT_CACHE, case_id)
-        os.makedirs(case_dir, exist_ok=True)
-        meta = {
-            "case_id": case_id,
-            "source": "LiTs",
-            "lits_index": idx,
-            "shape": list(ct.shape),
-            "voxel_sizes": VOXEL.tolist(),
-            "stats": stats,
-            "label_config": {str(k): {"name": v["name"], "rgb": v["rgb"], "hex": v["hex"]} for k, v in LABEL_CONFIG.items()},
-        }
-        with open(os.path.join(case_dir, "metadata.json"), "w") as f:
-            json.dump(meta, f, indent=2)
-        with open(os.path.join(case_dir, "meshes.json"), "w") as f:
-            json.dump(meshes, f)
-        with open(os.path.join(case_dir, "volume.json"), "w") as f:
-            json.dump(vol, f)
-
-        # Preview snapshots for VKG
-        prev_dir = os.path.join(OUT_PREV, case_id)
-        save_preview_png(ct, seg, prev_dir)
-        print(f"  Saved cache + previews -> {case_dir}")
-
-        cohort_meta.append({
-            "case_id": case_id,
-            "lits_index": idx,
-            "shape": list(ct.shape),
-            "liver_cm3": stats.get("1", {}).get("volume_cm3", 0),
-            "tumor_cm3": stats.get("2", {}).get("volume_cm3", 0),
-            "tumor_max_diameter_mm": stats.get("2", {}).get("max_diameter_mm", 0),
-        })
-
-    # Cohort-wide LiTs index (used by TKG/MMKG to summarize all 131 volumes)
-    print("\n--- Scanning all 131 LiTs volumes for cohort metadata ---")
     cohort_full = []
-    voxel_vol = float(np.prod(VOXEL))
-    with zipfile.ZipFile(os.path.join(LITS_DIR, "seg.zip")) as zsg:
-        for i in range(131):
-            try:
-                with zsg.open(f"seg/segmentation-{i}.npy") as f:
-                    seg = np.load(io.BytesIO(f.read())).astype(np.int16)
-                liver_v = int((seg == 1).sum())
-                tumor_v = int((seg == 2).sum())
-                liver_cm3 = round(liver_v * voxel_vol / 1000.0, 2)
-                tumor_cm3 = round(tumor_v * voxel_vol / 1000.0, 2)
-                cohort_full.append({
-                    "lits_index": i,
-                    "shape": list(seg.shape),
-                    "liver_cm3": liver_cm3,
-                    "tumor_cm3": tumor_cm3,
-                    "has_tumor": tumor_v > 50,
-                })
-            except Exception as e:
-                pass
-    print(f"  Scanned {len(cohort_full)} volumes")
+    t0 = time.time()
+    for i, idx in enumerate(targets, 1):
+        cid = case_id_for(idx)
+        try:
+            _, row = process_case(idx)
+            cohort_full.append(row)
+            elapsed = time.time() - t0
+            eta = elapsed / i * (len(targets) - i)
+            print(f"[{i}/{len(targets)}] {cid} "
+                  f"liver={row['liver_cm3']} cm3 tumor={row['tumor_cm3']} cm3 "
+                  f"({elapsed:.0f}s elapsed, ETA {eta:.0f}s)")
+        except Exception as e:
+            print(f"[{i}/{len(targets)}] {cid} FAILED: {e}")
 
+    # Write unified cohort index. 'selected' kept for backward compat with TKG panel.
+    # Pick 3 highest-tumor cases as "selected" representatives.
+    with_tumor = [c for c in cohort_full if c.get("has_tumor")]
+    selected_reps = sorted(with_tumor, key=lambda c: -c["tumor_cm3"])[:3]
+    out_index = {
+        "selected": selected_reps,
+        "all": [
+            {"lits_index": c["lits_index"], "shape": c["shape"],
+             "liver_cm3": c["liver_cm3"], "tumor_cm3": c["tumor_cm3"],
+             "has_tumor": c["has_tumor"]}
+            for c in cohort_full
+        ],
+    }
     with open(os.path.join(OUT_CACHE, "lits_index.json"), "w") as f:
-        json.dump({"selected": cohort_meta, "all": cohort_full}, f, indent=2)
-    print(f"  Saved lits_index.json ({len(cohort_full)} cases)")
+        json.dump(out_index, f, indent=2)
+    print(f"\nSaved lits_index.json ({len(cohort_full)} cases, {len(selected_reps)} selected reps)")
 
-    print("\n" + "=" * 60)
-    print("LiTs preprocessing complete.")
+    # Remove old LiTs-1/-2/-3 dirs now that zero-padded equivalents exist
+    cleanup_legacy_names()
+
+    print("=" * 60)
+    print(f"LiTs preprocessing complete. {len(cohort_full)} cases in {time.time()-t0:.0f}s.")
     print("=" * 60)
 
 

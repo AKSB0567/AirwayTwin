@@ -35,6 +35,8 @@ TUMOR_LABELS = {
 }
 
 ALPHA = 0.5
+TUMOR_CROP_PAD_FRAC = 0.45   # 45% padding around the tumor bbox on each side
+TUMOR_CROP_MIN_PX = 48       # never crop tighter than this (keeps small tumors readable)
 
 
 def get_tumor_labels(case_id):
@@ -44,18 +46,44 @@ def get_tumor_labels(case_id):
     return [2, 14]  # fallback: check both
 
 
-def render_slice_png(ct_slice, lb_slice, label_config, max_size=192):
-    """Render a single axial slice as a colorized PNG (CT + label overlay).
+def render_slice_png(ct_slice, lb_slice, label_config, tumor_lids, max_size=256):
+    """Render a single axial slice CROPPED TIGHT around the tumor with label overlay.
 
     Volume axes are (X, Y, Z) from NIfTI RAS+ convention:
       X = Left-Right, Y = Anterior-Posterior, Z = Superior-Inferior
     Axial slice at z is data[:, :, z] → shape (X, Y).
-    For standard radiological display: rows = Y (AP), cols = X (LR).
-    So we transpose before rendering.
+    For radiological display: rows = Y (AP), cols = X (LR). So we transpose first.
+    Then crop to the tumor bbox + padding so the lesion fills the panel instead
+    of being a tiny dot in a 512x512 slice.
     """
-    # Transpose (X, Y) -> (Y, X) for standard radiological axial orientation
+    # Transpose (X, Y) -> (Y, X) for radiological axial orientation
     ct_slice = ct_slice.T
     lb_slice = lb_slice.T
+    H, W = ct_slice.shape
+
+    # Compute tumor bbox on this slice
+    tumor_mask = np.zeros_like(lb_slice, dtype=bool)
+    for tl in tumor_lids:
+        tumor_mask |= (lb_slice == tl)
+    if tumor_mask.any():
+        rows = np.where(tumor_mask.any(axis=1))[0]
+        cols = np.where(tumor_mask.any(axis=0))[0]
+        r0, r1 = int(rows.min()), int(rows.max()) + 1
+        c0, c1 = int(cols.min()), int(cols.max()) + 1
+        bh, bw = r1 - r0, c1 - c0
+        # pad
+        pad_r = int(max(bh * TUMOR_CROP_PAD_FRAC, TUMOR_CROP_MIN_PX * 0.5))
+        pad_c = int(max(bw * TUMOR_CROP_PAD_FRAC, TUMOR_CROP_MIN_PX * 0.5))
+        r0 = max(0, r0 - pad_r); r1 = min(H, r1 + pad_r)
+        c0 = max(0, c0 - pad_c); c1 = min(W, c1 + pad_c)
+        # keep a square aspect so the viewer isn't letterboxed
+        side = max(r1 - r0, c1 - c0, TUMOR_CROP_MIN_PX)
+        rc = (r0 + r1) // 2; cc = (c0 + c1) // 2
+        r0 = max(0, rc - side // 2); r1 = min(H, r0 + side)
+        c0 = max(0, cc - side // 2); c1 = min(W, c0 + side)
+        ct_slice = ct_slice[r0:r1, c0:c1]
+        lb_slice = lb_slice[r0:r1, c0:c1]
+
     h, w = ct_slice.shape
     rgb = np.stack([ct_slice, ct_slice, ct_slice], axis=-1).astype(np.float32)
 
@@ -70,10 +98,17 @@ def render_slice_png(ct_slice, lb_slice, label_config, max_size=192):
         rgb[mask, 2] = rgb[mask, 2] * (1 - ALPHA) + b * ALPHA
 
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    # Resize to max_size for compactness
-    if max(h, w) > max_size:
-        ratio = max_size / max(h, w)
-        img = img.resize((int(w * ratio), int(h * ratio)), Image.LANCZOS)
+    # Up/down-scale to max_size (bigger than before since we're now tumor-cropped)
+    if max(h, w) != max_size:
+        if max(h, w) >= max_size:
+            ratio = max_size / max(h, w)
+            new_size = (max(1, int(w * ratio)), max(1, int(h * ratio)))
+            img = img.resize(new_size, Image.LANCZOS)
+        else:
+            # upscale small crops so the tumor is readable
+            ratio = max_size / max(h, w)
+            new_size = (max(1, int(w * ratio)), max(1, int(h * ratio)))
+            img = img.resize(new_size, Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
     return base64.b64encode(buf.getvalue()).decode()
@@ -110,7 +145,7 @@ def process_case(case_dir, case_id):
     for z in tumor_indices:
         ct_sl = ct_raw[:, :, z]
         lb_sl = lb_raw[:, :, z]
-        png_b64 = render_slice_png(ct_sl, lb_sl, label_config)
+        png_b64 = render_slice_png(ct_sl, lb_sl, label_config, tumor_lids)
         frames.append({"z": z, "img": png_b64})
 
     return {

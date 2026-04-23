@@ -1,0 +1,188 @@
+{
+  "pdac_000": {
+    "lits_case": "LiTs-129",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 483.92,
+    "lits_liver_cm3": 1915.93
+  },
+  "pdac_001": {
+    "lits_case": "LiTs-100",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 395.54,
+    "lits_liver_cm3": 1261.03
+  },
+  "pdac_002": {
+    "lits_case": "LiTs-102",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 12.23,
+    "lits_liver_cm3": 1275.42
+  },
+  "pdac_003": {
+    "lits_case": "LiTs-108",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 375.06,
+    "lits_liver_cm3": 850.47
+  },
+  "pdac_004": {
+    "lits_case": "LiTs-047",
+    "tier": "BASELINE (no-met / healthy liver)",
+    "sites": [
+      "none"
+    ],
+    "lits_tumor_cm3": 0.0,
+    "lits_liver_cm3": 343.13
+  },
+  "pdac_005": {
+    "lits_case": "LiTs-117",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 264.15,
+    "lits_liver_cm3": 1008.45
+  },
+  "pdac_006": {
+    "lits_case": "LiTs-036",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 9.92,
+    "lits_liver_cm3": 309.93
+  },
+  "pdac_007": {
+    "lits_case": "LiTs-017",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 9.82,
+    "lits_liver_cm3": 904.93
+  },
+  "pdac_008": {
+    "lits_case": "LiTs-021",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "Lung"
+    ],
+    "lits_tumor_cm3": 9.51,
+    "lits_liver_cm3": 753.12
+  },
+  "pdac_009": {
+    "lits_case": "LiTs-074",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 9.37,
+    "lits_liver_cm3": 177.27
+  },
+  "pdac_010": {
+    "lits_case": "LiTs-048",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 9.08,
+    "lits_liver_cm3": 215.03
+  },
+  "pdac_011": {
+    "lits_case": "LiTs-007",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 8.47,
+    "lits_liver_cm3": 764.76
+  },
+  "pdac_012": {
+    "lits_case": "LiTs-006",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 8.33,
+    "lits_liver_cm3": 616.5
+  },
+  "pdac_013": {
+    "lits_case": "LiTs-010",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 6.39,
+    "lits_liver_cm3": 720.87
+  },
+  "pdac_014": {
+    "lits_case": "LiTs-034",
+    "tier": "BASELINE (no-met / healthy liver)",
+    "sites": [
+      "none"
+    ],
+    "lits_tumor_cm3": 0.0,
+    "lits_liver_cm3": 369.3
+  },
+  "pdac_015": {
+    "lits_case": "LiTs-039",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 86.14,
+    "lits_liver_cm3": 759.11
+  },
+  "pdac_016": {
+    "lits_case": "LiTs-041",
+    "tier": "BASELINE (no-met / healthy liver)",
+    "sites": [
+      "none"
+    ],
+    "lits_tumor_cm3": 0.0,
+    "lits_liver_cm3": 412.56
+  },
+  "pdac_017": {
+    "lits_case": "LiTs-008",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 5.47,
+    "lits_liver_cm3": 661.93
+  },
+  "pdac_018": {
+    "lits_case": "LiTs-056",
+    "tier": "HIGH (liver-met)",
+    "sites": [
+      "Liver",
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 67.51,
+    "lits_liver_cm3": 370.4
+  },
+  "pdac_019": {
+    "lits_case": "LiTs-019",
+    "tier": "MID (nodal/lung-met)",
+    "sites": [
+      "LymphNode"
+    ],
+    "lits_tumor_cm3": 5.01,
+    "lits_liver_cm3": 973.38
+  }
+}
