@@ -1,0 +1,3510 @@
+{
+  "schema_version": "1.0",
+  "source": "FLARE24 / FLARE-Task2-LaptopSeg",
+  "label_schema": {
+    "1": "Liver",
+    "2": "Right Kidney",
+    "3": "Spleen",
+    "4": "Pancreas",
+    "5": "Aorta",
+    "6": "IVC",
+    "7": "R. Adrenal",
+    "8": "L. Adrenal",
+    "9": "Gallbladder",
+    "10": "Esophagus",
+    "11": "Stomach",
+    "12": "Duodenum",
+    "13": "Left Kidney"
+  },
+  "mesh_labels": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    13
+  ],
+  "cases": [
+    {
+      "case_id": "FLARE24_Tr_0001",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 66.6,
+      "liver_cm3": 1478.63,
+      "spleen_cm3": 186.17,
+      "shape": [
+        512,
+        512,
+        110
+      ],
+      "voxel_sizes": [
+        0.6445310115814209,
+        0.6445310115814209,
+        2.5
+      ],
+      "elapsed_s": null
+    },
+    {
+      "case_id": "FLARE24_Tr_0002",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 122.99,
+      "liver_cm3": 1829.99,
+      "spleen_cm3": 281.25,
+      "shape": [
+        512,
+        512,
+        107
+      ],
+      "voxel_sizes": [
+        0.7421879768371582,
+        0.7421879768371582,
+        2.5
+      ],
+      "elapsed_s": null
+    },
+    {
+      "case_id": "FLARE24_Tr_0003",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 101.44,
+      "liver_cm3": 1388.16,
+      "spleen_cm3": 163.02,
+      "shape": [
+        512,
+        512,
+        101
+      ],
+      "voxel_sizes": [
+        0.768,
+        0.768,
+        2.5
+      ],
+      "elapsed_s": 26.2
+    },
+    {
+      "case_id": "FLARE24_Tr_0004",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 78.21,
+      "liver_cm3": 1462.84,
+      "spleen_cm3": 222.1,
+      "shape": [
+        512,
+        512,
+        87
+      ],
+      "voxel_sizes": [
+        0.732,
+        0.732,
+        2.5
+      ],
+      "elapsed_s": 22.6
+    },
+    {
+      "case_id": "FLARE24_Tr_0005",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 89.91,
+      "liver_cm3": 1413.21,
+      "spleen_cm3": 189.61,
+      "shape": [
+        512,
+        512,
+        85
+      ],
+      "voxel_sizes": [
+        0.773,
+        0.773,
+        2.5
+      ],
+      "elapsed_s": 21.8
+    },
+    {
+      "case_id": "FLARE24_Tr_0006",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 90.21,
+      "liver_cm3": 1913.48,
+      "spleen_cm3": 174.83,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.863,
+        0.863,
+        2.5
+      ],
+      "elapsed_s": 21.5
+    },
+    {
+      "case_id": "FLARE24_Tr_0007",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 112.92,
+      "liver_cm3": 2164.77,
+      "spleen_cm3": 481.72,
+      "shape": [
+        512,
+        512,
+        105
+      ],
+      "voxel_sizes": [
+        0.795,
+        0.795,
+        2.5
+      ],
+      "elapsed_s": 27.2
+    },
+    {
+      "case_id": "FLARE24_Tr_0008",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 146.94,
+      "liver_cm3": 1961.83,
+      "spleen_cm3": 244.87,
+      "shape": [
+        512,
+        512,
+        99
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        2.5
+      ],
+      "elapsed_s": 25.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0009",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 174.15,
+      "liver_cm3": 1547.5,
+      "spleen_cm3": 146.54,
+      "shape": [
+        512,
+        512,
+        87
+      ],
+      "voxel_sizes": [
+        0.807,
+        0.807,
+        2.5
+      ],
+      "elapsed_s": 22.2
+    },
+    {
+      "case_id": "FLARE24_Tr_0010",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 97.14,
+      "liver_cm3": 1517.68,
+      "spleen_cm3": 367.51,
+      "shape": [
+        512,
+        512,
+        96
+      ],
+      "voxel_sizes": [
+        0.82,
+        0.82,
+        2.5
+      ],
+      "elapsed_s": 24.8
+    },
+    {
+      "case_id": "FLARE24_Tr_0011",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 54.92,
+      "liver_cm3": 1553.49,
+      "spleen_cm3": 292.36,
+      "shape": [
+        512,
+        512,
+        84
+      ],
+      "voxel_sizes": [
+        0.766,
+        0.766,
+        2.5
+      ],
+      "elapsed_s": 22.5
+    },
+    {
+      "case_id": "FLARE24_Tr_0012",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 108.97,
+      "liver_cm3": 1722.87,
+      "spleen_cm3": 130.75,
+      "shape": [
+        512,
+        512,
+        103
+      ],
+      "voxel_sizes": [
+        0.822,
+        0.822,
+        2.5
+      ],
+      "elapsed_s": 25.3
+    },
+    {
+      "case_id": "FLARE24_Tr_0013",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 86.49,
+      "liver_cm3": 1386.77,
+      "spleen_cm3": 190.31,
+      "shape": [
+        512,
+        512,
+        91
+      ],
+      "voxel_sizes": [
+        0.777,
+        0.777,
+        2.5
+      ],
+      "elapsed_s": 21.3
+    },
+    {
+      "case_id": "FLARE24_Tr_0014",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 148.04,
+      "liver_cm3": 1568.96,
+      "spleen_cm3": 181.49,
+      "shape": [
+        512,
+        512,
+        71
+      ],
+      "voxel_sizes": [
+        0.816,
+        0.816,
+        2.5
+      ],
+      "elapsed_s": 17.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0015",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 170.29,
+      "liver_cm3": 1820.37,
+      "spleen_cm3": 295.57,
+      "shape": [
+        512,
+        512,
+        84
+      ],
+      "voxel_sizes": [
+        0.723,
+        0.723,
+        2.5
+      ],
+      "elapsed_s": 23.0
+    },
+    {
+      "case_id": "FLARE24_Tr_0016",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 99.4,
+      "liver_cm3": 1348.35,
+      "spleen_cm3": 123.72,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.752,
+        0.752,
+        2.5
+      ],
+      "elapsed_s": 21.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0017",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 148.42,
+      "liver_cm3": 1976.03,
+      "spleen_cm3": 291.65,
+      "shape": [
+        512,
+        512,
+        108
+      ],
+      "voxel_sizes": [
+        0.926,
+        0.926,
+        2.5
+      ],
+      "elapsed_s": 25.0
+    },
+    {
+      "case_id": "FLARE24_Tr_0018",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 114.25,
+      "liver_cm3": 1840.33,
+      "spleen_cm3": 159.89,
+      "shape": [
+        512,
+        512,
+        98
+      ],
+      "voxel_sizes": [
+        0.82,
+        0.82,
+        2.5
+      ],
+      "elapsed_s": 22.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0019",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 131.99,
+      "liver_cm3": 2570.67,
+      "spleen_cm3": 189.44,
+      "shape": [
+        512,
+        512,
+        98
+      ],
+      "voxel_sizes": [
+        0.754,
+        0.754,
+        5.0
+      ],
+      "elapsed_s": 23.6
+    },
+    {
+      "case_id": "FLARE24_Tr_0020",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 86.71,
+      "liver_cm3": 1967.99,
+      "spleen_cm3": 346.45,
+      "shape": [
+        512,
+        512,
+        92
+      ],
+      "voxel_sizes": [
+        0.793,
+        0.793,
+        2.5
+      ],
+      "elapsed_s": 23.8
+    },
+    {
+      "case_id": "FLARE24_Tr_0021",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 64.77,
+      "liver_cm3": 1635.17,
+      "spleen_cm3": 119.2,
+      "shape": [
+        512,
+        512,
+        100
+      ],
+      "voxel_sizes": [
+        0.898,
+        0.898,
+        2.5
+      ],
+      "elapsed_s": 21.2
+    },
+    {
+      "case_id": "FLARE24_Tr_0022",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 95.41,
+      "liver_cm3": 1661.8,
+      "spleen_cm3": 99.48,
+      "shape": [
+        512,
+        512,
+        98
+      ],
+      "voxel_sizes": [
+        0.77,
+        0.77,
+        5.0
+      ],
+      "elapsed_s": 23.6
+    },
+    {
+      "case_id": "FLARE24_Tr_0023",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 92.17,
+      "liver_cm3": 1423.4,
+      "spleen_cm3": 233.41,
+      "shape": [
+        512,
+        512,
+        102
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        2.5
+      ],
+      "elapsed_s": 23.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0024",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 134.7,
+      "liver_cm3": 1494.36,
+      "spleen_cm3": 275.28,
+      "shape": [
+        512,
+        512,
+        99
+      ],
+      "voxel_sizes": [
+        0.797,
+        0.797,
+        2.5
+      ],
+      "elapsed_s": 29.4
+    },
+    {
+      "case_id": "FLARE24_Tr_0025",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 113.26,
+      "liver_cm3": 1066.99,
+      "spleen_cm3": 129.47,
+      "shape": [
+        512,
+        512,
+        85
+      ],
+      "voxel_sizes": [
+        0.898,
+        0.898,
+        2.5
+      ],
+      "elapsed_s": 20.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0026",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 55.42,
+      "liver_cm3": 1037.42,
+      "spleen_cm3": 51.56,
+      "shape": [
+        512,
+        512,
+        104
+      ],
+      "voxel_sizes": [
+        0.684,
+        0.684,
+        4.0
+      ],
+      "elapsed_s": 21.4
+    },
+    {
+      "case_id": "FLARE24_Tr_0027",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 178.29,
+      "liver_cm3": 1634.22,
+      "spleen_cm3": 338.65,
+      "shape": [
+        512,
+        512,
+        102
+      ],
+      "voxel_sizes": [
+        0.932,
+        0.932,
+        2.5
+      ],
+      "elapsed_s": 23.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0028",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 74.46,
+      "liver_cm3": 2235.83,
+      "spleen_cm3": 571.57,
+      "shape": [
+        512,
+        512,
+        89
+      ],
+      "voxel_sizes": [
+        0.977,
+        0.977,
+        2.5
+      ],
+      "elapsed_s": 21.5
+    },
+    {
+      "case_id": "FLARE24_Tr_0029",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 52.11,
+      "liver_cm3": 1397.82,
+      "spleen_cm3": 152.12,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.791,
+        0.791,
+        2.5
+      ],
+      "elapsed_s": 22.0
+    },
+    {
+      "case_id": "FLARE24_Tr_0030",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 66.37,
+      "liver_cm3": 1440.82,
+      "spleen_cm3": 93.66,
+      "shape": [
+        512,
+        512,
+        99
+      ],
+      "voxel_sizes": [
+        0.799,
+        0.799,
+        2.5
+      ],
+      "elapsed_s": 21.4
+    },
+    {
+      "case_id": "FLARE24_Tr_0031",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 69.15,
+      "liver_cm3": 1563.42,
+      "spleen_cm3": 283.58,
+      "shape": [
+        512,
+        512,
+        101
+      ],
+      "voxel_sizes": [
+        0.871,
+        0.871,
+        2.5
+      ],
+      "elapsed_s": 21.5
+    },
+    {
+      "case_id": "FLARE24_Tr_0032",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 47.4,
+      "liver_cm3": 1365.99,
+      "spleen_cm3": 134.58,
+      "shape": [
+        512,
+        512,
+        103
+      ],
+      "voxel_sizes": [
+        0.908,
+        0.908,
+        2.5
+      ],
+      "elapsed_s": 21.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0033",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 95.38,
+      "liver_cm3": 1444.29,
+      "spleen_cm3": 150.67,
+      "shape": [
+        512,
+        512,
+        107
+      ],
+      "voxel_sizes": [
+        0.898,
+        0.898,
+        2.5
+      ],
+      "elapsed_s": 21.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0034",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 41.52,
+      "liver_cm3": 1267.6,
+      "spleen_cm3": 99.11,
+      "shape": [
+        512,
+        512,
+        94
+      ],
+      "voxel_sizes": [
+        0.77,
+        0.77,
+        2.5
+      ],
+      "elapsed_s": 21.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0035",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 76.29,
+      "liver_cm3": 1986.72,
+      "spleen_cm3": 258.83,
+      "shape": [
+        512,
+        512,
+        101
+      ],
+      "voxel_sizes": [
+        0.977,
+        0.977,
+        2.5
+      ],
+      "elapsed_s": 20.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0036",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 59.83,
+      "liver_cm3": 1337.13,
+      "spleen_cm3": 175.38,
+      "shape": [
+        512,
+        512,
+        89
+      ],
+      "voxel_sizes": [
+        0.773,
+        0.773,
+        2.5
+      ],
+      "elapsed_s": 20.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0037",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 111.33,
+      "liver_cm3": 1698.89,
+      "spleen_cm3": 147.62,
+      "shape": [
+        512,
+        512,
+        79
+      ],
+      "voxel_sizes": [
+        0.73,
+        0.73,
+        2.5
+      ],
+      "elapsed_s": 20.6
+    },
+    {
+      "case_id": "FLARE24_Tr_0038",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 48.6,
+      "liver_cm3": 1861.85,
+      "spleen_cm3": 372.67,
+      "shape": [
+        512,
+        512,
+        109
+      ],
+      "voxel_sizes": [
+        0.838,
+        0.838,
+        2.5
+      ],
+      "elapsed_s": 23.1
+    },
+    {
+      "case_id": "FLARE24_Tr_0039",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 73.8,
+      "liver_cm3": 1770.49,
+      "spleen_cm3": 580.62,
+      "shape": [
+        512,
+        512,
+        100
+      ],
+      "voxel_sizes": [
+        0.881,
+        0.881,
+        2.5
+      ],
+      "elapsed_s": 22.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0040",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 103.59,
+      "liver_cm3": 1525.48,
+      "spleen_cm3": 184.74,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.768,
+        0.768,
+        2.5
+      ],
+      "elapsed_s": 20.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0041",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 69.75,
+      "liver_cm3": 1501.31,
+      "spleen_cm3": 140.0,
+      "shape": [
+        512,
+        512,
+        98
+      ],
+      "voxel_sizes": [
+        0.779,
+        0.779,
+        2.5
+      ],
+      "elapsed_s": 20.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0042",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 85.25,
+      "liver_cm3": 1745.3,
+      "spleen_cm3": 129.59,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.836,
+        0.836,
+        2.5
+      ],
+      "elapsed_s": 20.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0043",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 79.79,
+      "liver_cm3": 1217.32,
+      "spleen_cm3": 157.55,
+      "shape": [
+        512,
+        512,
+        85
+      ],
+      "voxel_sizes": [
+        0.867,
+        0.867,
+        2.5
+      ],
+      "elapsed_s": 18.7
+    },
+    {
+      "case_id": "FLARE24_Tr_0044",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 122.62,
+      "liver_cm3": 2206.09,
+      "spleen_cm3": 254.08,
+      "shape": [
+        512,
+        512,
+        83
+      ],
+      "voxel_sizes": [
+        0.947,
+        0.947,
+        2.5
+      ],
+      "elapsed_s": 18.3
+    },
+    {
+      "case_id": "FLARE24_Tr_0045",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 72.64,
+      "liver_cm3": 1987.54,
+      "spleen_cm3": 595.98,
+      "shape": [
+        512,
+        512,
+        113
+      ],
+      "voxel_sizes": [
+        0.977,
+        0.977,
+        2.5
+      ],
+      "elapsed_s": 24.2
+    },
+    {
+      "case_id": "FLARE24_Tr_0046",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 48.4,
+      "liver_cm3": 1150.27,
+      "spleen_cm3": 196.94,
+      "shape": [
+        512,
+        512,
+        93
+      ],
+      "voxel_sizes": [
+        0.723,
+        0.723,
+        2.5
+      ],
+      "elapsed_s": 20.8
+    },
+    {
+      "case_id": "FLARE24_Tr_0047",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 125.28,
+      "liver_cm3": 1577.98,
+      "spleen_cm3": 202.0,
+      "shape": [
+        512,
+        512,
+        113
+      ],
+      "voxel_sizes": [
+        0.963,
+        0.963,
+        2.5
+      ],
+      "elapsed_s": 22.3
+    },
+    {
+      "case_id": "FLARE24_Tr_0048",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 78.05,
+      "liver_cm3": 1788.96,
+      "spleen_cm3": 693.9,
+      "shape": [
+        512,
+        512,
+        95
+      ],
+      "voxel_sizes": [
+        0.779,
+        0.779,
+        2.5
+      ],
+      "elapsed_s": 23.0
+    },
+    {
+      "case_id": "FLARE24_Tr_0049",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 63.97,
+      "liver_cm3": 1221.68,
+      "spleen_cm3": 134.39,
+      "shape": [
+        512,
+        512,
+        87
+      ],
+      "voxel_sizes": [
+        0.766,
+        0.766,
+        2.5
+      ],
+      "elapsed_s": 19.9
+    },
+    {
+      "case_id": "FLARE24_Tr_0050",
+      "split": "train_gt",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 76.77,
+      "liver_cm3": 1959.64,
+      "spleen_cm3": 265.6,
+      "shape": [
+        512,
+        512,
+        95
+      ],
+      "voxel_sizes": [
+        0.82,
+        0.82,
+        2.5
+      ],
+      "elapsed_s": 22.2
+    },
+    {
+      "case_id": "FLARE24_Val_0001",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 132.17,
+      "liver_cm3": 4223.56,
+      "spleen_cm3": 456.52,
+      "shape": [
+        512,
+        512,
+        406
+      ],
+      "voxel_sizes": [
+        0.82,
+        0.82,
+        1.25
+      ],
+      "elapsed_s": 80.7
+    },
+    {
+      "case_id": "FLARE24_Val_0002",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 45.18,
+      "liver_cm3": 1207.54,
+      "spleen_cm3": 180.09,
+      "shape": [
+        512,
+        512,
+        171
+      ],
+      "voxel_sizes": [
+        0.855,
+        0.855,
+        2.5
+      ],
+      "elapsed_s": 31.1
+    },
+    {
+      "case_id": "FLARE24_Val_0003",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 69.17,
+      "liver_cm3": 1371.67,
+      "spleen_cm3": 135.68,
+      "shape": [
+        512,
+        512,
+        102
+      ],
+      "voxel_sizes": [
+        0.887,
+        0.887,
+        2.5
+      ],
+      "elapsed_s": 21.0
+    },
+    {
+      "case_id": "FLARE24_Val_0004",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 102.55,
+      "liver_cm3": 1745.43,
+      "spleen_cm3": 323.81,
+      "shape": [
+        512,
+        512,
+        169
+      ],
+      "voxel_sizes": [
+        0.873,
+        0.873,
+        2.5
+      ],
+      "elapsed_s": 31.2
+    },
+    {
+      "case_id": "FLARE24_Val_0005",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 103.99,
+      "liver_cm3": 1912.23,
+      "spleen_cm3": 414.97,
+      "shape": [
+        512,
+        512,
+        115
+      ],
+      "voxel_sizes": [
+        0.826,
+        0.826,
+        2.0
+      ],
+      "elapsed_s": 26.6
+    },
+    {
+      "case_id": "FLARE24_Val_0006",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 106.76,
+      "liver_cm3": 2310.31,
+      "spleen_cm3": 448.08,
+      "shape": [
+        512,
+        512,
+        107
+      ],
+      "voxel_sizes": [
+        0.977,
+        0.977,
+        5.047
+      ],
+      "elapsed_s": 21.7
+    },
+    {
+      "case_id": "FLARE24_Val_0007",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 73.1,
+      "liver_cm3": 1852.28,
+      "spleen_cm3": 309.59,
+      "shape": [
+        512,
+        512,
+        142
+      ],
+      "voxel_sizes": [
+        0.783,
+        0.783,
+        3.0
+      ],
+      "elapsed_s": 28.7
+    },
+    {
+      "case_id": "FLARE24_Val_0008",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 106.24,
+      "liver_cm3": 2666.72,
+      "spleen_cm3": 824.81,
+      "shape": [
+        512,
+        512,
+        160
+      ],
+      "voxel_sizes": [
+        0.995,
+        0.995,
+        3.0
+      ],
+      "elapsed_s": 28.7
+    },
+    {
+      "case_id": "FLARE24_Val_0009",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 97.93,
+      "liver_cm3": 1199.53,
+      "spleen_cm3": 205.48,
+      "shape": [
+        512,
+        512,
+        197
+      ],
+      "voxel_sizes": [
+        0.617,
+        0.617,
+        1.25
+      ],
+      "elapsed_s": 41.2
+    },
+    {
+      "case_id": "FLARE24_Val_0010",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 121.05,
+      "liver_cm3": 2639.56,
+      "spleen_cm3": 639.4,
+      "shape": [
+        512,
+        512,
+        782
+      ],
+      "voxel_sizes": [
+        0.976,
+        0.976,
+        0.8
+      ],
+      "elapsed_s": 116.0
+    },
+    {
+      "case_id": "FLARE24_Val_0011",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 43.02,
+      "liver_cm3": 1567.02,
+      "spleen_cm3": 335.51,
+      "shape": [
+        512,
+        512,
+        227
+      ],
+      "voxel_sizes": [
+        0.668,
+        0.668,
+        1.2
+      ],
+      "elapsed_s": 47.0
+    },
+    {
+      "case_id": "FLARE24_Val_0012",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 170.87,
+      "liver_cm3": 2848.64,
+      "spleen_cm3": 204.53,
+      "shape": [
+        512,
+        512,
+        114
+      ],
+      "voxel_sizes": [
+        0.803,
+        0.803,
+        2.5
+      ],
+      "elapsed_s": 27.4
+    },
+    {
+      "case_id": "FLARE24_Val_0013",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 122.15,
+      "liver_cm3": 1625.88,
+      "spleen_cm3": 264.86,
+      "shape": [
+        512,
+        512,
+        324
+      ],
+      "voxel_sizes": [
+        0.762,
+        0.762,
+        1.0
+      ],
+      "elapsed_s": 60.1
+    },
+    {
+      "case_id": "FLARE24_Val_0014",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 95.9,
+      "liver_cm3": 1498.59,
+      "spleen_cm3": 107.92,
+      "shape": [
+        512,
+        512,
+        193
+      ],
+      "voxel_sizes": [
+        0.777,
+        0.777,
+        1.2
+      ],
+      "elapsed_s": 38.6
+    },
+    {
+      "case_id": "FLARE24_Val_0015",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 107.23,
+      "liver_cm3": 1437.62,
+      "spleen_cm3": 70.19,
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.0
+      ],
+      "elapsed_s": 80.6
+    },
+    {
+      "case_id": "FLARE24_Val_0016",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 84.38,
+      "liver_cm3": 1260.43,
+      "spleen_cm3": 131.72,
+      "shape": [
+        512,
+        512,
+        448
+      ],
+      "voxel_sizes": [
+        0.723,
+        0.723,
+        1.0
+      ],
+      "elapsed_s": 75.1
+    },
+    {
+      "case_id": "FLARE24_Val_0017",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 65.54,
+      "liver_cm3": 1048.5,
+      "spleen_cm3": 127.34,
+      "shape": [
+        512,
+        512,
+        147
+      ],
+      "voxel_sizes": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "elapsed_s": 29.6
+    },
+    {
+      "case_id": "FLARE24_Val_0018",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 59.43,
+      "liver_cm3": 982.69,
+      "spleen_cm3": 114.76,
+      "shape": [
+        512,
+        512,
+        203
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        3.0
+      ],
+      "elapsed_s": 35.8
+    },
+    {
+      "case_id": "FLARE24_Val_0019",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 62.23,
+      "liver_cm3": 1513.55,
+      "spleen_cm3": 213.33,
+      "shape": [
+        512,
+        512,
+        152
+      ],
+      "voxel_sizes": [
+        0.664,
+        0.664,
+        3.0
+      ],
+      "elapsed_s": 31.1
+    },
+    {
+      "case_id": "FLARE24_Val_0020",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 98.57,
+      "liver_cm3": 1734.97,
+      "spleen_cm3": 613.78,
+      "shape": [
+        512,
+        512,
+        155
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        3.0
+      ],
+      "elapsed_s": 28.8
+    },
+    {
+      "case_id": "FLARE24_Val_0021",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 128.99,
+      "liver_cm3": 1374.85,
+      "spleen_cm3": 358.59,
+      "shape": [
+        512,
+        512,
+        97
+      ],
+      "voxel_sizes": [
+        0.82,
+        0.82,
+        3.0
+      ],
+      "elapsed_s": 20.1
+    },
+    {
+      "case_id": "FLARE24_Val_0022",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 50.1,
+      "liver_cm3": 1038.43,
+      "spleen_cm3": 93.7,
+      "shape": [
+        512,
+        512,
+        134
+      ],
+      "voxel_sizes": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "elapsed_s": 25.7
+    },
+    {
+      "case_id": "FLARE24_Val_0023",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 184.66,
+      "liver_cm3": 2643.49,
+      "spleen_cm3": 786.11,
+      "shape": [
+        512,
+        512,
+        175
+      ],
+      "voxel_sizes": [
+        0.977,
+        0.977,
+        3.0
+      ],
+      "elapsed_s": 34.9
+    },
+    {
+      "case_id": "FLARE24_Val_0024",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 172.29,
+      "liver_cm3": 2070.51,
+      "spleen_cm3": 238.55,
+      "shape": [
+        512,
+        512,
+        163
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        3.0
+      ],
+      "elapsed_s": 32.0
+    },
+    {
+      "case_id": "FLARE24_Val_0025",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 68.09,
+      "liver_cm3": 1130.38,
+      "spleen_cm3": 196.13,
+      "shape": [
+        512,
+        512,
+        154
+      ],
+      "voxel_sizes": [
+        0.664,
+        0.664,
+        3.0
+      ],
+      "elapsed_s": 29.8
+    },
+    {
+      "case_id": "FLARE24_Val_0026",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 78.43,
+      "liver_cm3": 1352.08,
+      "spleen_cm3": 183.25,
+      "shape": [
+        512,
+        512,
+        134
+      ],
+      "voxel_sizes": [
+        1.074,
+        1.074,
+        3.0
+      ],
+      "elapsed_s": 24.1
+    },
+    {
+      "case_id": "FLARE24_Val_0027",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 59.11,
+      "liver_cm3": 1396.49,
+      "spleen_cm3": 534.15,
+      "shape": [
+        512,
+        512,
+        185
+      ],
+      "voxel_sizes": [
+        1.025,
+        1.025,
+        2.0
+      ],
+      "elapsed_s": 32.9
+    },
+    {
+      "case_id": "FLARE24_Val_0028",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 43.67,
+      "liver_cm3": 1331.6,
+      "spleen_cm3": 616.69,
+      "shape": [
+        512,
+        512,
+        96
+      ],
+      "voxel_sizes": [
+        1.133,
+        1.133,
+        3.0
+      ],
+      "elapsed_s": 18.7
+    },
+    {
+      "case_id": "FLARE24_Val_0029",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 55.82,
+      "liver_cm3": 2475.27,
+      "spleen_cm3": 728.46,
+      "shape": [
+        512,
+        512,
+        268
+      ],
+      "voxel_sizes": [
+        1.074,
+        1.074,
+        2.0
+      ],
+      "elapsed_s": 45.9
+    },
+    {
+      "case_id": "FLARE24_Val_0030",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 139.2,
+      "liver_cm3": 1550.92,
+      "spleen_cm3": 212.4,
+      "shape": [
+        512,
+        512,
+        89
+      ],
+      "voxel_sizes": [
+        1.367,
+        1.367,
+        3.0
+      ],
+      "elapsed_s": 16.1
+    },
+    {
+      "case_id": "FLARE24_Val_0031",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 104.19,
+      "liver_cm3": 1591.3,
+      "spleen_cm3": 137.39,
+      "shape": [
+        512,
+        512,
+        82
+      ],
+      "voxel_sizes": [
+        0.811,
+        0.811,
+        5.0
+      ],
+      "elapsed_s": 16.1
+    },
+    {
+      "case_id": "FLARE24_Val_0032",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 146.69,
+      "liver_cm3": 1746.84,
+      "spleen_cm3": 268.84,
+      "shape": [
+        512,
+        512,
+        326
+      ],
+      "voxel_sizes": [
+        1.523,
+        1.523,
+        3.0
+      ],
+      "elapsed_s": 41.4
+    },
+    {
+      "case_id": "FLARE24_Val_0033",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 64.0,
+      "liver_cm3": 1037.01,
+      "spleen_cm3": 244.87,
+      "shape": [
+        512,
+        512,
+        137
+      ],
+      "voxel_sizes": [
+        0.684,
+        0.684,
+        1.5
+      ],
+      "elapsed_s": 29.3
+    },
+    {
+      "case_id": "FLARE24_Val_0034",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 68.39,
+      "liver_cm3": 1463.97,
+      "spleen_cm3": 238.92,
+      "shape": [
+        512,
+        512,
+        127
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.5
+      ],
+      "elapsed_s": 27.4
+    },
+    {
+      "case_id": "FLARE24_Val_0035",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 80.43,
+      "liver_cm3": 1549.66,
+      "spleen_cm3": 228.03,
+      "shape": [
+        512,
+        512,
+        164
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.5
+      ],
+      "elapsed_s": 34.3
+    },
+    {
+      "case_id": "FLARE24_Val_0036",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 87.52,
+      "liver_cm3": 1611.34,
+      "spleen_cm3": 244.98,
+      "shape": [
+        512,
+        512,
+        105
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        2.5
+      ],
+      "elapsed_s": 22.4
+    },
+    {
+      "case_id": "FLARE24_Val_0037",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 89.62,
+      "liver_cm3": 1456.7,
+      "spleen_cm3": 295.24,
+      "shape": [
+        512,
+        512,
+        147
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.5
+      ],
+      "elapsed_s": 31.2
+    },
+    {
+      "case_id": "FLARE24_Val_0038",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 138.05,
+      "liver_cm3": 1889.1,
+      "spleen_cm3": 196.44,
+      "shape": [
+        512,
+        512,
+        173
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.25
+      ],
+      "elapsed_s": 34.3
+    },
+    {
+      "case_id": "FLARE24_Val_0039",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 78.49,
+      "liver_cm3": 1861.98,
+      "spleen_cm3": 282.71,
+      "shape": [
+        512,
+        512,
+        154
+      ],
+      "voxel_sizes": [
+        0.664,
+        0.664,
+        1.5
+      ],
+      "elapsed_s": 35.7
+    },
+    {
+      "case_id": "FLARE24_Val_0040",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 75.76,
+      "liver_cm3": 2229.12,
+      "spleen_cm3": 215.62,
+      "shape": [
+        512,
+        512,
+        141
+      ],
+      "voxel_sizes": [
+        0.938,
+        0.938,
+        2.5
+      ],
+      "elapsed_s": 28.5
+    },
+    {
+      "case_id": "FLARE24_Val_0041",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 99.27,
+      "liver_cm3": 1626.54,
+      "spleen_cm3": 181.42,
+      "shape": [
+        512,
+        512,
+        188
+      ],
+      "voxel_sizes": [
+        0.723,
+        0.723,
+        1.25
+      ],
+      "elapsed_s": 41.0
+    },
+    {
+      "case_id": "FLARE24_Val_0042",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 91.64,
+      "liver_cm3": 1891.18,
+      "spleen_cm3": 294.15,
+      "shape": [
+        512,
+        512,
+        171
+      ],
+      "voxel_sizes": [
+        0.703,
+        0.703,
+        1.5
+      ],
+      "elapsed_s": 37.0
+    },
+    {
+      "case_id": "FLARE24_Val_0043",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 84.91,
+      "liver_cm3": 2139.88,
+      "spleen_cm3": 366.6,
+      "shape": [
+        512,
+        512,
+        256
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        2.0
+      ],
+      "elapsed_s": 44.3
+    },
+    {
+      "case_id": "FLARE24_Val_0044",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 119.74,
+      "liver_cm3": 1685.76,
+      "spleen_cm3": 405.28,
+      "shape": [
+        512,
+        512,
+        136
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        5.0
+      ],
+      "elapsed_s": 25.1
+    },
+    {
+      "case_id": "FLARE24_Val_0045",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 84.96,
+      "liver_cm3": 2043.39,
+      "spleen_cm3": 304.77,
+      "shape": [
+        512,
+        512,
+        195
+      ],
+      "voxel_sizes": [
+        0.715,
+        0.715,
+        3.0
+      ],
+      "elapsed_s": 37.1
+    },
+    {
+      "case_id": "FLARE24_Val_0046",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 67.56,
+      "liver_cm3": 2279.7,
+      "spleen_cm3": 0,
+      "shape": [
+        512,
+        512,
+        299
+      ],
+      "voxel_sizes": [
+        0.781,
+        0.781,
+        1.0
+      ],
+      "elapsed_s": 50.2
+    },
+    {
+      "case_id": "FLARE24_Val_0047",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 77.61,
+      "liver_cm3": 3523.37,
+      "spleen_cm3": 359.25,
+      "shape": [
+        512,
+        512,
+        141
+      ],
+      "voxel_sizes": [
+        0.625,
+        0.625,
+        3.339
+      ],
+      "elapsed_s": 32.5
+    },
+    {
+      "case_id": "FLARE24_Val_0048",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 102.85,
+      "liver_cm3": 1961.79,
+      "spleen_cm3": 268.32,
+      "shape": [
+        512,
+        512,
+        106
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        2.5
+      ],
+      "elapsed_s": 23.3
+    },
+    {
+      "case_id": "FLARE24_Val_0049",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 68.84,
+      "liver_cm3": 2427.22,
+      "spleen_cm3": 261.67,
+      "shape": [
+        512,
+        512,
+        187
+      ],
+      "voxel_sizes": [
+        0.742,
+        0.742,
+        2.5
+      ],
+      "elapsed_s": 35.3
+    },
+    {
+      "case_id": "FLARE24_Val_0050",
+      "split": "validation_public",
+      "labels_present": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "has_pancreas": true,
+      "has_liver": true,
+      "pancreas_cm3": 94.74,
+      "liver_cm3": 1354.51,
+      "spleen_cm3": 358.28,
+      "shape": [
+        512,
+        512,
+        1338
+      ],
+      "voxel_sizes": [
+        0.789,
+        0.789,
+        1.0
+      ],
+      "elapsed_s": 222.4
+    }
+  ]
+}
