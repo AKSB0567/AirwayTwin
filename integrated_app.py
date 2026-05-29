@@ -42,6 +42,17 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 html, body, [class*="st-"] { font-family: 'Inter', sans-serif; }
+/* The [class*="st-"] rule above is greedy and clobbers Streamlit's Material
+   Symbols icons (expander chevron, alert icons, etc) — the glyph name then
+   leaks through as literal text like "arrow_downward". Restore the icon font
+   on any element Streamlit tags as an icon. */
+[data-testid*="Icon"], [data-testid*="stIcon"],
+[data-testid="stExpanderToggleIcon"],
+span.material-icons, span.material-symbols-rounded, span.material-symbols-outlined,
+[class*="material-symbols"], [class*="material-icons"] {
+    font-family: 'Material Symbols Rounded', 'Material Symbols Outlined',
+                 'Material Icons', sans-serif !important;
+}
 #MainMenu, footer, .stDeployButton { display: none !important; }
 
 /* Platform header */
@@ -1132,40 +1143,61 @@ def extract_patient_data(text, patient_id):
 
 @st.cache_data(show_spinner=False)
 def parse_ttl_knowledge_graph():
-    """Parse the Turtle KG file into structured nodes and edges."""
+    """Load the unified MMKG JSON (pre-built by build_unified_mmkg.py).
+
+    The unified KG fuses CORAL PDAC + MSD Task07 Pancreas (429) + LiTS (131)
+    + FLARE23 (11) + ontology terms into a single node/edge graph with
+    colon-separated IDs (e.g. `patient:pdac_000`, `tumor:pdac_000`,
+    `organ:PancreaticHead`, `imgcase:pancreas:pancreas_001`, `onto:radlex_tumorVolume`).
+
+    The old CORAL/kgPdacv2.ttl Turtle loader is kept as a fallback when the
+    unified JSON isn't present (legacy layout).
+    """
+    unified = os.path.join(BASE_DIR, "mmkg_cache", "unified_mmkg.json")
+    if os.path.exists(unified):
+        with open(unified, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        raw_nodes = data.get("nodes", {})
+        raw_edges = data.get("edges", [])
+
+        # Drop FLARE23 from the unified graph — the application is scoped to
+        # MSD Task07 Pancreas, LiTS, and CORAL PDAC only. FLARE23 ImagingCase
+        # nodes show up as subtype="MultiOrganCT" (dataset="FLARE23").
+        def _is_flare23(n):
+            return n.get("dataset") == "FLARE23" or n.get("subtype") == "MultiOrganCT"
+        dropped_ids = {k for k, n in raw_nodes.items() if _is_flare23(n)}
+        nodes = {k: v for k, v in raw_nodes.items() if k not in dropped_ids}
+        edges = [e for e in raw_edges
+                 if e.get("source") not in dropped_ids and e.get("target") not in dropped_ids]
+
+        for k, n in nodes.items():
+            n.setdefault("id", k)
+            n.setdefault("type", "Unknown")
+        return {
+            "nodes": nodes, "edges": edges,
+            "indices": data.get("indices", {}),
+            "ontology_alignment": data.get("ontology_alignment", {}),
+            "summary": data.get("summary", {}),
+        }
+
+    # ---- Fallback: parse CORAL TTL directly (legacy) ----
     fpath = os.path.join(CORAL_DIR, "kgPdacv2.ttl")
     if not os.path.exists(fpath):
-        return {"nodes": [], "edges": [], "patients": {}, "tumors": {}, "treatments": {}, "metastases": {}}
+        return {"nodes": {}, "edges": [], "indices": {}, "ontology_alignment": {}, "summary": {}}
 
     with open(fpath, "r", encoding="utf-8") as f:
         content = f.read()
-
-    nodes = {}
-    edges = []
-
-    # Parse prefix
+    nodes, edges = {}, []
     prefix = "http://example.org/pancreas-kg#"
-
-    # Parse all triples by splitting on periods that end statements
-    statements = re.split(r'\.\s*\n', content)
-
-    for stmt in statements:
+    for stmt in re.split(r'\.\s*\n', content):
         stmt = stmt.strip()
         if not stmt or stmt.startswith('@prefix'):
             continue
-
-        # Replace prefix
         stmt = stmt.replace('ex:', prefix)
-
-        # Parse subject and predicate-object pairs
-        parts = stmt.split(';')
         subject = None
-
-        for i, part in enumerate(parts):
+        for i, part in enumerate(stmt.split(';')):
             part = part.strip()
-            if not part:
-                continue
-
+            if not part: continue
             tokens = part.split()
             if i == 0 and len(tokens) >= 3:
                 subject = tokens[0].replace(prefix, '').strip('<>').strip()
@@ -1176,65 +1208,40 @@ def parse_ttl_knowledge_graph():
                 obj_tokens = tokens[1:]
             else:
                 continue
-
-            # Handle multiple objects (comma-separated)
-            obj_str = ' '.join(obj_tokens)
-            objects = [o.strip().rstrip(',').strip() for o in obj_str.split(',')]
-
-            for obj in objects:
-                if not obj:
-                    continue
-                obj_clean = obj.replace(prefix, '').strip('<>').strip().strip('"')
-
+            for obj in ' '.join(obj_tokens).split(','):
+                obj_clean = obj.strip().rstrip(',').replace(prefix, '').strip('<>').strip().strip('"')
+                if not obj_clean: continue
                 if pred == 'a':
-                    # Type declaration
-                    node_type = obj_clean.replace('http://www.w3.org/2002/07/owl#', 'owl:')
-                    if subject not in nodes:
-                        nodes[subject] = {"id": subject, "type": node_type, "properties": {}}
-                    else:
-                        nodes[subject]["type"] = node_type
-                elif pred in ('patientID', 'ctScanID', 'tumorID', 'tumorSize', 'organName',
-                              'tumorVolume', 'tumorCoveragePercent', 'organVolume',
-                              'organTumorCount', 'totalTumorCount', 'distanceToConnectedOrgan',
-                              'datasetSource'):
-                    if subject not in nodes:
-                        nodes[subject] = {"id": subject, "type": "Unknown", "properties": {}}
-                    nodes[subject]["properties"][pred] = obj_clean
+                    nodes.setdefault(subject, {"id": subject, "type": "Unknown"})
+                    nodes[subject]["type"] = obj_clean.replace('http://www.w3.org/2002/07/owl#', 'owl:')
+                elif pred in ('patientID', 'tumorSize', 'tumorVolume', 'tumorCoveragePercent',
+                              'organVolume', 'datasetSource'):
+                    nodes.setdefault(subject, {"id": subject, "type": "Unknown"})
+                    nodes[subject][pred] = obj_clean
                 else:
-                    # Object property = edge
                     edges.append({"source": subject, "target": obj_clean, "relation": pred})
-                    # Ensure target node exists
-                    if obj_clean not in nodes:
-                        nodes[obj_clean] = {"id": obj_clean, "type": "Unknown", "properties": {}}
-                    if subject not in nodes:
-                        nodes[subject] = {"id": subject, "type": "Unknown", "properties": {}}
-
-    # Categorize nodes
-    patients = {k: v for k, v in nodes.items() if v["type"] == "Patient"}
-    tumors = {k: v for k, v in nodes.items() if v["type"] == "Tumor"}
-    ct_scans = {k: v for k, v in nodes.items() if v["type"] == "CTScan"}
-    treatments = {k: v for k, v in nodes.items() if v["type"] in
-                  ("Gemcitabine", "Abraxane", "FOLFIRINOX", "Oxaliplatin")}
-    organs = {k: v for k, v in nodes.items() if v["type"] in
-              ("PancreaticHead", "PancreaticBody", "PancreaticTail", "Pancreas")}
-    metastases = {k: v for k, v in nodes.items() if v["type"] in ("Liver", "Lung", "LymphNode")}
-
-    return {
-        "nodes": nodes, "edges": edges,
-        "patients": patients, "tumors": tumors, "ct_scans": ct_scans,
-        "treatments": treatments, "organs": organs, "metastases": metastases,
-    }
+                    nodes.setdefault(obj_clean, {"id": obj_clean, "type": "Unknown"})
+                    nodes.setdefault(subject, {"id": subject, "type": "Unknown"})
+    return {"nodes": nodes, "edges": edges, "indices": {}, "ontology_alignment": {}, "summary": {}}
 
 
 @st.cache_data(show_spinner=False)
 def parse_owl_schema():
-    """Parse OWL ontology schema for class and property definitions."""
-    fpath = os.path.join(CORAL_DIR, "ipkg_final_schema.owl")
-    if not os.path.exists(fpath):
-        return {"classes": [], "properties": [], "mappings": {}}
+    """Parse the unified OWL schema into classes + properties + external mappings.
 
-    tree = ET.parse(fpath)
-    root = tree.getroot()
+    Prefers the unified_schema.owl in the repo root (4k+ lines, richer
+    SNOMED/RadLex/MeSH/ICD-10/NCIT/FMA/DICOM/LOINC/RxNorm crosswalks). Falls
+    back to the legacy CORAL/ipkg_final_schema.owl if unified isn't present.
+
+    Handles both schema styles:
+      - unified_schema.owl: direct <owl:Class>, <owl:ObjectProperty>, <owl:DatatypeProperty> elements
+      - ipkg_final_schema.owl: <rdf:Description rdf:type=".../Class"> elements
+    """
+    unified = os.path.join(BASE_DIR, "unified_schema.owl")
+    legacy = os.path.join(CORAL_DIR, "ipkg_final_schema.owl")
+    fpath = unified if os.path.exists(unified) else legacy
+    if not os.path.exists(fpath):
+        return {"classes": [], "object_properties": [], "data_properties": [], "mappings": {}}
 
     ns = {
         "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -1243,49 +1250,74 @@ def parse_owl_schema():
         "skos": "http://www.w3.org/2004/02/skos/core#",
     }
     prefix = "http://example.org/pancreas-kg#"
+    rdf_about = f"{{{ns['rdf']}}}about"
+    rdf_res = f"{{{ns['rdf']}}}resource"
 
-    classes = []
-    obj_props = []
-    data_props = []
-    mappings = {}
+    def _attr_name(el, attr_key):
+        v = el.get(attr_key, "")
+        return v.replace(prefix, "") if v else None
 
+    def _mappings(el):
+        out = []
+        for see in el.findall("rdfs:seeAlso", ns):
+            r = see.get(rdf_res)
+            if r: out.append(r)
+        return out
+
+    classes, obj_props, data_props, mappings = [], [], [], {}
+    tree = ET.parse(fpath)
+    root = tree.getroot()
+
+    # Style 1: direct <owl:Class>, <owl:ObjectProperty>, <owl:DatatypeProperty> children
+    for cls in root.findall("owl:Class", ns):
+        name = _attr_name(cls, rdf_about)
+        if not name: continue
+        parent_el = cls.find("rdfs:subClassOf", ns)
+        parent = _attr_name(parent_el, rdf_res) if parent_el is not None else None
+        maps = _mappings(cls)
+        classes.append({"name": name, "parent": parent, "mappings": maps})
+        mappings[name] = maps
+    for op in root.findall("owl:ObjectProperty", ns):
+        name = _attr_name(op, rdf_about)
+        if not name: continue
+        d = op.find("rdfs:domain", ns); r = op.find("rdfs:range", ns)
+        obj_props.append({"name": name,
+                          "domain": _attr_name(d, rdf_res) if d is not None else None,
+                          "range":  _attr_name(r, rdf_res) if r is not None else None})
+    for dp in root.findall("owl:DatatypeProperty", ns):
+        name = _attr_name(dp, rdf_about)
+        if not name: continue
+        d = dp.find("rdfs:domain", ns); r = dp.find("rdfs:range", ns)
+        data_props.append({"name": name,
+                           "domain": _attr_name(d, rdf_res) if d is not None else None,
+                           "range":  _attr_name(r, rdf_res) if r is not None else None})
+
+    # Style 2: <rdf:Description rdf:type="..."> (legacy ipkg_final_schema.owl)
     for desc in root.findall("rdf:Description", ns):
-        about = desc.get(f"{{{ns['rdf']}}}about", "")
-        name = about.replace(prefix, "")
-
+        name = _attr_name(desc, rdf_about)
+        if not name: continue
         rdf_type = desc.find("rdf:type", ns)
-        if rdf_type is not None:
-            type_val = rdf_type.get(f"{{{ns['rdf']}}}resource", "")
+        if rdf_type is None: continue
+        type_val = rdf_type.get(rdf_res, "")
+        if "Class" in type_val and not any(c["name"] == name for c in classes):
+            parent_el = desc.find("rdfs:subClassOf", ns)
+            parent = _attr_name(parent_el, rdf_res) if parent_el is not None else None
+            maps = _mappings(desc)
+            classes.append({"name": name, "parent": parent, "mappings": maps})
+            mappings[name] = maps
+        elif "ObjectProperty" in type_val and not any(p["name"] == name for p in obj_props):
+            d = desc.find("rdfs:domain", ns); r = desc.find("rdfs:range", ns)
+            obj_props.append({"name": name,
+                              "domain": _attr_name(d, rdf_res) if d is not None else None,
+                              "range":  _attr_name(r, rdf_res) if r is not None else None})
+        elif "DatatypeProperty" in type_val and not any(p["name"] == name for p in data_props):
+            d = desc.find("rdfs:domain", ns); r = desc.find("rdfs:range", ns)
+            data_props.append({"name": name,
+                               "domain": _attr_name(d, rdf_res) if d is not None else None,
+                               "range":  _attr_name(r, rdf_res) if r is not None else None})
 
-            if "Class" in type_val:
-                parent = desc.find("rdfs:subClassOf", ns)
-                parent_name = parent.get(f"{{{ns['rdf']}}}resource", "").replace(prefix, "") if parent is not None else None
-                # Collect external mappings
-                ext_maps = []
-                for see in desc.findall("rdfs:seeAlso", ns):
-                    ext_maps.append(see.get(f"{{{ns['rdf']}}}resource", ""))
-                classes.append({"name": name, "parent": parent_name, "mappings": ext_maps})
-                mappings[name] = ext_maps
-
-            elif "ObjectProperty" in type_val:
-                domain = desc.find("rdfs:domain", ns)
-                range_ = desc.find("rdfs:range", ns)
-                obj_props.append({
-                    "name": name,
-                    "domain": domain.get(f"{{{ns['rdf']}}}resource", "").replace(prefix, "") if domain is not None else None,
-                    "range": range_.get(f"{{{ns['rdf']}}}resource", "").replace(prefix, "") if range_ is not None else None,
-                })
-
-            elif "DatatypeProperty" in type_val:
-                domain = desc.find("rdfs:domain", ns)
-                range_ = desc.find("rdfs:range", ns)
-                data_props.append({
-                    "name": name,
-                    "domain": domain.get(f"{{{ns['rdf']}}}resource", "").replace(prefix, "") if domain is not None else None,
-                    "range": range_.get(f"{{{ns['rdf']}}}resource", "").replace(prefix, "") if range_ is not None else None,
-                })
-
-    return {"classes": classes, "object_properties": obj_props, "data_properties": data_props, "mappings": mappings}
+    return {"classes": classes, "object_properties": obj_props,
+            "data_properties": data_props, "mappings": mappings}
 
 
 # ============================================================================
@@ -1295,31 +1327,91 @@ def parse_owl_schema():
 def build_kg_visualization(kg_data, highlight_nodes=None, filter_types=None, height=600):
     """Build interactive Knowledge Graph visualization using vis.js Network."""
 
+    # Unified-KG type palette (plus legacy type names for backwards compatibility
+    # with the static AMIA Case 1 KG and the deprecated TTL output).
     type_colors = {
-        "Patient": {"bg": "#3b82f6", "border": "#1d4ed8", "shape": "dot", "size": 25},
-        "CTScan": {"bg": "#06b6d4", "border": "#0891b2", "shape": "diamond", "size": 18},
-        "Tumor": {"bg": "#ef4444", "border": "#dc2626", "shape": "triangle", "size": 22},
+        # Unified KG primary types
+        "Patient":        {"bg": "#3b82f6", "border": "#1d4ed8", "shape": "dot",      "size": 25},
+        "Tumor":          {"bg": "#ef4444", "border": "#dc2626", "shape": "triangle", "size": 22},
+        "Organ":          {"bg": "#22c55e", "border": "#16a34a", "shape": "dot",      "size": 16},
+        "Metastasis":     {"bg": "#f97316", "border": "#ea580c", "shape": "star",     "size": 18},
+        "MetastasisSite": {"bg": "#fb923c", "border": "#c2410c", "shape": "star",     "size": 14},
+        "Treatment":      {"bg": "#a855f7", "border": "#9333ea", "shape": "square",   "size": 16},
+        "Outcome":        {"bg": "#14b8a6", "border": "#0d9488", "shape": "hexagon",  "size": 16},
+        "OntologyTerm":   {"bg": "#eab308", "border": "#a16207", "shape": "database", "size": 14},
+        "ImagingCase":    {"bg": "#0ea5e9", "border": "#0369a1", "shape": "diamond",  "size": 14},
+        # Legacy/static types kept so the AMIA Case 1 tab still renders
+        "CTScan":         {"bg": "#06b6d4", "border": "#0891b2", "shape": "diamond", "size": 18},
         "PancreaticHead": {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
         "PancreaticBody": {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
         "PancreaticTail": {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
-        "Pancreas": {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
-        "Liver": {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
-        "Lung": {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
-        "LymphNode": {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
-        "Gemcitabine": {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
-        "Abraxane": {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
-        "FOLFIRINOX": {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
-        "Oxaliplatin": {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
+        "Pancreas":       {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
+        "Liver":          {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
+        "Lung":           {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
+        "LymphNode":      {"bg": "#f97316", "border": "#ea580c", "shape": "star", "size": 18},
+        "Gemcitabine":    {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
+        "Abraxane":       {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
+        "FOLFIRINOX":     {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
+        "Oxaliplatin":    {"bg": "#a855f7", "border": "#9333ea", "shape": "square", "size": 16},
     }
     default_style = {"bg": "#94a3b8", "border": "#64748b", "shape": "dot", "size": 14}
 
     edge_colors = {
-        "hasCTScan": "#06b6d4",
-        "hasTumor": "#ef4444",
-        "locatedIn": "#22c55e",
-        "hasMetastasis": "#f97316",
+        "hasCTScan":         "#06b6d4",
+        "hasLiverScan":      "#dc2626",
+        "hasMultiOrganScan": "#6366f1",
+        "hasTumor":          "#ef4444",
+        "containsTumor":     "#f87171",
+        "locatedIn":         "#22c55e",
+        "hasMetastasis":     "#f97316",
+        "isTypeOf":          "#fb923c",
         "receivedTreatment": "#a855f7",
+        "hasOutcome":        "#14b8a6",
+        "alignsTo":          "#eab308",
+        "tumorSizeSimilar":  "#ec4899",
     }
+
+    def _compact_label(nid, node):
+        """Derive a human-friendly short label from colon-separated unified-KG IDs
+        (e.g. `patient:pdac_000` -> `P:pdac_000`, `imgcase:pancreas:pancreas_123` ->
+        `Pan:pancreas_123`) while still handling legacy underscore-style IDs."""
+        if ":" in nid:
+            parts = nid.split(":")
+            prefix = parts[0]
+            tail = parts[-1]
+            pmap = {
+                "patient": "P", "tumor": "T", "organ": "", "metsite": "Met",
+                "drug": "Tx", "outcome": "Out", "metastasis": "Met",
+                "onto": "Onto",
+            }
+            if prefix == "imgcase":
+                sub = parts[1] if len(parts) >= 3 else ""
+                sub_abbr = {"pancreas": "Pan", "lits": "LiTS", "flare23": "FLR"}.get(sub, sub[:3].title())
+                return f"{sub_abbr}:{tail}"
+            label_prefix = pmap.get(prefix, prefix[:3].title())
+            return (label_prefix + ":" + tail) if label_prefix else tail
+        # Legacy fallback
+        label = nid.replace("Patient_", "P:").replace("CTScan_", "CT:").replace("Tumor_", "T:")
+        label = label.replace("Organ_", "").replace("Metastasis_", "Met:").replace("Tx_", "Tx:")
+        return label.replace("_pdac_", " #")
+
+    def _tooltip(nid, node):
+        """Build an HTML tooltip that surfaces the node's key attributes."""
+        interesting = ["name", "site", "subtype", "dataset", "case_id",
+                       "volume_cm3", "tumor_volume_cm3", "liver_volume_cm3",
+                       "max_diameter_mm", "tumor_diameter_mm", "pancreas_volume_cm3",
+                       "size_cm", "anatomic_location", "resectability", "outcome",
+                       "datasetSource", "system", "code", "label"]
+        # Properties dict (old format)
+        props = node.get("properties") if isinstance(node.get("properties"), dict) else {}
+        extras = []
+        for k in interesting:
+            if k in node and node[k] not in (None, "", [], {}):
+                extras.append(f"{k}: {node[k]}")
+        for k, v in props.items():
+            if v: extras.append(f"{k}: {v}")
+        body = "<br>".join(extras[:8])
+        return f"<b>{nid}</b><br>Type: {node.get('type', '?')}" + (f"<br>{body}" if body else "")
 
     vis_nodes = []
     vis_edges = []
@@ -1344,26 +1436,19 @@ def build_kg_visualization(kg_data, highlight_nodes=None, filter_types=None, hei
     for nid, node in kg_data["nodes"].items():
         if nid not in active_nodes:
             continue
-        ntype = node["type"]
+        ntype = node.get("type", "Unknown")
         style = type_colors.get(ntype, default_style)
-
-        # Create label
-        label = nid.replace("Patient_", "P:").replace("CTScan_", "CT:").replace("Tumor_", "T:")
-        label = label.replace("Organ_", "").replace("Metastasis_", "Met:").replace("Tx_", "Tx:")
-        label = label.replace("_pdac_", " #")
-
         is_highlight = highlight_nodes and nid in highlight_nodes
 
         vis_nodes.append({
-            "id": nid, "label": label,
+            "id": nid, "label": _compact_label(nid, node),
             "color": {"background": style["bg"], "border": "#fbbf24" if is_highlight else style["border"],
                       "highlight": {"background": style["bg"], "border": "#fbbf24"}},
             "shape": style["shape"],
             "size": style["size"] * (1.5 if is_highlight else 1),
             "font": {"color": "#1e293b", "size": 11, "face": "Inter"},
             "borderWidth": 3 if is_highlight else 1.5,
-            "title": f"<b>{nid}</b><br>Type: {ntype}" +
-                     (f"<br>Size: {node['properties'].get('tumorSize', '')}" if 'tumorSize' in node.get('properties', {}) else ""),
+            "title": _tooltip(nid, node),
         })
 
     for edge in kg_data["edges"]:
@@ -1593,15 +1678,15 @@ def build_demographics_chart(patients):
 
 
 def build_kg_summary_chart(kg_data):
-    """Plotly chart showing KG composition."""
+    """Plotly chart showing KG composition by node type."""
     type_counts = Counter()
     for node in kg_data["nodes"].values():
-        ntype = node["type"]
-        # Group organ types
+        ntype = node.get("type", "Unknown")
+        # Legacy groupings for backwards compatibility with the TTL-only KG
         if ntype in ("PancreaticHead", "PancreaticBody", "PancreaticTail", "Pancreas"):
             ntype = "Organ"
         elif ntype in ("Liver", "Lung", "LymphNode"):
-            ntype = "Metastasis Site"
+            ntype = "MetastasisSite"
         elif ntype in ("Gemcitabine", "Abraxane", "FOLFIRINOX", "Oxaliplatin"):
             ntype = "Treatment"
         type_counts[ntype] += 1
@@ -1609,8 +1694,12 @@ def build_kg_summary_chart(kg_data):
     if not type_counts:
         return None
 
-    colors_map = {"Patient": "#3b82f6", "CTScan": "#06b6d4", "Tumor": "#ef4444",
-                  "Organ": "#22c55e", "Metastasis Site": "#f97316", "Treatment": "#a855f7", "Unknown": "#94a3b8"}
+    colors_map = {
+        "Patient": "#3b82f6", "CTScan": "#06b6d4", "Tumor": "#ef4444",
+        "Organ": "#22c55e", "Metastasis": "#f97316", "MetastasisSite": "#fb923c",
+        "Treatment": "#a855f7", "Outcome": "#14b8a6",
+        "ImagingCase": "#0ea5e9", "OntologyTerm": "#eab308", "Unknown": "#94a3b8",
+    }
 
     fig = go.Figure(go.Bar(
         x=list(type_counts.keys()), y=list(type_counts.values()),
@@ -1775,24 +1864,52 @@ mod_vkg, mod_tkg, mod_mmkg = st.tabs([
 # ============================================================================
 # HELPER: build KG subgraph for a patient
 # ============================================================================
+# Shared categorical nodes that are connected to MANY patients. We include them
+# (so the patient's drug/outcome/organ/etc. labels appear), but we never expand
+# BACK OUT of them — that's what used to pull unrelated patients into a
+# per-patient view.
+_PATIENT_KG_TERMINAL_TYPES = {"Treatment", "Outcome", "MetastasisSite", "Organ", "OntologyTerm"}
+# Relations considered "clutter" in a per-patient view
+_PATIENT_KG_SKIP_RELATIONS = {"alignsTo", "tumorSizeSimilar"}
+
 def _patient_kg_subgraph(kg_data, patient_id):
-    patient_node = f"Patient_pdac_{patient_id:03d}"
-    connected = {patient_node}
-    for edge in kg_data["edges"]:
-        if edge["source"] == patient_node:
-            connected.add(edge["target"])
-        if edge["target"] == patient_node:
-            connected.add(edge["source"])
-    expanded = set(connected)
-    for edge in kg_data["edges"]:
-        if edge["source"] in connected:
-            expanded.add(edge["target"])
-        if edge["target"] in connected:
-            expanded.add(edge["source"])
-    return {
-        "nodes": {k: v for k, v in kg_data["nodes"].items() if k in expanded},
-        "edges": [e for e in kg_data["edges"] if e["source"] in expanded and e["target"] in expanded],
-    }, {patient_node}
+    """Subgraph centered on a single CORAL PDAC patient.
+
+    Breadth-first from the patient node, at most 3 hops. Shared categorical
+    nodes (Treatment/Outcome/MetastasisSite/Organ/OntologyTerm) are included
+    but never expanded through, so other patients never enter the view.
+    """
+    patient_node = f"patient:pdac_{patient_id:03d}"
+    nodes_map = kg_data.get("nodes", {})
+    edges_list = kg_data.get("edges", [])
+    if patient_node not in nodes_map:
+        return {"nodes": {}, "edges": []}, set()
+
+    include = {patient_node}
+    frontier = {patient_node}
+    for _ in range(3):
+        next_frontier = set()
+        for e in edges_list:
+            if e.get("relation") in _PATIENT_KG_SKIP_RELATIONS:
+                continue
+            src, tgt = e.get("source"), e.get("target")
+            if src in frontier and tgt not in include:
+                next_frontier.add(tgt)
+            elif tgt in frontier and src not in include:
+                next_frontier.add(src)
+        if not next_frontier:
+            break
+        include |= next_frontier
+        # Only expand further from non-terminal types
+        frontier = {n for n in next_frontier
+                    if nodes_map.get(n, {}).get("type") not in _PATIENT_KG_TERMINAL_TYPES}
+
+    return ({
+        "nodes": {k: v for k, v in nodes_map.items() if k in include},
+        "edges": [e for e in edges_list
+                  if e["source"] in include and e["target"] in include
+                  and e.get("relation") not in _PATIENT_KG_SKIP_RELATIONS],
+    }, {patient_node})
 
 
 # ============================================================================
@@ -1808,10 +1925,10 @@ with mod_vkg:
 
     # ── CASE LOADING CONTROLS (in main panel, not sidebar) ──────────────────
     with st.expander("Case Loading & Rendering Controls", expanded=("vkg_lbl_bytes" not in st.session_state)):
-        # Dataset selector — Task07 Pancreas (NIfTI), LiTs Liver (npy), Flare23 (per-class npy)
+        # Dataset selector — Task07 Pancreas (NIfTI) or LiTs Liver (npy)
         vkg_dataset_kind = st.radio(
             "Dataset",
-            ["Task07 Pancreas (NIfTI)", "LiTs Liver Tumor (npy)", "Flare23 Multi-Organ (npy)"],
+            ["Task07 Pancreas (NIfTI)", "LiTs Liver Tumor (npy)"],
             horizontal=True,
             key="vkg_dataset_kind",
         )
@@ -1824,7 +1941,7 @@ with mod_vkg:
             with vkg_c1:
                 vkg_dataset_path = st.text_input(
                     "Dataset path",
-                    value=r"D:\PhD\MICCAI\Panceras 281\Task07_Pancreas\Task07_Pancreas",
+                    value=os.path.join(BASE_DIR, "Task07_Pancreas"),
                     key="vkg_dataset_path_input",
                 )
             vkg_images_dir = os.path.join(vkg_dataset_path, "imagesTr")
@@ -1900,13 +2017,18 @@ with mod_vkg:
             else:
                 st.warning(f"Flare23 directory or lables/ subfolder not found at {vkg_flare_root}")
 
-        vkg_load_ct = st.checkbox("Load CT volume (for slice viewer)", value=True, key="vkg_load_ct")
+        vkg_load_ct = st.checkbox(
+            "Load CT volume (for slice viewer)",
+            value=False,
+            key="vkg_load_ct",
+            help="Adds axial/coronal/sagittal slice views but transfers ~40 MB per case. Leave off to load only the 3D mesh + measurements (~2–5 MB).",
+        )
 
         vkg_rc1, vkg_rc2, vkg_rc3 = st.columns(3)
         with vkg_rc1:
             vkg_label_preset = st.selectbox(
                 "Label mapping",
-                ["Auto-detect", "Task07 Pancreas", "LiTs Liver", "Flare23 Multi-Organ", "FLARE Multi-organ"],
+                ["Auto-detect", "Task07 Pancreas", "LiTs Liver"],
                 key="vkg_label_preset",
             )
         with vkg_rc2:
@@ -2483,18 +2605,27 @@ with mod_tkg:
 
     # -- TKG: Knowledge Graph --
     with tkg_t2:
-        fc1, fc2, fc3, fc4, fc5 = st.columns(5)
-        show_pt = fc1.checkbox("Patients", True, key="kg_pt")
-        show_tm = fc2.checkbox("Tumors", True, key="kg_tm")
-        show_org = fc3.checkbox("Organs", True, key="kg_org")
-        show_met = fc4.checkbox("Metastases", True, key="kg_met")
-        show_txf = fc5.checkbox("Treatments", True, key="kg_tx")
+        # Unified KG filter — default hides ImagingCase (571 nodes) for readability.
+        fc1, fc2, fc3, fc4, fc5, fc6, fc7, fc8 = st.columns(8)
+        show_pt  = fc1.checkbox("Patients",     True,  key="kg_pt")
+        show_tm  = fc2.checkbox("Tumors",       True,  key="kg_tm")
+        show_org = fc3.checkbox("Organs",       True,  key="kg_org")
+        show_met = fc4.checkbox("Metastases",   True,  key="kg_met")
+        show_txf = fc5.checkbox("Treatments",   True,  key="kg_tx")
+        show_out = fc6.checkbox("Outcomes",     True,  key="kg_out")
+        show_img = fc7.checkbox("Imaging Cases", False, key="kg_img",
+                                help="Adds Task07 Pancreas + LiTS CT imaging cases — expect a dense graph.")
+        show_ont = fc8.checkbox("Ontology",     False, key="kg_ont",
+                                help="Show RadLex/SNOMED/ICD ontology terms + alignsTo edges.")
         ftypes = set()
-        if show_pt: ftypes.add("Patient")
-        if show_tm: ftypes.add("Tumor")
-        if show_org: ftypes.update(["PancreaticHead", "PancreaticBody", "PancreaticTail", "Pancreas"])
-        if show_met: ftypes.update(["Liver", "Lung", "LymphNode"])
-        if show_txf: ftypes.update(["Gemcitabine", "Abraxane", "FOLFIRINOX", "Oxaliplatin"])
+        if show_pt:  ftypes.add("Patient")
+        if show_tm:  ftypes.add("Tumor")
+        if show_org: ftypes.add("Organ"); ftypes.update(["PancreaticHead", "PancreaticBody", "PancreaticTail", "Pancreas", "Liver"])  # include legacy
+        if show_met: ftypes.update(["Metastasis", "MetastasisSite", "Liver", "Lung", "LymphNode"])  # include legacy
+        if show_txf: ftypes.add("Treatment"); ftypes.update(["Gemcitabine", "Abraxane", "FOLFIRINOX", "Oxaliplatin"])  # legacy
+        if show_out: ftypes.add("Outcome")
+        if show_img: ftypes.add("ImagingCase")
+        if show_ont: ftypes.add("OntologyTerm")
         components.html(build_kg_visualization(kg_data, filter_types=ftypes if ftypes else None, height=620), height=640, scrolling=False)
         with st.expander("KG Statistics"):
             fig = build_kg_summary_chart(kg_data)
@@ -2526,7 +2657,7 @@ with mod_tkg:
         st.markdown(f"**{len(results)} patients matched**")
         if results:
             with st.expander("KG Subgraph of Matching Patients"):
-                mn = set(f"Patient_pdac_{r['patient']['id']:03d}" for r in results)
+                mn = set(f"patient:pdac_{r['patient']['id']:03d}" for r in results)
                 exp = set(mn)
                 for e in kg_data["edges"]:
                     if e["source"] in mn: exp.add(e["target"])
@@ -2854,22 +2985,50 @@ img.parentElement.onwheel = function(e) {{
         return pool[ep["id"] % len(pool)]
 
     def _get_flare23_for_patient(ep):
-        """Map patient to a FLARE23 multi-organ case for cross-modal evidence.
-        Priority: cases with both pancreas AND tumor > pancreas-only > any multi-organ."""
+        """Return the FLARE23 case that truly matches this patient's phenotype.
+
+        Returns None when no FLARE23 case provides real cross-modal context —
+        no round-robin padding. Matching rules (stop at first that fires):
+
+          1. Patient has a documented tumor size  -> FLARE23 case with both
+             pancreas AND tumor segmented (the only one is FLARE23_0491 which
+             becomes a direct pancreas+tumor anatomy reference). Pick the
+             FLARE23 pancreas+tumor case whose tumor volume is closest to the
+             patient's estimated tumor volume (sphere from diameter).
+
+          2. Patient has Liver metastasis in KG   -> FLARE23 case with both
+             pancreas AND liver segmented (multi-organ anatomical context for
+             the pancreas-liver relationship). Pick the richest one by organ
+             count.
+
+          3. Otherwise: return None. No FLARE23 card is shown.
+        """
         if not _FLARE23_COHORT:
             return None
-        # Tier 1: pancreas + tumor cases (best for PDAC patients)
-        tier1 = [c for c in _FLARE23_COHORT if c["has_pancreas"] and c["has_tumor"]]
-        if tier1:
-            return tier1[ep["id"] % len(tier1)]["case_id"]
-        # Tier 2: pancreas cases
-        tier2 = [c for c in _FLARE23_COHORT if c["has_pancreas"]]
-        if tier2:
-            return tier2[ep["id"] % len(tier2)]["case_id"]
-        # Tier 3: any multi-organ case (>3 labels)
-        tier3 = [c for c in _FLARE23_COHORT if len(c["labels"]) > 3]
-        if tier3:
-            return tier3[ep["id"] % len(tier3)]["case_id"]
+
+        # Rule 1: pancreas + tumor anatomy match.
+        # Sanity-guard the size: pancreatic tumors on CT are typically 0.5–15 cm;
+        # anything outside that band is almost certainly an NLP/TTL parse error
+        # (patient height, weight, etc.) and should not trigger a match.
+        _size = ep.get("tumor_size_cm")
+        if _size is not None and 0.5 <= _size <= 15.0:
+            pt_cases = [c for c in _FLARE23_COHORT
+                        if c.get("has_pancreas") and c.get("has_tumor")]
+            if pt_cases:
+                patient_vol_cm3 = (4.0 / 3.0) * math.pi * ((_size / 2.0) ** 3)
+                pt_cases.sort(key=lambda c: abs((c.get("tumor_cm3") or 0) - patient_vol_cm3))
+                return pt_cases[0]["case_id"]
+
+        # Rule 2: pancreas + liver anatomy reference for patients with liver mets
+        if "Liver" in ep.get("kg_metastasis", []):
+            pl_cases = [c for c in _FLARE23_COHORT
+                        if c.get("has_pancreas") and c.get("has_liver")]
+            if pl_cases:
+                # Prefer case with most organs segmented (richer anatomy reference)
+                pl_cases.sort(key=lambda c: -len(c.get("labels", [])))
+                return pl_cases[0]["case_id"]
+
+        # No genuine match
         return None
 
     def _build_3d_viewer_from_cache(meshes_data, label_config, height=300):
@@ -3227,20 +3386,44 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
         return snippet
 
     def _build_integrated_kg(results, kg_data, max_patients=12):
-        """Build a single integrated KG subgraph covering all matched patients with 2-hop expansion."""
-        patient_nodes = set(f"Patient_pdac_{r['patient']['id']:03d}" for r in results[:max_patients])
-        expanded = set(patient_nodes)
-        for e in kg_data["edges"]:
-            if e["source"] in patient_nodes or e["target"] in patient_nodes:
-                expanded.add(e["source"])
-                expanded.add(e["target"])
-        shared = expanded - patient_nodes
-        for e in kg_data["edges"]:
-            if e["source"] in shared or e["target"] in shared:
-                expanded.add(e["source"])
-                expanded.add(e["target"])
-        fkg = {"nodes": {k: v for k, v in kg_data["nodes"].items() if k in expanded},
-               "edges": [e for e in kg_data["edges"] if e["source"] in expanded and e["target"] in expanded]}
+        """Build a KG subgraph covering ONLY the matched patients.
+
+        Uses the same terminal-type BFS as _patient_kg_subgraph: shared nodes
+        (Treatment/Outcome/Organ/MetastasisSite/OntologyTerm) are included as
+        hubs but never expanded through — so unrelated patients that happen to
+        share a drug or organ never get pulled into the view.
+        """
+        patient_nodes = set(f"patient:pdac_{r['patient']['id']:03d}"
+                            for r in results[:max_patients])
+        nodes_map = kg_data.get("nodes", {})
+        edges_list = kg_data.get("edges", [])
+        if not patient_nodes:
+            return {"nodes": {}, "edges": []}, patient_nodes
+
+        include = set(patient_nodes)
+        frontier = set(patient_nodes)
+        for _ in range(3):
+            nxt = set()
+            for e in edges_list:
+                if e.get("relation") in _PATIENT_KG_SKIP_RELATIONS:
+                    continue
+                src, tgt = e.get("source"), e.get("target")
+                if src in frontier and tgt not in include:
+                    nxt.add(tgt)
+                elif tgt in frontier and src not in include:
+                    nxt.add(src)
+            if not nxt:
+                break
+            include |= nxt
+            frontier = {n for n in nxt
+                        if nodes_map.get(n, {}).get("type") not in _PATIENT_KG_TERMINAL_TYPES}
+
+        fkg = {
+            "nodes": {k: v for k, v in nodes_map.items() if k in include},
+            "edges": [e for e in edges_list
+                      if e["source"] in include and e["target"] in include
+                      and e.get("relation") not in _PATIENT_KG_SKIP_RELATIONS],
+        }
         return fkg, patient_nodes
 
     # ---- Build enhanced patient phenotype data using KG (curated) + context-checked NLP ----
@@ -3253,21 +3436,32 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
             tag = f"pdac_{pid:03d}"
             raw_lower = pp.get("raw_text", "").lower()
 
-            # --- KG-derived phenotypes (curated, high confidence) ---
+            # --- KG-derived phenotypes from unified MMKG ---
+            # In unified KG: tumor locatedIn goes to `organ:PancreaticHead` etc with type="Organ", name="PancreaticHead";
+            # Patient has direct `hasMetastasis` edges to `metastasis:pdac_XXX:Liver` nodes (type="Metastasis", site="Liver");
+            # Patient receivedTreatment -> `drug:Gemcitabine` (type="Treatment", name="Gemcitabine").
             kg_locations = []
             kg_metastasis = []
             kg_treatments = []
-            tn = f"Tumor_{tag}"
-            pn = f"Patient_{tag}"
+            tn = f"tumor:{tag}"
+            pn = f"patient:{tag}"
+            nodes_lookup = _kg_data["nodes"]
+            def _node_display(n):
+                """Extract a human-readable label from a unified-KG node dict.
+                Falls back from name → site → type so old-style nodes still work."""
+                if not n: return ""
+                return n.get("name") or n.get("site") or n.get("type", "")
             for e in _kg_data["edges"]:
-                if e["source"] == tn and e["relation"] == "locatedIn":
-                    loc_name = _kg_data["nodes"].get(e["target"], {}).get("type", "")
-                    if loc_name: kg_locations.append(loc_name)
-                if e["source"] == tn and e["relation"] == "hasMetastasis":
-                    met_name = _kg_data["nodes"].get(e["target"], {}).get("type", "")
-                    if met_name: kg_metastasis.append(met_name)
-                if e["source"] == pn and e["relation"] == "receivedTreatment":
-                    tx_name = _kg_data["nodes"].get(e["target"], {}).get("type", "")
+                src, tgt, rel = e.get("source"), e.get("target"), e.get("relation")
+                if src == tn and rel == "locatedIn":
+                    loc_name = _node_display(nodes_lookup.get(tgt))
+                    if loc_name and loc_name != "Organ": kg_locations.append(loc_name)
+                elif src == pn and rel == "hasMetastasis":
+                    # Patient -> Metastasis; read site from node
+                    met_name = _node_display(nodes_lookup.get(tgt))
+                    if met_name and met_name != "Metastasis": kg_metastasis.append(met_name)
+                elif src == pn and rel == "receivedTreatment":
+                    tx_name = _node_display(nodes_lookup.get(tgt))
                     if tx_name: kg_treatments.append(tx_name)
 
             # --- Context-checked vascular involvement (KG doesn't have this) ---
@@ -3362,6 +3556,229 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
         return enhanced
 
     enh_patients = _build_mmkg_phenotypes(patients, kg_data)
+
+    # ========================================================================
+    # DYNAMIC SEMANTIC QUERY PARSER
+    # ========================================================================
+    # Maps free-text user input to structured filters over the phenotype dict.
+    # Every entry: (list of lowercase patterns, canonical value). Patterns use
+    # word-boundary regex so "head" doesn't match "forehead".
+    _MMKG_VOCAB = {
+        "locations": [
+            ([r"pancreatic\s*head", r"head\s*of\s*(?:the\s*)?pancreas", r"\bhead\s*(?:mass|tumor|lesion)\b", r"\bhead\b"], "PancreaticHead"),
+            ([r"pancreatic\s*body", r"body\s*of\s*(?:the\s*)?pancreas", r"\bbody\s*(?:mass|tumor|lesion)\b"], "PancreaticBody"),
+            ([r"pancreatic\s*tail", r"tail\s*of\s*(?:the\s*)?pancreas", r"distal\s*pancreas", r"\btail\s*(?:mass|tumor|lesion)\b"], "PancreaticTail"),
+        ],
+        "metastasis": [
+            ([r"liver\s*met\w*", r"hepatic\s*met\w*", r"\bliver\s*(?:metastas|lesion|involvement|disease)", r"mets\s+to\s+(?:the\s+)?liver", r"\bhepatic\s+lesion"], "Liver"),
+            ([r"lung\s*met\w*", r"pulmonary\s*met\w*", r"pulmonary\s*nodul", r"\blung\s*metastas"], "Lung"),
+            ([r"lymph\s*node", r"\bnodal\b", r"\bLN\b", r"node[-\s]positive"], "LymphNode"),
+        ],
+        "treatments": [
+            ([r"\bfolfirinox\b", r"\bfolfox\b"], "FOLFIRINOX"),
+            ([r"\bgemcitabine\b", r"\bgemzar\b", r"\bgem\b(?!\w)"], "Gemcitabine"),
+            ([r"\babraxane\b", r"nab[-\s]?paclitaxel", r"\bnab[-\s]?P\b"], "Abraxane"),
+            ([r"\boxaliplatin\b"], "Oxaliplatin"),
+            ([r"\birinotecan\b", r"\bonivyde\b", r"\bnal[-\s]?IRI\b"], "Irinotecan"),
+            ([r"\b5[-\s]?FU\b", r"fluorouracil", r"leucovorin"], "Fluorouracil"),
+        ],
+        "vessels": [
+            ([r"\bSMA\b", r"superior\s*mesenteric\s*artery"], "SMA"),
+            ([r"\bSMV\b", r"superior\s*mesenteric\s*vein"], "SMV"),
+            ([r"celiac\s*axis", r"\bceliac\b", r"celiac\s*trunk"], "Celiac Axis"),
+            ([r"portal\s*vein", r"\bMPV\b"], "Portal Vein"),
+            ([r"hepatic\s*artery", r"\bCHA\b", r"common\s*hepatic"], "Hepatic Artery"),
+            # Generic vascular mentions imply "any vessel involvement"
+        ],
+        "resectability": [
+            ([r"borderline"], "Borderline Resectable"),
+            ([r"locally\s*advanced\b(?!.*unresectable)"], "Locally Advanced"),
+            ([r"locally\s*advanced.*unresectable"], "Locally Advanced (Unresectable)"),
+            ([r"\bmetastatic\b", r"stage\s*IV\b"], "Metastatic"),
+            ([r"\bunresectable\b"], "Unresectable"),
+            ([r"(?<!un)resectable"], "Resectable"),
+        ],
+        "outcome": [
+            ([r"recurrence", r"recurred", r"recurrent\s*disease"], "Recurrence"),
+            ([r"progression", r"progressed", r"progressive\s*disease"], "Progression"),
+            ([r"stable\s*disease"], "Stable Disease"),
+            ([r"partial\s*response", r"partial\s*remission"], "Partial Response"),
+        ],
+        "flags": [
+            ([r"aggressive", r"infiltrative", r"poorly\s*differentiated", r"undifferentiated", r"high[-\s]*grade"], "aggressive"),
+            ([r"biliary", r"jaundice", r"\bstent\b", r"cholangitis", r"bile\s*duct"], "biliary"),
+            ([r"neoadjuvant"], "neoadjuvant"),
+            ([r"\bwhipple\b", r"pancreaticoduodenectomy", r"distal\s*pancreatectomy", r"surgical\s*resection", r"\bsurgery\b"], "surgery"),
+        ],
+    }
+    # Generic vessel-any: if user mentions "vascular" / "vessel" / "encasement"
+    # without naming a specific vessel, interpret as "any vessel involved".
+    _VESSEL_GENERIC_RE = re.compile(r"\bvascul(?:ar|ature)\b|\bvessels?\b|encas|abutment|invad", re.I)
+    # Tumor size extractors — >N cm, <N cm, large/small
+    _SIZE_GT_RE = re.compile(r">\s*(\d+(?:\.\d+)?)\s*cm", re.I)
+    _SIZE_LT_RE = re.compile(r"<\s*(\d+(?:\.\d+)?)\s*cm", re.I)
+    _SIZE_LARGE_RE = re.compile(r"\blarge\s+(?:tumor|mass|lesion)", re.I)
+    _SIZE_SMALL_RE = re.compile(r"\bsmall\s+(?:tumor|mass|lesion)", re.I)
+
+    def _parse_mmkg_query(text):
+        """Parse a free-text clinical query into structured filters.
+
+        Returns a dict like:
+          {"locations": ["PancreaticHead"], "metastasis": ["Liver"],
+           "treatments": ["FOLFIRINOX"], "vessels": ["SMA"], "vessel_any": True,
+           "resectability": ["Borderline Resectable"], "outcome": ["Progression"],
+           "flags": {"biliary"}, "size_min_cm": 4.0, "size_max_cm": None,
+           "raw": "...", "unmatched_terms": [...]}
+        """
+        out = {
+            "locations": [], "metastasis": [], "treatments": [], "vessels": [],
+            "vessel_any": False, "resectability": [], "outcome": [],
+            "flags": set(), "size_min_cm": None, "size_max_cm": None,
+            "raw": text, "matched_spans": [],
+        }
+        if not text or not text.strip():
+            return out
+        low = text.lower()
+
+        def _scan(field, canonical_list, dest_key, single_value=False):
+            """Scan the query for each canonical. In single_value mode (for
+            fields where a patient has exactly one value like resectability /
+            outcome) the first match wins and subsequent canonicals are
+            skipped. In multi-value mode (locations, treatments, etc.) every
+            matching canonical is added."""
+            for patterns, canonical in canonical_list:
+                for pat in patterns:
+                    if re.search(pat, low, re.I):
+                        if canonical not in out[dest_key]:
+                            out[dest_key].append(canonical)
+                            out["matched_spans"].append((field, canonical))
+                        if single_value:
+                            return
+                        break
+        _scan("location",      _MMKG_VOCAB["locations"],     "locations")
+        _scan("metastasis",    _MMKG_VOCAB["metastasis"],    "metastasis")
+        _scan("treatment",     _MMKG_VOCAB["treatments"],    "treatments")
+        _scan("vessel",        _MMKG_VOCAB["vessels"],       "vessels")
+        _scan("resectability", _MMKG_VOCAB["resectability"], "resectability", single_value=True)
+        _scan("outcome",       _MMKG_VOCAB["outcome"],       "outcome",       single_value=True)
+
+        # Context rule: if the query mentions "metastatic"/"metastasis"/"mets"
+        # and also names a metastasis-capable organ without the explicit "met"
+        # suffix, infer that organ as a metastasis site.
+        _is_met_context = bool(re.search(r"\bmetasta\w*\b|\bmets\b|stage\s*IV\b", low, re.I))
+        if _is_met_context:
+            if re.search(r"\bliver\b", low, re.I) and "Liver" not in out["metastasis"]:
+                out["metastasis"].append("Liver")
+                out["matched_spans"].append(("metastasis", "Liver (from context)"))
+            if re.search(r"\blung\b", low, re.I) and "Lung" not in out["metastasis"]:
+                out["metastasis"].append("Lung")
+                out["matched_spans"].append(("metastasis", "Lung (from context)"))
+
+        for patterns, flag in _MMKG_VOCAB["flags"]:
+            if any(re.search(p, low, re.I) for p in patterns):
+                out["flags"].add(flag)
+                out["matched_spans"].append(("flag", flag))
+
+        # Generic vessel mention (if no specific vessel named)
+        if not out["vessels"] and _VESSEL_GENERIC_RE.search(low):
+            out["vessel_any"] = True
+            out["matched_spans"].append(("vessel", "any"))
+
+        # Tumor size constraints
+        m = _SIZE_GT_RE.search(low)
+        if m:
+            out["size_min_cm"] = float(m.group(1))
+            out["matched_spans"].append(("size", f">{m.group(1)} cm"))
+        m = _SIZE_LT_RE.search(low)
+        if m:
+            out["size_max_cm"] = float(m.group(1))
+            out["matched_spans"].append(("size", f"<{m.group(1)} cm"))
+        if _SIZE_LARGE_RE.search(low) and out["size_min_cm"] is None:
+            out["size_min_cm"] = 4.0
+            out["matched_spans"].append(("size", "large (>=4 cm)"))
+        if _SIZE_SMALL_RE.search(low) and out["size_max_cm"] is None:
+            out["size_max_cm"] = 2.0
+            out["matched_spans"].append(("size", "small (<=2 cm)"))
+
+        return out
+
+    def _apply_mmkg_filters(enh_patients, F):
+        """Apply a parsed filter dict to enh_patients. AND semantics across
+        fields, OR semantics within a field (any of the listed drugs, etc.).
+
+        Returns a list of {patient, reasons, phenotype_path, _pancreas_match,
+        _lits_match, _flare_match} dicts compatible with the existing result
+        card renderer.
+        """
+        has_any_filter = any([
+            F["locations"], F["metastasis"], F["treatments"], F["vessels"],
+            F["vessel_any"], F["resectability"], F["outcome"], F["flags"],
+            F["size_min_cm"] is not None, F["size_max_cm"] is not None,
+        ])
+        results = []
+        for pid, ep in enh_patients.items():
+            if has_any_filter:
+                # Strict AND everywhere — within a field every listed value must be
+                # present on the patient, and across fields every listed field must
+                # match. This gives precise, defensible retrieval for demos.
+                reasons = []
+                if F["locations"]:
+                    req = set(F["locations"])
+                    if not req.issubset(set(ep["kg_locations"])): continue
+                    reasons.append(f"Location: {', '.join(sorted(req))}")
+                if F["metastasis"]:
+                    req = set(F["metastasis"])
+                    if not req.issubset(set(ep["kg_metastasis"])): continue
+                    reasons.append(f"Metastasis: {', '.join(sorted(req))}")
+                if F["treatments"]:
+                    req = set(F["treatments"])
+                    if not req.issubset(set(ep["kg_treatments"])): continue
+                    reasons.append(f"Treatment: {', '.join(sorted(req))}")
+                if F["vessels"]:
+                    req = set(F["vessels"])
+                    if not req.issubset(set(ep["vessels_involved"])): continue
+                    reasons.append(f"Vessel: {', '.join(sorted(req))}")
+                elif F["vessel_any"]:
+                    if not ep["vessels_involved"]: continue
+                    reasons.append(f"Vessel (any): {', '.join(ep['vessels_involved'])}")
+                if F["resectability"]:
+                    if ep.get("resectability") not in F["resectability"]: continue
+                    reasons.append(f"Resectability: {ep['resectability']}")
+                if F["outcome"]:
+                    if ep.get("outcome") not in F["outcome"]: continue
+                    reasons.append(f"Outcome: {ep['outcome']}")
+                if F["flags"]:
+                    missing = [f for f in F["flags"] if not ep.get(f)]
+                    if missing: continue
+                    reasons.append(f"Phenotype: {', '.join(sorted(F['flags']))}")
+                if F["size_min_cm"] is not None:
+                    s = ep.get("tumor_size_cm")
+                    if s is None or s < F["size_min_cm"]: continue
+                    reasons.append(f"Size ≥ {F['size_min_cm']:.1f} cm (actual {s:.1f})")
+                if F["size_max_cm"] is not None:
+                    s = ep.get("tumor_size_cm")
+                    if s is None or s > F["size_max_cm"]: continue
+                    reasons.append(f"Size ≤ {F['size_max_cm']:.1f} cm (actual {s:.1f})")
+            else:
+                continue  # no filters → no match
+
+            phenotype_path = ["Dynamic KG query"]
+            if F["locations"]: phenotype_path.append(f"Location={'|'.join(F['locations'])}")
+            if F["metastasis"]: phenotype_path.append(f"Met={'|'.join(F['metastasis'])}")
+            if F["treatments"]: phenotype_path.append(f"Tx={'|'.join(F['treatments'])}")
+
+            # Set display flags so LiTS/CT evidence blocks render appropriately
+            wants_liver = "Liver" in F["metastasis"] or "Liver" in ep.get("kg_metastasis", [])
+            results.append({
+                "patient": ep,
+                "reasons": reasons,
+                "phenotype_path": phenotype_path,
+                "_matched": True,
+                "_pancreas_match": True,
+                "_lits_match": bool(wants_liver),
+                "_flare_match": False,
+            })
+        return results
 
     # ---- Structured query executor using KG + phenotype data ----
     def _execute_mmkg_query(query_id, enh_patients, kg_data):
@@ -3491,18 +3908,6 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
                 reasons.append(f"CT Size: {ep['tumor_size_cm']:.1f} cm")
                 phenotype = ["Text: FOLFIRINOX response -> CT: Tumor phenotype changes"]
 
-            elif query_id == 15:  # Cross: Vascular involvement comparison
-                # Focus on patients with multi-vessel involvement (richer phenotype)
-                if len(ep["vessels_involved"]) < 2: continue
-                reasons.append(f"Vessels: {', '.join(ep['vessels_involved'])}")
-                reasons.append(f"KG Location: {', '.join(ep['kg_locations'])}")
-                phenotype = ["CT: Multi-vessel phenotype for cross-cancer comparison"]
-
-            elif query_id == 16:  # Cross: Metastasis patterns
-                if "Liver" not in ep["kg_metastasis"]: continue
-                reasons.append(f"KG Metastasis: {', '.join(ep['kg_metastasis'])}")
-                phenotype = ["KG: Liver metastasis pattern for cross-cancer comparison"]
-
             # --- NEW I2C queries (17-23) ---
             elif query_id == 17:  # I2C: Multi-segment -> Metastasis burden
                 if len(ep["kg_locations"]) < 2: continue
@@ -3595,49 +4000,6 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
                 reasons.append(f"KG Location: {', '.join(ep['kg_locations'])}")
                 phenotype = ["Text: Post-surgical -> CT: Imaging phenotype"]
 
-            # --- NEW Cross-Cancer queries (32-39) ---
-            elif query_id == 32:  # Cross: Shared treatment regimens (Oxaliplatin-containing, used across GI cancers)
-                if "Oxaliplatin" not in ep["kg_treatments"]: continue
-                reasons.append(f"KG Treatments: {', '.join(ep['kg_treatments'])}")
-                phenotype = ["KG: Oxaliplatin-containing regimen shared across cancer types"]
-            elif query_id == 33:  # Cross: Aggressive phenotype comparison
-                if not ep["aggressive"]: continue
-                if not ep["vessels_involved"]: continue
-                reasons.append("Phenotype: Aggressive morphology")
-                reasons.append(f"Vessels: {', '.join(ep['vessels_involved'])}")
-                phenotype = ["CT+Text: Aggressive phenotype for cross-cancer comparison"]
-            elif query_id == 34:  # Cross: Node-positive patterns
-                if "LymphNode" not in ep["kg_metastasis"]: continue
-                reasons.append(f"KG Metastasis: {', '.join(ep['kg_metastasis'])}")
-                reasons.append(f"KG Location: {', '.join(ep['kg_locations']) or 'N/A'}")
-                phenotype = ["KG: Node-positive pattern across cancers"]
-            elif query_id == 35:  # Cross: Biliary obstruction comparison
-                if not ep["biliary"]: continue
-                reasons.append("Text: Biliary obstruction")
-                reasons.append(f"Resectability: {ep['resectability']}")
-                phenotype = ["Text: Biliary obstruction pattern across cancer types"]
-            elif query_id == 36:  # Cross: Large tumor burden
-                if ep["tumor_size_cm"] is None or ep["tumor_size_cm"] < 3.5: continue
-                reasons.append(f"CT Size: {ep['tumor_size_cm']:.1f} cm")
-                reasons.append(f"KG Location: {', '.join(ep['kg_locations']) or 'N/A'}")
-                phenotype = ["CT: Large tumor burden for cross-cancer comparison"]
-            elif query_id == 37:  # Cross: Multi-organ metastasis
-                if len(ep["kg_metastasis"]) < 2: continue
-                reasons.append(f"KG Metastasis: {', '.join(ep['kg_metastasis'])}")
-                phenotype = ["KG: Multi-organ metastasis pattern across cancers"]
-            elif query_id == 38:  # Cross: Treatment escalation patterns
-                if len(ep["kg_treatments"]) < 2: continue
-                if ep["outcome"] == "Unknown": continue
-                reasons.append(f"KG Treatments: {', '.join(ep['kg_treatments'])}")
-                reasons.append(f"Outcome: {ep['outcome']}")
-                phenotype = ["KG: Treatment escalation pattern across cancers"]
-            elif query_id == 39:  # Cross: Resectability determination (borderline/LA with vascular + metastasis)
-                if ep["resectability"] not in ("Borderline Resectable", "Locally Advanced", "Locally Advanced (Unresectable)"): continue
-                if not ep["vessels_involved"]: continue
-                reasons.append(f"Resectability: {ep['resectability']}")
-                reasons.append(f"Vessels: {', '.join(ep['vessels_involved'])}")
-                if ep["kg_metastasis"]: reasons.append(f"KG Metastasis: {', '.join(ep['kg_metastasis'])}")
-                phenotype = ["Text+CT: Resectability determination across cancer types"]
             else:
                 continue  # unknown query_id — skip patient
 
@@ -3652,9 +4014,10 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
             ))
             _lits_match = ("Liver" in ep.get("kg_metastasis", [])
                            or "liver" in _both or "metasta" in _both)
-            _flare_match = any(tok in _both for tok in (
-                "multi-organ", "cross-cancer", "multi-segment", "cross-anatom"
-            ))
+            # FLARE23 is fully disabled — the application is scoped to Task07
+            # Pancreas + LiTS + CORAL PDAC only. Leaving the flag false
+            # short-circuits every downstream FLARE23 card/metric/expander.
+            _flare_match = False
 
             results.append({
                 "patient": ep,
@@ -3733,27 +4096,6 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
          "query": "What tumor size patterns are seen in patients receiving 3+ agent chemotherapy?"},
         {"id": 31, "type": "C2I", "title": "Surgical resection -> Post-op imaging",
          "query": "What are the imaging phenotypes of patients who underwent surgical resection?"},
-        # --- 10 Cross-Cancer queries ---
-        {"id": 15, "type": "Cross", "title": "Vascular involvement phenotype comparison",
-         "query": "Compare vascular involvement patterns between pancreatic and liver tumors on CT imaging"},
-        {"id": 16, "type": "Cross", "title": "Metastasis phenotype patterns across cancers",
-         "query": "Analyze shared metastasis patterns across pancreatic and hepatic malignancies"},
-        {"id": 32, "type": "Cross", "title": "Shared treatment regimens across cancers",
-         "query": "Which chemotherapy regimens are shared across pancreatic and other GI cancers?"},
-        {"id": 33, "type": "Cross", "title": "Aggressive phenotype comparison",
-         "query": "Compare aggressive tumor phenotypes (infiltrative + vascular) across cancer types"},
-        {"id": 34, "type": "Cross", "title": "Node-positive disease patterns",
-         "query": "Compare lymph node metastasis patterns across different cancer types"},
-        {"id": 35, "type": "Cross", "title": "Biliary obstruction comparison",
-         "query": "Compare biliary obstruction patterns between pancreatic and cholangiocarcinoma"},
-        {"id": 36, "type": "Cross", "title": "Large tumor burden comparison",
-         "query": "Compare large tumor burden (>3.5cm) phenotypes across cancer types"},
-        {"id": 37, "type": "Cross", "title": "Multi-organ metastasis patterns",
-         "query": "Analyze multi-organ metastasis patterns across different primary cancers"},
-        {"id": 38, "type": "Cross", "title": "Treatment escalation patterns",
-         "query": "Compare treatment escalation patterns and outcomes across cancer types"},
-        {"id": 39, "type": "Cross", "title": "Resectability determination patterns",
-         "query": "Compare how resectability is determined across different cancer types"},
     ]
 
     # ---- Phenotype bridge header ----
@@ -3768,7 +4110,7 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
         </div>
         <p style="color:#94a3b8;font-size:0.76em;line-height:1.5;margin:0;">
         <b style="color:#fbbf24;">Phenotype</b> bridges CT imaging (VKG) and clinical notes (TKG).
-        Imaging phenotypes from <b style="color:#3b82f6;">281 Task07</b> + <b style="color:#60a5fa;">131 LiTs</b> + <b style="color:#818cf8;">{len(_FLARE23_COHORT)} FLARE23</b> CT volumes align with clinical phenotypes from
+        Imaging phenotypes from <b style="color:#3b82f6;">281 Task07 Pancreas</b> + <b style="color:#60a5fa;">131 LiTS</b> CT volumes align with clinical phenotypes from
         <b style="color:#22c55e;">20 CORAL notes</b> via <b style="color:#d97706;">{_n_nodes} KG nodes</b> / <b style="color:#d97706;">{_n_edges} edges</b>.
         </p>
     </div>
@@ -3789,7 +4131,7 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
         _qbar1, _qbar2, _qbar3 = st.columns([1.5, 3.5, 1])
 
         with _qbar1:
-            _qtypes = ["Cohort", "I2C", "C2I", "Cross"]
+            _qtypes = ["Cohort", "I2C", "C2I"]
             _sel_type = st.selectbox("Query Type", _qtypes, key="mmkg_qtype")
         with _qbar2:
             _type_queries = [q for q in MMKG_QUERIES if q["type"] == _sel_type]
@@ -3799,34 +4141,78 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
         with _qbar3:
             mm_outcome = st.selectbox("Outcome", ["Any", "Recurrence", "Stable Disease", "Progression", "Partial Response", "Unknown"], key="mmkg_outcome")
 
-        # ---- Free-text custom query ----
+        # ---- Dynamic semantic query — parses free text against the KG schema ----
         _user_query = st.text_input(
-            "Custom Query (type your own clinical question)",
-            placeholder="e.g. patients with liver metastasis treated with FOLFIRINOX who had vascular involvement",
+            "Dynamic Query (free text — parsed against the KG)",
+            placeholder="e.g. pancreatic head tumor with liver metastasis on FOLFIRINOX and SMA encasement",
             key="mmkg_user_query",
+            help="Type any combination of: anatomy (head/body/tail), metastasis (liver/lung/lymph node), "
+                 "drugs (FOLFIRINOX, Gemcitabine, Abraxane, Oxaliplatin), vessels (SMA, SMV, celiac, portal, hepatic artery), "
+                 "resectability (borderline, locally advanced, metastatic), outcome (recurrence, progression, stable), "
+                 "phenotype flags (aggressive, biliary, neoadjuvant, surgery), or size (>3 cm, large, small).",
         )
+        with st.expander("Example dynamic queries", expanded=False):
+            st.markdown("""
+- `pancreatic head tumor with biliary obstruction on Gemcitabine`
+- `liver metastasis FOLFIRINOX`
+- `borderline resectable SMA encasement`
+- `aggressive tumor > 3 cm with progression`
+- `neoadjuvant therapy before Whipple`
+- `metastatic disease liver lymph node Gemcitabine Abraxane`
+- `pancreatic tail tumor Oxaliplatin`
+            """)
 
-        # Execute query — use custom text search if user typed something, else use dropdown
+        # Execute query — dynamic semantic parser if user typed; else dropdown
         if _user_query and _user_query.strip():
-            # Free-text search: match patients whose CORAL text or KG data contains the query terms
-            _uq_terms = [t.strip().lower() for t in _user_query.lower().replace(",", " ").split() if len(t.strip()) > 2]
-            results = []
-            for pid, ep in enh_patients.items():
-                _match_reasons = []
-                _raw = ep.get("raw_text", "").lower()
-                _matched_terms = [t for t in _uq_terms if t in _raw]
-                # Also search KG fields
-                _kg_text = " ".join(ep.get("kg_locations", []) + ep.get("kg_metastasis", []) + ep.get("kg_treatments", []) + ep.get("vessels_involved", [])).lower()
-                _kg_matched = [t for t in _uq_terms if t in _kg_text]
-                _all_matched = set(_matched_terms + _kg_matched)
-                if len(_all_matched) >= max(1, len(_uq_terms) // 2):
-                    _match_reasons.append(f"Matched terms: {', '.join(sorted(_all_matched))}")
-                    results.append({
-                        "patient": ep,
-                        "reasons": _match_reasons,
-                        "phenotype_path": ["Custom Query"] + list(_all_matched)[:3],
-                    })
-            active_q = {"id": -1, "type": "Custom", "title": "Custom Query",
+            _parsed = _parse_mmkg_query(_user_query)
+            results = _apply_mmkg_filters(enh_patients, _parsed)
+            # Transparent chip display so user sees exactly what the parser understood.
+            # Color-coded per field type so location/metastasis/treatment/etc.
+            # are instantly distinguishable — same palette as the KG viewer.
+            _CHIP_STYLES = {
+                "location":      {"bg": "#1e40af", "fg": "#eff6ff", "label_fg": "#93c5fd"},
+                "metastasis":    {"bg": "#9a3412", "fg": "#fff7ed", "label_fg": "#fdba74"},
+                "treatment":     {"bg": "#6b21a8", "fg": "#faf5ff", "label_fg": "#d8b4fe"},
+                "vessel":        {"bg": "#991b1b", "fg": "#fef2f2", "label_fg": "#fca5a5"},
+                "resectability": {"bg": "#92400e", "fg": "#fffbeb", "label_fg": "#fcd34d"},
+                "outcome":       {"bg": "#065f46", "fg": "#ecfdf5", "label_fg": "#6ee7b7"},
+                "flag":          {"bg": "#334155", "fg": "#f1f5f9", "label_fg": "#94a3b8"},
+                "size":          {"bg": "#831843", "fg": "#fdf2f8", "label_fg": "#f9a8d4"},
+            }
+            if _parsed["matched_spans"]:
+                _chip_parts = []
+                for field, value in _parsed["matched_spans"]:
+                    s = _CHIP_STYLES.get(field, {"bg": "#374151", "fg": "#ffffff", "label_fg": "#9ca3af"})
+                    _chip_parts.append(
+                        f'<span style="display:inline-flex;align-items:center;gap:8px;'
+                        f'background:{s["bg"]};border:1px solid rgba(255,255,255,0.12);'
+                        f'border-radius:6px;padding:5px 12px;margin:4px 6px 4px 0;'
+                        f'font-family:Inter,sans-serif;font-size:13px;'
+                        f'box-shadow:0 1px 3px rgba(0,0,0,0.4);">'
+                        f'<span style="color:{s["label_fg"]};font-size:10px;font-weight:700;'
+                        f'letter-spacing:0.08em;text-transform:uppercase;">{field}</span>'
+                        f'<span style="color:{s["fg"]};font-weight:600;">{value}</span>'
+                        f'</span>'
+                    )
+                _chips_html = "".join(_chip_parts)
+                st.markdown(
+                    f'<div style="background:#0f172a;border:1px solid #1e293b;'
+                    f'border-radius:10px;padding:12px 16px;margin:10px 0;'
+                    f'box-shadow:0 2px 8px rgba(0,0,0,0.2);">'
+                    f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+                    f'<span style="color:#f1f5f9;font-size:13px;font-weight:700;">Parsed filters</span>'
+                    f'<span style="color:#94a3b8;font-size:11px;font-weight:500;">'
+                    f'every chip must match &middot; AND semantics</span>'
+                    f'</div>'
+                    f'<div style="line-height:2.2;">{_chips_html}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.warning(
+                    "No structured filters extracted from your query. Try keywords like 'liver metastasis', "
+                    "'FOLFIRINOX', 'PancreaticHead', 'SMA encasement', 'aggressive', '>3 cm'."
+                )
+            active_q = {"id": -1, "type": "Custom", "title": "Dynamic KG Query",
                         "query": _user_query}
         else:
             results = _execute_mmkg_query(selected_query_idx, enh_patients, kg_data)
@@ -3834,8 +4220,9 @@ document.getElementById('cs').onwheel=function(e){{e.preventDefault();let v=+ss.
 
         if mm_outcome != "Any":
             results = [r for r in results if r["patient"]["outcome"] == mm_outcome]
-        qtype_colors = {"Cohort": ("#3b82f6", "rgba(59,130,246,0.15)"), "I2C": ("#10b981", "rgba(16,185,129,0.15)"),
-                        "C2I": ("#f59e0b", "rgba(251,191,36,0.15)"), "Cross": ("#8b5cf6", "rgba(168,85,247,0.15)"),
+        qtype_colors = {"Cohort": ("#3b82f6", "rgba(59,130,246,0.15)"),
+                        "I2C":    ("#10b981", "rgba(16,185,129,0.15)"),
+                        "C2I":    ("#f59e0b", "rgba(251,191,36,0.15)"),
                         "Custom": ("#06b6d4", "rgba(6,182,212,0.15)")}
         qc_fg, qc_bg = qtype_colors.get(active_q["type"], ("#94a3b8", "rgba(148,163,184,0.15)"))
 
@@ -4167,31 +4554,35 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
 
             st.markdown("---")
 
-            # ---- Bottom: Integrated KG + Cohort Charts ----
-            _bk1, _bk2 = st.columns([1.6, 1])
-            with _bk1:
-                st.markdown(f"#### Integrated Knowledge Graph ({len(results)} patients)")
-                fkg, highlight_pnodes = _build_integrated_kg(results, kg_data)
-                components.html(build_kg_visualization(fkg, highlight_nodes=highlight_pnodes, height=450), height=470, scrolling=False)
-            with _bk2:
-                st.markdown("#### Cohort Treatment Distribution")
-                cohort_tx = Counter()
-                for r in results:
-                    for tx in r["patient"]["kg_treatments"]:
-                        cohort_tx[tx] += 1
-                if cohort_tx:
-                    fig_ctx = go.Figure(go.Pie(labels=list(cohort_tx.keys()), values=list(cohort_tx.values()),
-                                               marker=dict(colors=["#7c3aed", "#3b82f6", "#06b6d4", "#22c55e", "#f59e0b"]),
-                                               textinfo="label+percent+value", hole=0.35,
-                                               textposition="inside", insidetextorientation="horizontal"))
-                    fig_ctx.update_layout(height=320, margin=dict(l=20, r=20, t=10, b=10), showlegend=True,
-                                          legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5, font=dict(size=11)))
-                    st.plotly_chart(fig_ctx, use_container_width=True)
-                st.markdown("#### Cohort Outcomes")
-                cohort_oc = Counter(r["patient"]["outcome"] for r in results)
-                for oc_name, oc_count in cohort_oc.most_common():
-                    oc_color = {"Recurrence": "#f87171", "Progression": "#fbbf24", "Stable Disease": "#4ade80", "Partial Response": "#60a5fa", "Unknown": "#94a3b8"}.get(oc_name, "#94a3b8")
-                    st.markdown(f'<span style="color:{oc_color};font-weight:600;">{oc_name}</span>: {oc_count}', unsafe_allow_html=True)
+            # ---- Bottom: Integrated KG + Cohort Charts (opt-in to save bandwidth) ----
+            # Default OFF: toggling only renders on demand, so the vis.js KG
+            # and Plotly chart aren't transferred on every query.
+            if st.toggle("Show integrated KG + cohort charts", value=False, key="mmkg_show_integrated",
+                         help="Optional: renders a KG subgraph of just the matched patients + a treatment/outcome summary. Off by default to keep page weight low."):
+                _bk1, _bk2 = st.columns([1.6, 1])
+                with _bk1:
+                    st.markdown(f"#### Integrated Knowledge Graph ({len(results)} patients)")
+                    fkg, highlight_pnodes = _build_integrated_kg(results, kg_data)
+                    components.html(build_kg_visualization(fkg, highlight_nodes=highlight_pnodes, height=450), height=470, scrolling=False)
+                with _bk2:
+                    st.markdown("#### Cohort Treatment Distribution")
+                    cohort_tx = Counter()
+                    for r in results:
+                        for tx in r["patient"]["kg_treatments"]:
+                            cohort_tx[tx] += 1
+                    if cohort_tx:
+                        fig_ctx = go.Figure(go.Pie(labels=list(cohort_tx.keys()), values=list(cohort_tx.values()),
+                                                   marker=dict(colors=["#7c3aed", "#3b82f6", "#06b6d4", "#22c55e", "#f59e0b"]),
+                                                   textinfo="label+percent+value", hole=0.35,
+                                                   textposition="inside", insidetextorientation="horizontal"))
+                        fig_ctx.update_layout(height=320, margin=dict(l=20, r=20, t=10, b=10), showlegend=True,
+                                              legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5, font=dict(size=11)))
+                        st.plotly_chart(fig_ctx, use_container_width=True)
+                    st.markdown("#### Cohort Outcomes")
+                    cohort_oc = Counter(r["patient"]["outcome"] for r in results)
+                    for oc_name, oc_count in cohort_oc.most_common():
+                        oc_color = {"Recurrence": "#f87171", "Progression": "#fbbf24", "Stable Disease": "#4ade80", "Partial Response": "#60a5fa", "Unknown": "#94a3b8"}.get(oc_name, "#94a3b8")
+                        st.markdown(f'<span style="color:{oc_color};font-weight:600;">{oc_name}</span>: {oc_count}', unsafe_allow_html=True)
 
             csv_lines = ["ID,Age,Gender,Stage,KG_Location,KG_Treatment,KG_Metastasis,Vascular,Resectability,Outcome,Match_Reason"]
             for r in results:
@@ -4205,6 +4596,23 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
         else:
             st.info("No patients matched this query with current filters.")
 
+        # ---- Query Type Reference (30 queries: 10 per type × 3 types) ----
+        with st.expander("MMKG Query Types Reference (30 queries: 10 per type)", expanded=False):
+            _qtype_badge_colors = {
+                "Cohort": ("#3b82f6", "rgba(59,130,246,0.15)"),
+                "I2C":    ("#10b981", "rgba(16,185,129,0.15)"),
+                "C2I":    ("#f59e0b", "rgba(251,191,36,0.15)"),
+            }
+            for q in MMKG_QUERIES:
+                fg, bg = _qtype_badge_colors.get(q["type"], ("#94a3b8", "rgba(148,163,184,0.15)"))
+                st.markdown(f"""
+                <div style="background:rgba(15,29,50,0.8);border:1px solid rgba(255,255,255,0.06);border-left:3px solid {fg};border-radius:8px;padding:10px 14px;margin-bottom:6px;">
+                    <span style="background:{bg};color:{fg};padding:1px 6px;border-radius:3px;font-size:0.7em;font-weight:600;">{q['type']}</span>
+                    <span style="color:#f1f5f9;font-size:0.82em;font-weight:600;margin-left:4px;">{q['title']}</span>
+                    <p style="color:#94a3b8;font-size:0.75em;margin:4px 0 0 0;font-style:italic;">&ldquo;{q['query']}&rdquo;</p>
+                </div>
+                """, unsafe_allow_html=True)
+
     # ================================================================
     # TAB 2: COHORT ANALYTICS & INTEGRATED KG
     # ================================================================
@@ -4212,17 +4620,13 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
         st.markdown("### Cohort Analytics & Evidence Fusion")
         _lits_n_all = len(_LITS_COHORT.get("all", []))
         _lits_n_tum = sum(1 for c in _LITS_COHORT.get("all", []) if c.get("has_tumor"))
-        _f23_n = len(_FLARE23_COHORT)
-        _f23_n_panc = sum(1 for c in _FLARE23_COHORT if c.get("has_pancreas"))
-        _f23_n_tum = sum(1 for c in _FLARE23_COHORT if c.get("has_tumor"))
-        s1, s2, s3, s4, s5, s6, s7 = st.columns(7)
+        s1, s2, s3, s4, s5, s6 = st.columns(6)
         with s1: st.metric("CORAL Patients", len(enh_patients))
         with s2: st.metric("Pancreas CT (Task07)", "281")
         with s3: st.metric("LiTs Liver", _lits_n_all if _lits_n_all else "—")
-        with s4: st.metric("FLARE23 Multi-Organ", _f23_n if _f23_n else "—")
-        with s5: st.metric("KG Nodes", _n_nodes)
-        with s6: st.metric("KG Edges", _n_edges)
-        with s7: st.metric("Ontology Classes", len(schema['classes']))
+        with s4: st.metric("KG Nodes", _n_nodes)
+        with s5: st.metric("KG Edges", _n_edges)
+        with s6: st.metric("Ontology Classes", len(schema['classes']))
 
         # ── LiTs cohort summary panel ──
         if _lits_n_all:
@@ -4246,37 +4650,6 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
                 # PDAC ↔ LiTs bridge stats
                 _pdac_liver_n = sum(1 for ep in enh_patients.values() if "Liver" in ep.get("kg_metastasis", []))
                 st.markdown(f"**Cross-modal bridge:** {_pdac_liver_n} CORAL/PDAC patients have **Liver** metastasis in the KG &mdash; each is paired with a LiTs liver-tumor case in MMKG Tab 1 result cards.")
-
-        # ── FLARE23 Multi-Organ Cohort Summary ──
-        if _FLARE23_COHORT:
-            with st.expander(f"FLARE23 Multi-Organ Cohort ({_f23_n} cases, {_f23_n_panc} with pancreas, {_f23_n_tum} with tumor)", expanded=False):
-                st.markdown("""<div style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);border-left:3px solid #6366f1;border-radius:8px;padding:12px 16px;margin-bottom:14px;">
-                    <b style="color:#c4b5fd;">FLARE23 &mdash; Multi-organ abdominal CT cohort.</b>
-                    <span style="color:#a5b4fc;font-size:0.85em;">
-                    11 patient-level 3D CT volumes with up to 14-organ segmentations (liver, kidneys, spleen, pancreas,
-                    aorta, IVC, adrenals, gallbladder, esophagus, stomach, duodenum, tumor).
-                    Provides anatomical context beyond the pancreas-only Task07 segmentations.</span>
-                </div>""", unsafe_allow_html=True)
-                _fc1, _fc2, _fc3, _fc4 = st.columns(4)
-                with _fc1: st.metric("Total Cases", _f23_n)
-                with _fc2: st.metric("With Pancreas", _f23_n_panc)
-                with _fc3: st.metric("With Tumor", _f23_n_tum)
-                _f23_liver_n = sum(1 for c in _FLARE23_COHORT if c.get("has_liver"))
-                with _fc4: st.metric("With Liver", _f23_liver_n)
-
-                # Per-case summary table
-                _f23_rows = []
-                for c in _FLARE23_COHORT:
-                    _f23_rows.append({
-                        "Case": c["case_id"],
-                        "Organs": len(c["labels"]),
-                        "Pancreas (cm³)": c.get("pancreas_cm3", 0),
-                        "Tumor (cm³)": c.get("tumor_cm3", 0),
-                        "Liver (cm³)": c.get("liver_cm3", 0),
-                        "Has Tumor": "Yes" if c["has_tumor"] else "—",
-                    })
-                st.dataframe(_f23_rows, use_container_width=True, height=300)
-                st.markdown(f"**Cross-modal bridge:** Every CORAL/PDAC patient is paired with a FLARE23 multi-organ reference case in Tab 1. Patients with pancreatic tumors get **FLARE23_0491** (pancreas + tumor), others get full 14-organ anatomy references.")
 
         # NLP vs KG Concordance
         with st.expander("NLP vs KG Concordance Table", expanded=True):
@@ -4534,20 +4907,6 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
 | `Pancreas-CT (panc_409)` | `CORAL PDAC (pdac_000)` | cross-modal link |
             """
         )
-
-    # ---- Query Type Reference ----
-    with st.expander("MMKG Query Types Reference (40 queries: 10 per type)", expanded=False):
-        for q in MMKG_QUERIES:
-            qtype_badge_colors = {"Cohort": ("#3b82f6", "rgba(59,130,246,0.15)"), "I2C": ("#10b981", "rgba(16,185,129,0.15)"),
-                                  "C2I": ("#f59e0b", "rgba(251,191,36,0.15)"), "Cross": ("#8b5cf6", "rgba(168,85,247,0.15)")}
-            fg, bg = qtype_badge_colors.get(q["type"], ("#94a3b8", "rgba(148,163,184,0.15)"))
-            st.markdown(f"""
-            <div style="background:rgba(15,29,50,0.8);border:1px solid rgba(255,255,255,0.06);border-left:3px solid {fg};border-radius:8px;padding:10px 14px;margin-bottom:6px;">
-                <span style="background:{bg};color:{fg};padding:1px 6px;border-radius:3px;font-size:0.7em;font-weight:600;">{q['type']}</span>
-                <span style="color:#f1f5f9;font-size:0.82em;font-weight:600;margin-left:4px;">{q['title']}</span>
-                <p style="color:#94a3b8;font-size:0.75em;margin:4px 0 0 0;font-style:italic;">&ldquo;{q['query']}&rdquo;</p>
-            </div>
-            """, unsafe_allow_html=True)
 
 # FOOTER
 # ============================================================================

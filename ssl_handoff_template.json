@@ -1,0 +1,158 @@
+{
+  "_doc": "SSL segmentation hand-off template — v1.1. Fill one copy per dataset (ssl_handoff_pancreas.json, ssl_handoff_lits.json). Field names mirror unified_mmkg.json + mmkg_cache conventions so the website can ingest with zero key translation. The website will render GT and SSL predictions SIDE-BY-SIDE — always provide ground_truth when it exists, even for test-split cases.",
+  "schema_version": "1.1",
+
+  "dataset": {
+    "_doc": "Identity of the dataset this file describes.",
+    "name": "<FILL: 'MSD Task07 Pancreas' or 'LiTS17'>",
+    "short_id": "<FILL: 'pancreas' or 'lits' — used as KG node prefix (imgcase:pancreas:..., imgcase:lits:...)>",
+    "modality": "CT",
+    "anatomy_focus": "<FILL: e.g. 'Pancreas + pancreatic tumor' or 'Liver + liver tumor'>",
+    "source_url": "<FILL>",
+    "license": "<FILL>",
+    "num_cases_total": 0,
+    "voxel_spacing_convention_mm": "<FILL: 'native NIfTI header' or 'resampled isotropic 1x1x1'>",
+    "coordinate_system": "<FILL: e.g. 'RAS+' or 'LPS'>"
+  },
+
+  "labels": {
+    "_doc": "Label ID -> semantic meaning. MUST exactly match LABEL_CONFIG in preprocess_all_cases.py (pancreas) or preprocess_lits.py (LiTS). Predictions are SINGLE multi-label NIfTI volumes (not per-class binary masks). Background = 0.",
+    "0": { "name": "background", "rgb": [0, 0, 0], "hex": "#000000", "is_tumor": false, "parent_organ": null },
+    "1": { "name": "<FILL: 'Pancreas' or 'Liver'>", "rgb": [230, 175, 45], "hex": "#E6AF2D", "is_tumor": false, "parent_organ": "<FILL>" },
+    "2": { "name": "<FILL: 'Pancreatic Tumor' or 'Liver Tumor'>", "rgb": [220, 50, 50], "hex": "#DC3232", "is_tumor": true, "parent_organ": "<FILL>" }
+  },
+
+  "model": {
+    "_doc": "SSL model provenance. Needed for the paper, and for the UI to render a 'Predicted by SSL' badge with model name.",
+    "architecture": "<FILL: e.g. SwinUNETR | nnU-Net | 3D-MAE-UNet | UNETR>",
+    "ssl_pretrain_method": "<FILL: e.g. Models Genesis | MAE-3D | SimCLR-3D | BYOL-3D | SwAV-3D | DINO-3D>",
+    "ssl_pretrain_data": [
+      {"name": "<FILL: e.g. 'AbdomenCT-1K'>", "num_volumes": 0, "labeled": false}
+    ],
+    "ssl_pretrain_epochs": 0,
+    "finetune_method": "<FILL: 'Full fine-tune' | 'Linear probe' | 'LoRA' | 'Partial fine-tune (decoder only)'>",
+    "finetune_loss": "<FILL: e.g. 'Dice + CE'>",
+    "finetune_epochs": 0,
+    "input_patch_size_xyz": [96, 96, 96],
+    "sliding_window_overlap": 0.5,
+    "inference_window_level_hu": -40,
+    "inference_window_width_hu": 400,
+    "postprocessing": "<FILL: e.g. 'Largest connected component for organ; no filtering on tumor' | 'None — raw argmax'>",
+    "framework": "<FILL: e.g. 'PyTorch 2.4 + MONAI 1.4'>",
+    "training_date_iso": "<FILL: YYYY-MM-DD>",
+    "checkpoint_relative_path": "<FILL: 'ssl_models/swinunetr_pancreas_v1.pt'>",
+    "checkpoint_sha1": "<FILL>",
+    "training_gpu": "<FILL: e.g. 'A100 40GB x 2'>",
+    "training_runtime_hours": 0,
+    "notes": "<FILL: free text — anything non-obvious about input resampling, augmentation, postprocessing, known failure modes>"
+  },
+
+  "splits": {
+    "_doc": "Case-ID lists per split. case_id strings MUST match keys in 'cases' below AND match the source dataset's native naming (pancreas_001 / LiTs-001). A case appears in only one of train/val/test.",
+    "train": [],
+    "val":   [],
+    "test":  [],
+    "external_unlabeled_for_ssl_pretrain": [],
+    "split_strategy": "<FILL: '70/15/15 random' | 'official MSD split' | 'stratified by has_tumor'>",
+    "random_seed": 0
+  },
+
+  "overall_metrics": {
+    "_doc": "Aggregate eval on the test split. Set to null for labels not predicted.",
+    "test_dice_mean":      { "label_1": null, "label_2": null },
+    "test_dice_std":       { "label_1": null, "label_2": null },
+    "test_hd95_mm_mean":   { "label_1": null, "label_2": null },
+    "test_nsd_2mm_mean":   { "label_1": null, "label_2": null },
+    "test_sensitivity":    { "label_1": null, "label_2": null },
+    "test_specificity":    { "label_1": null, "label_2": null }
+  },
+
+  "cases": {
+    "_doc": "One entry per case_id. Key = native source ID (e.g. 'pancreas_001', 'LiTs-001'). Both 'prediction' AND 'ground_truth' blocks coexist when GT is available — the website renders them side-by-side. The block below shows every field filled; replicate per case.",
+
+    "_example_case_pancreas_001": {
+      "split": "train",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "Task07_Pancreas/imagesTr/pancreas_001.nii.gz",
+        "dtype": "int16",
+        "shape_xyz": [512, 512, 110],
+        "voxel_spacing_mm": [0.645, 0.645, 2.5],
+        "voxel_volume_mm3": 1.0399,
+        "physical_extent_mm_xyz": [330.24, 330.24, 275.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "ct_intensity_min_hu": -1024,
+        "ct_intensity_max_hu": 3071,
+        "ct_intensity_mean_hu": 0.0,
+        "ct_intensity_std_hu": 0.0,
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "_doc": "REQUIRED for every case. NIfTI integer label volume. MUST have the same affine + shape as the source CT (no resampling drift). Goes to mmkg_cache_ssl/<case>/.",
+        "relative_path": "ssl_predictions/pancreas/pancreas_001.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 110],
+        "affine_matches_ct": true,
+        "generated_at_iso": "2026-05-27T12:00:00Z",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/pancreas_conf/pancreas_001.nii.gz"
+      },
+
+      "ground_truth": {
+        "_doc": "OPTIONAL but PROVIDE WHEN AVAILABLE — even for test-split cases. The website renders GT and prediction side-by-side. Goes to (or already exists in) mmkg_cache/<case>/.",
+        "relative_path": "Task07_Pancreas/labelsTr/pancreas_001.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 110],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "_doc": "Computed from the prediction NIfTI. Used directly for volume cards, tumor-size queries, and AJCC T-staging. Required for every label present.",
+        "1": { "voxels": 0, "volume_cm3": 0.0, "max_diameter_mm": 0.0, "extent_mm": [0, 0, 0], "centroid_mm": [0, 0, 0] },
+        "2": { "voxels": 0, "volume_cm3": 0.0, "max_diameter_mm": 0.0, "extent_mm": [0, 0, 0], "centroid_mm": [0, 0, 0] }
+      },
+
+      "per_label_stats_gt": {
+        "_doc": "Computed from ground_truth NIfTI. Include whenever ground_truth is provided.",
+        "1": { "voxels": 0, "volume_cm3": 0.0, "max_diameter_mm": 0.0, "extent_mm": [0, 0, 0], "centroid_mm": [0, 0, 0] },
+        "2": { "voxels": 0, "volume_cm3": 0.0, "max_diameter_mm": 0.0, "extent_mm": [0, 0, 0], "centroid_mm": [0, 0, 0] }
+      },
+
+      "per_case_metrics": {
+        "_doc": "Per-case Dice / HD95 / NSD. Include whenever ground_truth is provided. Lets the UI sort matches by SSL agreement.",
+        "label_1": { "dice": 0.0, "hd95_mm": 0.0, "nsd_2mm": 0.0 },
+        "label_2": { "dice": 0.0, "hd95_mm": 0.0, "nsd_2mm": 0.0 }
+      },
+
+      "uncertainty": {
+        "_doc": "Aggregate confidence signals. Optional but useful — lets the UI flag low-confidence segs.",
+        "mean_voxel_entropy": 0.0,
+        "tumor_label_mean_uncertainty": 0.0,
+        "calibrated": false
+      },
+
+      "derived_phenotype_pancreas": {
+        "_doc": "REQUIRED for Pancreas dataset only. Computed from prediction. anatomic_location is LOAD-BEARING for queries Q3/Q12/Q19/Q28/Q29 — use exactly these strings: 'PancreaticHead' | 'PancreaticBody' | 'PancreaticTail' | 'Unknown'.",
+        "has_pancreas": true,
+        "has_tumor": true,
+        "pancreas_volume_cm3": 0.0,
+        "tumor_volume_cm3": 0.0,
+        "tumor_diameter_mm": 0.0,
+        "anatomic_location": "PancreaticHead",
+        "anatomic_location_confidence": 0.0
+      },
+
+      "derived_phenotype_lits": {
+        "_doc": "REQUIRED for LiTS dataset only. Drives the LiTS cohort indices + patient-LiTS three-tier matching (high/mid/low tumor burden).",
+        "has_liver": true,
+        "has_tumor": true,
+        "liver_volume_cm3": 0.0,
+        "tumor_volume_cm3": 0.0,
+        "tumor_max_diameter_mm": 0.0,
+        "tumor_lesion_count": 0
+      }
+    }
+  }
+}

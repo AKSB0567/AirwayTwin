@@ -1,20 +1,7 @@
 {
   "selected": [
     {
-      "case_id": "LiTs-108",
-      "lits_index": 108,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1068.56,
-      "tumor_cm3": 471.16,
-      "tumor_max_diameter_mm": 253.0,
-      "has_tumor": true
-    },
-    {
-      "case_id": "LiTs-129",
+      "case_id": "LiTs-1",
       "lits_index": 129,
       "shape": [
         256,
@@ -23,1125 +10,10 @@
       ],
       "liver_cm3": 1776.07,
       "tumor_cm3": 448.83,
-      "tumor_max_diameter_mm": 208.0,
-      "has_tumor": true
+      "tumor_max_diameter_mm": 208.0
     },
     {
-      "case_id": "LiTs-004",
-      "lits_index": 4,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 857.71,
-      "tumor_cm3": 395.89,
-      "tumor_max_diameter_mm": 250.0,
-      "has_tumor": true
-    }
-  ],
-  "all": [
-    {
-      "lits_index": 0,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1302.28,
-      "tumor_cm3": 6.42,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 1,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1518.07,
-      "tumor_cm3": 16.95,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 2,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1495.22,
-      "tumor_cm3": 6.77,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 3,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1250.79,
-      "tumor_cm3": 1.11,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 4,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 857.71,
-      "tumor_cm3": 395.89,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 5,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 707.57,
-      "tumor_cm3": 0.22,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 6,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 854.33,
-      "tumor_cm3": 11.52,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 7,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1114.18,
-      "tumor_cm3": 12.3,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 8,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 953.69,
-      "tumor_cm3": 7.88,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 9,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 863.25,
-      "tumor_cm3": 8.73,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 10,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1027.18,
-      "tumor_cm3": 9.14,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 11,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1269.28,
-      "tumor_cm3": 4.34,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 12,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1442.95,
-      "tumor_cm3": 0.29,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 13,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 869.26,
-      "tumor_cm3": 11.47,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 14,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1426.87,
-      "tumor_cm3": 1.32,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 15,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1587.26,
-      "tumor_cm3": 0.49,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 16,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1097.52,
-      "tumor_cm3": 132.92,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 17,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1177.56,
-      "tumor_cm3": 12.78,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 18,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 667.25,
-      "tumor_cm3": 3.73,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 19,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1334.4,
-      "tumor_cm3": 6.84,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 20,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1223.13,
-      "tumor_cm3": 0.62,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 21,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1109.76,
-      "tumor_cm3": 14.04,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 22,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 616.08,
-      "tumor_cm3": 14.24,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 23,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1324.84,
-      "tumor_cm3": 24.83,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 24,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1128.8,
-      "tumor_cm3": 0.8,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 25,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 847.6,
-      "tumor_cm3": 0.15,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 26,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 774.91,
-      "tumor_cm3": 17.95,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 27,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 901.86,
-      "tumor_cm3": 55.15,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 28,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1772.03,
-      "tumor_cm3": 144.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 29,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 937.79,
-      "tumor_cm3": 7.95,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 30,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1252.78,
-      "tumor_cm3": 7.71,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 31,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1114.51,
-      "tumor_cm3": 7.19,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 32,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1167.47,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 33,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 947.03,
-      "tumor_cm3": 300.88,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 34,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 980.42,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 35,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1801.4,
-      "tumor_cm3": 11.49,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 36,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 907.61,
-      "tumor_cm3": 29.16,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 37,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1230.22,
-      "tumor_cm3": 10.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 38,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1156.61,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 39,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 817.18,
-      "tumor_cm3": 92.83,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 40,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1414.94,
-      "tumor_cm3": 92.1,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 41,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1030.9,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 42,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 790.07,
-      "tumor_cm3": 1.0,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 43,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1566.44,
-      "tumor_cm3": 4.29,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 44,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1113.23,
-      "tumor_cm3": 107.53,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 45,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1371.1,
-      "tumor_cm3": 5.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 46,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 888.02,
-      "tumor_cm3": 69.91,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 47,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1053.15,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 48,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 818.21,
-      "tumor_cm3": 34.48,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 49,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 654.69,
-      "tumor_cm3": 7.67,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 50,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 734.94,
-      "tumor_cm3": 3.28,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 51,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 779.73,
-      "tumor_cm3": 152.29,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 52,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 880.57,
-      "tumor_cm3": 22.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 53,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 852.71,
-      "tumor_cm3": 3.61,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 54,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1247.14,
-      "tumor_cm3": 1.32,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 55,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1217.55,
-      "tumor_cm3": 2.1,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 56,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1072.31,
-      "tumor_cm3": 195.52,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 57,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1312.85,
-      "tumor_cm3": 2.98,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 58,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1060.43,
-      "tumor_cm3": 1.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 59,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1285.0,
-      "tumor_cm3": 0.61,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 60,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1561.37,
-      "tumor_cm3": 9.76,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 61,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1236.73,
-      "tumor_cm3": 3.34,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 62,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1049.78,
-      "tumor_cm3": 2.43,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 63,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1163.32,
-      "tumor_cm3": 1.34,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 64,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1031.47,
-      "tumor_cm3": 112.95,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 65,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 903.15,
-      "tumor_cm3": 0.57,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 66,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1286.39,
-      "tumor_cm3": 4.74,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 67,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 922.84,
-      "tumor_cm3": 0.46,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 68,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1307.84,
-      "tumor_cm3": 5.16,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 69,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1108.58,
-      "tumor_cm3": 2.17,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 70,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1333.83,
-      "tumor_cm3": 72.08,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 71,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1758.49,
-      "tumor_cm3": 268.52,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 72,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1395.42,
-      "tumor_cm3": 26.44,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 73,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 751.38,
-      "tumor_cm3": 0.81,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 74,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1499.84,
-      "tumor_cm3": 79.72,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 75,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1107.37,
-      "tumor_cm3": 5.3,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 76,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1090.06,
-      "tumor_cm3": 172.47,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 77,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1163.16,
-      "tumor_cm3": 8.22,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 78,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1126.24,
-      "tumor_cm3": 14.52,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 79,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 730.54,
-      "tumor_cm3": 10.64,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 80,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1211.05,
-      "tumor_cm3": 77.31,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 81,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1381.45,
-      "tumor_cm3": 3.21,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 82,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1807.57,
-      "tumor_cm3": 54.58,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 83,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 895.3,
-      "tumor_cm3": 0.04,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 84,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1223.23,
-      "tumor_cm3": 138.24,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 85,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1659.45,
-      "tumor_cm3": 3.75,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 86,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1238.98,
-      "tumor_cm3": 1.4,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 87,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1181.01,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 88,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1168.99,
-      "tumor_cm3": 94.88,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 89,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1285.67,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 90,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1159.58,
-      "tumor_cm3": 90.28,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 91,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 957.17,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 92,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1225.44,
-      "tumor_cm3": 1.03,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 93,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1187.14,
-      "tumor_cm3": 98.62,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 94,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 762.22,
-      "tumor_cm3": 16.85,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 95,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1002.28,
-      "tumor_cm3": 0.65,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 96,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1234.6,
-      "tumor_cm3": 9.26,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 97,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1278.17,
-      "tumor_cm3": 206.85,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 98,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 944.06,
-      "tumor_cm3": 165.86,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 99,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1058.03,
-      "tumor_cm3": 3.71,
-      "has_tumor": true
-    },
-    {
+      "case_id": "LiTs-2",
       "lits_index": 100,
       "shape": [
         256,
@@ -1150,328 +22,10 @@
       ],
       "liver_cm3": 1173.67,
       "tumor_cm3": 368.13,
-      "has_tumor": true
+      "tumor_max_diameter_mm": 223.0
     },
     {
-      "lits_index": 101,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1617.58,
-      "tumor_cm3": 96.9,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 102,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1045.7,
-      "tumor_cm3": 10.1,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 103,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 721.1,
-      "tumor_cm3": 23.29,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 104,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 991.34,
-      "tumor_cm3": 92.55,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 105,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 956.3,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 106,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 897.12,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 107,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 822.05,
-      "tumor_cm3": 1.67,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 108,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1068.56,
-      "tumor_cm3": 471.16,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 109,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1045.18,
-      "tumor_cm3": 25.25,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 110,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1064.67,
-      "tumor_cm3": 44.0,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 111,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1280.64,
-      "tumor_cm3": 2.2,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 112,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1352.06,
-      "tumor_cm3": 0.44,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 113,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1256.71,
-      "tumor_cm3": 33.11,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 114,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1116.69,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 115,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1157.34,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 116,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1081.79,
-      "tumor_cm3": 181.51,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 117,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 994.97,
-      "tumor_cm3": 260.94,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 118,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1143.38,
-      "tumor_cm3": 225.57,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 119,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1167.53,
-      "tumor_cm3": 0,
-      "has_tumor": false
-    },
-    {
-      "lits_index": 120,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1042.09,
-      "tumor_cm3": 2.99,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 121,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1104.82,
-      "tumor_cm3": 1.31,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 122,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 984.29,
-      "tumor_cm3": 45.16,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 123,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1511.74,
-      "tumor_cm3": 131.67,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 124,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 832.51,
-      "tumor_cm3": 42.94,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 125,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1242.32,
-      "tumor_cm3": 0.46,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 126,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1538.53,
-      "tumor_cm3": 2.99,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 127,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1118.64,
-      "tumor_cm3": 0.13,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 128,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1155.99,
-      "tumor_cm3": 73.81,
-      "has_tumor": true
-    },
-    {
-      "lits_index": 129,
-      "shape": [
-        256,
-        256,
-        256
-      ],
-      "liver_cm3": 1776.07,
-      "tumor_cm3": 448.83,
-      "has_tumor": true
-    },
-    {
+      "case_id": "LiTs-3",
       "lits_index": 130,
       "shape": [
         256,
@@ -1480,6 +34,1449 @@
       ],
       "liver_cm3": 1047.15,
       "tumor_cm3": 369.47,
+      "tumor_max_diameter_mm": 210.0
+    }
+  ],
+  "all": [
+    {
+      "lits_index": 0,
+      "shape": [
+        28,
+        256,
+        256
+      ],
+      "liver_cm3": 138.63,
+      "tumor_cm3": 0.7,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 1,
+      "shape": [
+        28,
+        256,
+        256
+      ],
+      "liver_cm3": 162.34,
+      "tumor_cm3": 1.84,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 2,
+      "shape": [
+        138,
+        256,
+        256
+      ],
+      "liver_cm3": 803.36,
+      "tumor_cm3": 3.65,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 3,
+      "shape": [
+        168,
+        256,
+        256
+      ],
+      "liver_cm3": 819.24,
+      "tumor_cm3": 0.73,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 4,
+      "shape": [
+        249,
+        256,
+        256
+      ],
+      "liver_cm3": 833.82,
+      "tumor_cm3": 384.87,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 5,
+      "shape": [
+        175,
+        256,
+        256
+      ],
+      "liver_cm3": 482.75,
+      "tumor_cm3": 0.15,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 6,
+      "shape": [
+        185,
+        256,
+        256
+      ],
+      "liver_cm3": 616.5,
+      "tumor_cm3": 8.33,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 7,
+      "shape": [
+        176,
+        256,
+        256
+      ],
+      "liver_cm3": 764.76,
+      "tumor_cm3": 8.47,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 8,
+      "shape": [
+        178,
+        256,
+        256
+      ],
+      "liver_cm3": 661.93,
+      "tumor_cm3": 5.47,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 9,
+      "shape": [
+        171,
+        256,
+        256
+      ],
+      "liver_cm3": 575.44,
+      "tumor_cm3": 5.83,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 10,
+      "shape": [
+        180,
+        256,
+        256
+      ],
+      "liver_cm3": 720.87,
+      "tumor_cm3": 6.39,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 11,
+      "shape": [
+        166,
+        256,
+        256
+      ],
+      "liver_cm3": 821.33,
+      "tumor_cm3": 2.83,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 12,
+      "shape": [
+        188,
+        256,
+        256
+      ],
+      "liver_cm3": 1058.62,
+      "tumor_cm3": 0.21,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 13,
+      "shape": [
+        140,
+        256,
+        256
+      ],
+      "liver_cm3": 473.76,
+      "tumor_cm3": 6.27,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 14,
+      "shape": [
+        138,
+        256,
+        256
+      ],
+      "liver_cm3": 766.46,
+      "tumor_cm3": 0.71,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 15,
+      "shape": [
+        132,
+        256,
+        256
+      ],
+      "liver_cm3": 815.34,
+      "tumor_cm3": 0.24,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 16,
+      "shape": [
+        186,
+        256,
+        256
+      ],
+      "liver_cm3": 796.22,
+      "tumor_cm3": 96.45,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 17,
+      "shape": [
+        197,
+        256,
+        256
+      ],
+      "liver_cm3": 904.93,
+      "tumor_cm3": 9.82,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 18,
+      "shape": [
+        188,
+        256,
+        256
+      ],
+      "liver_cm3": 489.21,
+      "tumor_cm3": 2.74,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 19,
+      "shape": [
+        187,
+        256,
+        256
+      ],
+      "liver_cm3": 973.38,
+      "tumor_cm3": 5.01,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 20,
+      "shape": [
+        193,
+        256,
+        256
+      ],
+      "liver_cm3": 921.04,
+      "tumor_cm3": 0.46,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 21,
+      "shape": [
+        174,
+        256,
+        256
+      ],
+      "liver_cm3": 753.12,
+      "tumor_cm3": 9.51,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 22,
+      "shape": [
+        45,
+        256,
+        256
+      ],
+      "liver_cm3": 106.6,
+      "tumor_cm3": 2.45,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 23,
+      "shape": [
+        115,
+        256,
+        256
+      ],
+      "liver_cm3": 592.47,
+      "tumor_cm3": 11.1,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 24,
+      "shape": [
+        117,
+        256,
+        256
+      ],
+      "liver_cm3": 514.04,
+      "tumor_cm3": 0.38,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 25,
+      "shape": [
+        231,
+        256,
+        256
+      ],
+      "liver_cm3": 764.49,
+      "tumor_cm3": 0.13,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 26,
+      "shape": [
+        191,
+        256,
+        256
+      ],
+      "liver_cm3": 577.59,
+      "tumor_cm3": 13.36,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 27,
+      "shape": [
+        228,
+        256,
+        256
+      ],
+      "liver_cm3": 802.88,
+      "tumor_cm3": 49.15,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 28,
+      "shape": [
+        97,
+        256,
+        256
+      ],
+      "liver_cm3": 667.01,
+      "tumor_cm3": 54.3,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 29,
+      "shape": [
+        113,
+        256,
+        256
+      ],
+      "liver_cm3": 412.28,
+      "tumor_cm3": 3.51,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 30,
+      "shape": [
+        122,
+        256,
+        256
+      ],
+      "liver_cm3": 594.71,
+      "tumor_cm3": 3.67,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 31,
+      "shape": [
+        66,
+        256,
+        256
+      ],
+      "liver_cm3": 284.05,
+      "tumor_cm3": 1.82,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 32,
+      "shape": [
+        118,
+        256,
+        256
+      ],
+      "liver_cm3": 535.7,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 33,
+      "shape": [
+        95,
+        256,
+        256
+      ],
+      "liver_cm3": 349.51,
+      "tumor_cm3": 110.97,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 34,
+      "shape": [
+        97,
+        256,
+        256
+      ],
+      "liver_cm3": 369.3,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 35,
+      "shape": [
+        115,
+        256,
+        256
+      ],
+      "liver_cm3": 805.7,
+      "tumor_cm3": 5.17,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 36,
+      "shape": [
+        88,
+        256,
+        256
+      ],
+      "liver_cm3": 309.93,
+      "tumor_cm3": 9.92,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 37,
+      "shape": [
+        98,
+        256,
+        256
+      ],
+      "liver_cm3": 468.07,
+      "tumor_cm3": 3.9,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 38,
+      "shape": [
+        95,
+        256,
+        256
+      ],
+      "liver_cm3": 426.56,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 39,
+      "shape": [
+        238,
+        256,
+        256
+      ],
+      "liver_cm3": 759.11,
+      "tumor_cm3": 86.14,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 40,
+      "shape": [
+        89,
+        256,
+        256
+      ],
+      "liver_cm3": 488.62,
+      "tumor_cm3": 31.63,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 41,
+      "shape": [
+        103,
+        256,
+        256
+      ],
+      "liver_cm3": 412.56,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 42,
+      "shape": [
+        114,
+        256,
+        256
+      ],
+      "liver_cm3": 350.33,
+      "tumor_cm3": 0.44,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 43,
+      "shape": [
+        112,
+        256,
+        256
+      ],
+      "liver_cm3": 682.13,
+      "tumor_cm3": 1.87,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 44,
+      "shape": [
+        112,
+        256,
+        256
+      ],
+      "liver_cm3": 484.65,
+      "tumor_cm3": 46.9,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 45,
+      "shape": [
+        58,
+        256,
+        256
+      ],
+      "liver_cm3": 306.87,
+      "tumor_cm3": 1.16,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 46,
+      "shape": [
+        40,
+        256,
+        256
+      ],
+      "liver_cm3": 136.22,
+      "tumor_cm3": 10.69,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 47,
+      "shape": [
+        84,
+        256,
+        256
+      ],
+      "liver_cm3": 343.13,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 48,
+      "shape": [
+        68,
+        256,
+        256
+      ],
+      "liver_cm3": 215.03,
+      "tumor_cm3": 9.08,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 49,
+      "shape": [
+        72,
+        256,
+        256
+      ],
+      "liver_cm3": 182.31,
+      "tumor_cm3": 2.18,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 50,
+      "shape": [
+        63,
+        256,
+        256
+      ],
+      "liver_cm3": 178.83,
+      "tumor_cm3": 0.79,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 51,
+      "shape": [
+        55,
+        256,
+        256
+      ],
+      "liver_cm3": 165.29,
+      "tumor_cm3": 32.23,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 52,
+      "shape": [
+        55,
+        256,
+        256
+      ],
+      "liver_cm3": 186.7,
+      "tumor_cm3": 4.71,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 53,
+      "shape": [
+        43,
+        256,
+        256
+      ],
+      "liver_cm3": 140.73,
+      "tumor_cm3": 0.6,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 54,
+      "shape": [
+        28,
+        256,
+        256
+      ],
+      "liver_cm3": 132.45,
+      "tumor_cm3": 0.14,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 55,
+      "shape": [
+        91,
+        256,
+        256
+      ],
+      "liver_cm3": 429.86,
+      "tumor_cm3": 0.71,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 56,
+      "shape": [
+        89,
+        256,
+        256
+      ],
+      "liver_cm3": 370.4,
+      "tumor_cm3": 67.51,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 57,
+      "shape": [
+        148,
+        256,
+        256
+      ],
+      "liver_cm3": 756.92,
+      "tumor_cm3": 1.73,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 58,
+      "shape": [
+        82,
+        256,
+        256
+      ],
+      "liver_cm3": 337.0,
+      "tumor_cm3": 0.38,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 59,
+      "shape": [
+        76,
+        256,
+        256
+      ],
+      "liver_cm3": 378.12,
+      "tumor_cm3": 0.17,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 60,
+      "shape": [
+        78,
+        256,
+        256
+      ],
+      "liver_cm3": 471.55,
+      "tumor_cm3": 2.94,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 61,
+      "shape": [
+        60,
+        256,
+        256
+      ],
+      "liver_cm3": 286.46,
+      "tumor_cm3": 0.78,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 62,
+      "shape": [
+        88,
+        256,
+        256
+      ],
+      "liver_cm3": 358.57,
+      "tumor_cm3": 0.82,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 63,
+      "shape": [
+        36,
+        256,
+        256
+      ],
+      "liver_cm3": 160.22,
+      "tumor_cm3": 0.19,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 64,
+      "shape": [
+        103,
+        256,
+        256
+      ],
+      "liver_cm3": 412.68,
+      "tumor_cm3": 45.19,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 65,
+      "shape": [
+        200,
+        256,
+        256
+      ],
+      "liver_cm3": 704.86,
+      "tumor_cm3": 0.45,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 66,
+      "shape": [
+        34,
+        256,
+        256
+      ],
+      "liver_cm3": 167.92,
+      "tumor_cm3": 0.61,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 67,
+      "shape": [
+        78,
+        256,
+        256
+      ],
+      "liver_cm3": 278.69,
+      "tumor_cm3": 0.14,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 68,
+      "shape": [
+        63,
+        256,
+        256
+      ],
+      "liver_cm3": 318.56,
+      "tumor_cm3": 1.27,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 69,
+      "shape": [
+        95,
+        256,
+        256
+      ],
+      "liver_cm3": 408.92,
+      "tumor_cm3": 0.81,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 70,
+      "shape": [
+        109,
+        256,
+        256
+      ],
+      "liver_cm3": 564.94,
+      "tumor_cm3": 30.57,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 71,
+      "shape": [
+        35,
+        256,
+        256
+      ],
+      "liver_cm3": 235.21,
+      "tumor_cm3": 35.83,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 72,
+      "shape": [
+        57,
+        256,
+        256
+      ],
+      "liver_cm3": 307.06,
+      "tumor_cm3": 5.77,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 73,
+      "shape": [
+        49,
+        256,
+        256
+      ],
+      "liver_cm3": 141.64,
+      "tumor_cm3": 0.15,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 74,
+      "shape": [
+        31,
+        256,
+        256
+      ],
+      "liver_cm3": 177.27,
+      "tumor_cm3": 9.37,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 75,
+      "shape": [
+        36,
+        256,
+        256
+      ],
+      "liver_cm3": 152.66,
+      "tumor_cm3": 0.72,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 76,
+      "shape": [
+        74,
+        256,
+        256
+      ],
+      "liver_cm3": 312.27,
+      "tumor_cm3": 49.31,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 77,
+      "shape": [
+        35,
+        256,
+        256
+      ],
+      "liver_cm3": 155.67,
+      "tumor_cm3": 1.1,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 78,
+      "shape": [
+        58,
+        256,
+        256
+      ],
+      "liver_cm3": 252.11,
+      "tumor_cm3": 3.23,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 79,
+      "shape": [
+        58,
+        256,
+        256
+      ],
+      "liver_cm3": 163.91,
+      "tumor_cm3": 2.38,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 80,
+      "shape": [
+        75,
+        256,
+        256
+      ],
+      "liver_cm3": 351.62,
+      "tumor_cm3": 22.44,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 81,
+      "shape": [
+        110,
+        256,
+        256
+      ],
+      "liver_cm3": 590.46,
+      "tumor_cm3": 1.35,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 82,
+      "shape": [
+        169,
+        256,
+        256
+      ],
+      "liver_cm3": 1190.38,
+      "tumor_cm3": 35.98,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 83,
+      "shape": [
+        214,
+        256,
+        256
+      ],
+      "liver_cm3": 747.74,
+      "tumor_cm3": 0.03,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 84,
+      "shape": [
+        257,
+        256,
+        256
+      ],
+      "liver_cm3": 1230.43,
+      "tumor_cm3": 139.17,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 85,
+      "shape": [
+        275,
+        256,
+        256
+      ],
+      "liver_cm3": 1782.94,
+      "tumor_cm3": 4.0,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 86,
+      "shape": [
+        279,
+        256,
+        256
+      ],
+      "liver_cm3": 1350.61,
+      "tumor_cm3": 1.54,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 87,
+      "shape": [
+        214,
+        256,
+        256
+      ],
+      "liver_cm3": 986.13,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 88,
+      "shape": [
+        174,
+        256,
+        256
+      ],
+      "liver_cm3": 793.26,
+      "tumor_cm3": 64.38,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 89,
+      "shape": [
+        192,
+        256,
+        256
+      ],
+      "liver_cm3": 964.32,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 90,
+      "shape": [
+        182,
+        256,
+        256
+      ],
+      "liver_cm3": 823.31,
+      "tumor_cm3": 64.01,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 91,
+      "shape": [
+        188,
+        256,
+        256
+      ],
+      "liver_cm3": 701.95,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 92,
+      "shape": [
+        178,
+        256,
+        256
+      ],
+      "liver_cm3": 850.87,
+      "tumor_cm3": 0.72,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 93,
+      "shape": [
+        233,
+        256,
+        256
+      ],
+      "liver_cm3": 1080.38,
+      "tumor_cm3": 89.66,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 94,
+      "shape": [
+        251,
+        256,
+        256
+      ],
+      "liver_cm3": 747.43,
+      "tumor_cm3": 16.51,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 95,
+      "shape": [
+        262,
+        256,
+        256
+      ],
+      "liver_cm3": 1027.16,
+      "tumor_cm3": 0.65,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 96,
+      "shape": [
+        298,
+        256,
+        256
+      ],
+      "liver_cm3": 1438.9,
+      "tumor_cm3": 10.77,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 97,
+      "shape": [
+        231,
+        256,
+        256
+      ],
+      "liver_cm3": 1153.15,
+      "tumor_cm3": 186.63,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 98,
+      "shape": [
+        240,
+        256,
+        256
+      ],
+      "liver_cm3": 885.04,
+      "tumor_cm3": 155.39,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 99,
+      "shape": [
+        225,
+        256,
+        256
+      ],
+      "liver_cm3": 929.24,
+      "tumor_cm3": 3.28,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 100,
+      "shape": [
+        275,
+        256,
+        256
+      ],
+      "liver_cm3": 1261.03,
+      "tumor_cm3": 395.54,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 101,
+      "shape": [
+        258,
+        256,
+        256
+      ],
+      "liver_cm3": 1632.13,
+      "tumor_cm3": 97.35,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 102,
+      "shape": [
+        312,
+        256,
+        256
+      ],
+      "liver_cm3": 1275.42,
+      "tumor_cm3": 12.23,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 103,
+      "shape": [
+        213,
+        256,
+        256
+      ],
+      "liver_cm3": 599.71,
+      "tumor_cm3": 19.44,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 104,
+      "shape": [
+        193,
+        256,
+        256
+      ],
+      "liver_cm3": 746.32,
+      "tumor_cm3": 69.68,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 105,
+      "shape": [
+        238,
+        256,
+        256
+      ],
+      "liver_cm3": 888.45,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 106,
+      "shape": [
+        167,
+        256,
+        256
+      ],
+      "liver_cm3": 583.83,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 107,
+      "shape": [
+        247,
+        256,
+        256
+      ],
+      "liver_cm3": 792.53,
+      "tumor_cm3": 1.62,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 108,
+      "shape": [
+        204,
+        256,
+        256
+      ],
+      "liver_cm3": 850.47,
+      "tumor_cm3": 375.06,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 109,
+      "shape": [
+        193,
+        256,
+        256
+      ],
+      "liver_cm3": 786.77,
+      "tumor_cm3": 19.09,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 110,
+      "shape": [
+        188,
+        256,
+        256
+      ],
+      "liver_cm3": 780.8,
+      "tumor_cm3": 32.31,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 111,
+      "shape": [
+        232,
+        256,
+        256
+      ],
+      "liver_cm3": 1160.09,
+      "tumor_cm3": 1.98,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 112,
+      "shape": [
+        190,
+        256,
+        256
+      ],
+      "liver_cm3": 1002.38,
+      "tumor_cm3": 0.33,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 113,
+      "shape": [
+        169,
+        256,
+        256
+      ],
+      "liver_cm3": 828.02,
+      "tumor_cm3": 21.78,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 114,
+      "shape": [
+        214,
+        256,
+        256
+      ],
+      "liver_cm3": 932.5,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 115,
+      "shape": [
+        185,
+        256,
+        256
+      ],
+      "liver_cm3": 835.43,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 116,
+      "shape": [
+        218,
+        256,
+        256
+      ],
+      "liver_cm3": 920.62,
+      "tumor_cm3": 154.25,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 117,
+      "shape": [
+        259,
+        256,
+        256
+      ],
+      "liver_cm3": 1008.45,
+      "tumor_cm3": 264.15,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 118,
+      "shape": [
+        121,
+        256,
+        256
+      ],
+      "liver_cm3": 538.21,
+      "tumor_cm3": 106.19,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 119,
+      "shape": [
+        131,
+        256,
+        256
+      ],
+      "liver_cm3": 595.19,
+      "tumor_cm3": 0.0,
+      "has_tumor": false
+    },
+    {
+      "lits_index": 120,
+      "shape": [
+        119,
+        256,
+        256
+      ],
+      "liver_cm3": 482.4,
+      "tumor_cm3": 1.39,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 121,
+      "shape": [
+        112,
+        256,
+        256
+      ],
+      "liver_cm3": 481.06,
+      "tumor_cm3": 0.57,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 122,
+      "shape": [
+        117,
+        256,
+        256
+      ],
+      "liver_cm3": 448.16,
+      "tumor_cm3": 20.54,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 123,
+      "shape": [
+        114,
+        256,
+        256
+      ],
+      "liver_cm3": 670.09,
+      "tumor_cm3": 58.42,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 124,
+      "shape": [
+        111,
+        256,
+        256
+      ],
+      "liver_cm3": 359.31,
+      "tumor_cm3": 18.51,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 125,
+      "shape": [
+        111,
+        256,
+        256
+      ],
+      "liver_cm3": 536.18,
+      "tumor_cm3": 0.21,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 126,
+      "shape": [
+        112,
+        256,
+        256
+      ],
+      "liver_cm3": 669.96,
+      "tumor_cm3": 1.29,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 127,
+      "shape": [
+        226,
+        256,
+        256
+      ],
+      "liver_cm3": 987.05,
+      "tumor_cm3": 0.08,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 128,
+      "shape": [
+        291,
+        256,
+        256
+      ],
+      "liver_cm3": 1314.5,
+      "tumor_cm3": 84.12,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 129,
+      "shape": [
+        276,
+        256,
+        256
+      ],
+      "liver_cm3": 1915.93,
+      "tumor_cm3": 483.92,
+      "has_tumor": true
+    },
+    {
+      "lits_index": 130,
+      "shape": [
+        240,
+        256,
+        256
+      ],
+      "liver_cm3": 981.54,
+      "tumor_cm3": 346.21,
       "has_tumor": true
     }
   ]

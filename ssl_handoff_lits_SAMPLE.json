@@ -1,0 +1,260 @@
+{
+  "_doc": "SAMPLE filled hand-off file for LiTS17. All GT-side fields contain REAL values extracted from our current cache (mmkg_cache/LiTs-NNN/metadata.json + lits_index.json). All SSL-side fields are placeholders <FILL>. Only 3 example cases shown; co-worker replicates for every case in train + val + test. Note: LiTS .npy snapshots in our repo are pre-resampled to isotropic 256x256x256 mm — if your SSL trained on original LiTS NIfTI (variable spacing), provide voxel_spacing_mm from the original header, not 1.0/1.0/1.0.",
+  "schema_version": "1.1",
+
+  "dataset": {
+    "name": "LiTS17 (Liver Tumor Segmentation Challenge)",
+    "short_id": "lits",
+    "modality": "CT",
+    "anatomy_focus": "Liver + liver tumor (HCC + metastases)",
+    "source_url": "https://competitions.codalab.org/competitions/17094",
+    "license": "LiTS Challenge terms (Bilic et al., MedIA 2023)",
+    "num_cases_total": 131,
+    "voxel_spacing_convention_mm": "Our cached .npy snapshots are pre-resampled to isotropic 1x1x1; original LiTS NIfTI has variable in-plane 0.56-1.0 mm and slice 0.45-5.0 mm.",
+    "coordinate_system": "LPS"
+  },
+
+  "labels": {
+    "0": { "name": "background", "rgb": [0, 0, 0], "hex": "#000000", "is_tumor": false, "parent_organ": null },
+    "1": { "name": "Liver", "rgb": [180, 90, 90], "hex": "#B45A5A", "is_tumor": false, "parent_organ": "Liver" },
+    "2": { "name": "Liver Tumor", "rgb": [240, 60, 60], "hex": "#F03C3C", "is_tumor": true, "parent_organ": "Liver" }
+  },
+
+  "model": {
+    "architecture": "<FILL>",
+    "ssl_pretrain_method": "<FILL>",
+    "ssl_pretrain_data": [
+      {"name": "<FILL>", "num_volumes": 0, "labeled": false}
+    ],
+    "ssl_pretrain_epochs": 0,
+    "finetune_method": "<FILL>",
+    "finetune_loss": "<FILL>",
+    "finetune_epochs": 0,
+    "input_patch_size_xyz": [96, 96, 96],
+    "sliding_window_overlap": 0.5,
+    "inference_window_level_hu": -40,
+    "inference_window_width_hu": 400,
+    "postprocessing": "<FILL>",
+    "framework": "<FILL>",
+    "training_date_iso": "<FILL>",
+    "checkpoint_relative_path": "<FILL>",
+    "checkpoint_sha1": "<FILL>",
+    "training_gpu": "<FILL>",
+    "training_runtime_hours": 0,
+    "notes": "<FILL>"
+  },
+
+  "splits": {
+    "train": ["LiTs-006", "LiTs-007"],
+    "val":   ["LiTs-008"],
+    "test":  [],
+    "external_unlabeled_for_ssl_pretrain": [],
+    "split_strategy": "<FILL>",
+    "random_seed": 0
+  },
+
+  "overall_metrics": {
+    "test_dice_mean":      { "label_1": null, "label_2": null },
+    "test_dice_std":       { "label_1": null, "label_2": null },
+    "test_hd95_mm_mean":   { "label_1": null, "label_2": null },
+    "test_nsd_2mm_mean":   { "label_1": null, "label_2": null },
+    "test_sensitivity":    { "label_1": null, "label_2": null },
+    "test_specificity":    { "label_1": null, "label_2": null }
+  },
+
+  "cases": {
+
+    "LiTs-006": {
+      "split": "train",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "LiTs/ct/volume-6.npy",
+        "dtype": "float32",
+        "shape_xyz": [256, 256, 256],
+        "voxel_spacing_mm": [1.0, 1.0, 1.0],
+        "voxel_volume_mm3": 1.0,
+        "physical_extent_mm_xyz": [256.0, 256.0, 256.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "ct_intensity_min_hu": null,
+        "ct_intensity_max_hu": null,
+        "ct_intensity_mean_hu": null,
+        "ct_intensity_std_hu":  null,
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/lits/LiTs-006.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [256, 256, 256],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/lits_conf/LiTs-006.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "LiTs/seg/segmentation-6.npy",
+        "dtype": "int16",
+        "shape_xyz": [256, 256, 256],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": 854334, "volume_cm3": 854.33, "max_diameter_mm": 255.0, "extent_mm": [135.0, 115.0, 255.0], "centroid_mm": [75.9, 144.3, 158.2] },
+        "2": { "voxels": 11515,  "volume_cm3": 11.52,  "max_diameter_mm": 201.0, "extent_mm": [89.0, 80.0, 201.0],   "centroid_mm": [70.6, 134.3, 99.5] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_lits": {
+        "has_liver": true,
+        "has_tumor": true,
+        "liver_volume_cm3": 854.33,
+        "tumor_volume_cm3": 11.52,
+        "tumor_max_diameter_mm": 201.0,
+        "tumor_lesion_count": "<FILL>"
+      }
+    },
+
+    "LiTs-007": {
+      "split": "train",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "LiTs/ct/volume-7.npy",
+        "dtype": "float32",
+        "shape_xyz": [256, 256, 256],
+        "voxel_spacing_mm": [1.0, 1.0, 1.0],
+        "voxel_volume_mm3": 1.0,
+        "physical_extent_mm_xyz": [256.0, 256.0, 256.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/lits/LiTs-007.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [256, 256, 256],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/lits_conf/LiTs-007.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "LiTs/seg/segmentation-7.npy",
+        "dtype": "int16",
+        "shape_xyz": [256, 256, 256],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": null, "volume_cm3": 764.76, "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] },
+        "2": { "voxels": null, "volume_cm3": 8.47,   "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_lits": {
+        "has_liver": true,
+        "has_tumor": true,
+        "liver_volume_cm3": 764.76,
+        "tumor_volume_cm3": 8.47,
+        "tumor_max_diameter_mm": "<FILL>",
+        "tumor_lesion_count": "<FILL>"
+      }
+    },
+
+    "LiTs-008": {
+      "split": "val",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "LiTs/ct/volume-8.npy",
+        "dtype": "float32",
+        "shape_xyz": [256, 256, 256],
+        "voxel_spacing_mm": [1.0, 1.0, 1.0],
+        "voxel_volume_mm3": 1.0,
+        "physical_extent_mm_xyz": [256.0, 256.0, 256.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/lits/LiTs-008.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [256, 256, 256],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/lits_conf/LiTs-008.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "LiTs/seg/segmentation-8.npy",
+        "dtype": "int16",
+        "shape_xyz": [256, 256, 256],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": null, "volume_cm3": 661.93, "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] },
+        "2": { "voxels": null, "volume_cm3": 5.47,   "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_lits": {
+        "has_liver": true,
+        "has_tumor": true,
+        "liver_volume_cm3": 661.93,
+        "tumor_volume_cm3": 5.47,
+        "tumor_max_diameter_mm": "<FILL>",
+        "tumor_lesion_count": "<FILL>"
+      }
+    }
+  }
+}

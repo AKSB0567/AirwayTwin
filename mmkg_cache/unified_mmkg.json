@@ -1,7 +1,7 @@
 {
   "schema": {
     "version": "1.0",
-    "generated_at": "2026-04-23T17:20:17.811972Z",
+    "generated_at": "2026-04-23T20:51:05.788406Z",
     "sources": {
       "coral_ttl": "CORAL\\kgPdacv2.ttl",
       "coral_notes": "CORAL/*.txt (20 files)",
@@ -25,10 +25,11 @@
     "relation_types": [
       "alignsTo",
       "hasTumor",
+      "locatedIn",
       "hasMetastasis",
       "isTypeOf",
+      "receivedTreatment",
       "hasOutcome",
-      "locatedIn",
       "containsTumor",
       "hasCTScan",
       "hasLiverScan",
@@ -48,14 +49,15 @@
       "Metastasis": 23,
       "ImagingCase": 571
     },
-    "edges_total": 1020,
+    "edges_total": 1087,
     "edges_by_relation": {
       "alignsTo": 68,
       "hasTumor": 20,
+      "locatedIn": 449,
       "hasMetastasis": 23,
       "isTypeOf": 23,
+      "receivedTreatment": 44,
       "hasOutcome": 20,
-      "locatedIn": 426,
       "containsTumor": 399,
       "hasCTScan": 20,
       "hasLiverScan": 5,
@@ -17352,6 +17354,16 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_000",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "tumor:pdac_000",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_000",
       "target": "metastasis:pdac_000:Liver",
       "relation": "hasMetastasis"
@@ -17380,6 +17392,16 @@
       "source": "metastasis:pdac_000:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_000",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_000",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_000",
@@ -17433,6 +17455,21 @@
     },
     {
       "source": "patient:pdac_001",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_001",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_001",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_001",
       "target": "outcome:Progression",
       "relation": "hasOutcome"
     },
@@ -17452,6 +17489,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_002",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_002",
       "target": "metastasis:pdac_002:LymphNode",
       "relation": "hasMetastasis"
@@ -17465,6 +17507,21 @@
       "source": "metastasis:pdac_002:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_002",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_002",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_002",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_002",
@@ -17485,6 +17542,11 @@
       "source": "tumor:pdac_003",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_003",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
     },
     {
       "source": "patient:pdac_003",
@@ -17518,6 +17580,21 @@
     },
     {
       "source": "patient:pdac_003",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_003",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_003",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_003",
       "target": "outcome:Unknown",
       "relation": "hasOutcome"
     },
@@ -17535,6 +17612,16 @@
       "source": "tumor:pdac_004",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_004",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "patient:pdac_004",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_004",
@@ -17555,6 +17642,11 @@
       "source": "tumor:pdac_005",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_005",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
     },
     {
       "source": "patient:pdac_005",
@@ -17588,6 +17680,11 @@
     },
     {
       "source": "patient:pdac_005",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_005",
       "target": "outcome:Recurrence",
       "relation": "hasOutcome"
     },
@@ -17607,6 +17704,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_006",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_006",
       "target": "metastasis:pdac_006:LymphNode",
       "relation": "hasMetastasis"
@@ -17620,6 +17722,16 @@
       "source": "metastasis:pdac_006:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_006",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_006",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_006",
@@ -17642,6 +17754,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_007",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_007",
       "target": "metastasis:pdac_007:LymphNode",
       "relation": "hasMetastasis"
@@ -17655,6 +17772,16 @@
       "source": "metastasis:pdac_007:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_007",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_007",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_007",
@@ -17677,6 +17804,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_008",
+      "target": "organ:PancreaticBody",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_008",
       "target": "metastasis:pdac_008:Lung",
       "relation": "hasMetastasis"
@@ -17685,6 +17817,21 @@
       "source": "metastasis:pdac_008:Lung",
       "target": "metsite:Lung",
       "relation": "isTypeOf"
+    },
+    {
+      "source": "patient:pdac_008",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_008",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_008",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_008",
@@ -17707,6 +17854,16 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_009",
+      "target": "organ:PancreaticBody",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "tumor:pdac_009",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_009",
       "target": "metastasis:pdac_009:LymphNode",
       "relation": "hasMetastasis"
@@ -17720,6 +17877,16 @@
       "source": "metastasis:pdac_009:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_009",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_009",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_009",
@@ -17742,6 +17909,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_010",
+      "target": "organ:PancreaticBody",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_010",
       "target": "metastasis:pdac_010:LymphNode",
       "relation": "hasMetastasis"
@@ -17755,6 +17927,21 @@
       "source": "metastasis:pdac_010:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_010",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_010",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_010",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_010",
@@ -17777,6 +17964,16 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_011",
+      "target": "organ:PancreaticBody",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "tumor:pdac_011",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_011",
       "target": "metastasis:pdac_011:LymphNode",
       "relation": "hasMetastasis"
@@ -17790,6 +17987,16 @@
       "source": "metastasis:pdac_011:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_011",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_011",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_011",
@@ -17812,6 +18019,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_012",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_012",
       "target": "metastasis:pdac_012:LymphNode",
       "relation": "hasMetastasis"
@@ -17825,6 +18037,16 @@
       "source": "metastasis:pdac_012:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_012",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_012",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_012",
@@ -17847,6 +18069,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_013",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_013",
       "target": "metastasis:pdac_013:LymphNode",
       "relation": "hasMetastasis"
@@ -17860,6 +18087,21 @@
       "source": "metastasis:pdac_013:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_013",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_013",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_013",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_013",
@@ -17882,6 +18124,21 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_014",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "patient:pdac_014",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_014",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
+    },
+    {
       "source": "patient:pdac_014",
       "target": "outcome:Recurrence",
       "relation": "hasOutcome"
@@ -17900,6 +18157,11 @@
       "source": "tumor:pdac_015",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_015",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
     },
     {
       "source": "patient:pdac_015",
@@ -17933,6 +18195,11 @@
     },
     {
       "source": "patient:pdac_015",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_015",
       "target": "outcome:Stable Disease",
       "relation": "hasOutcome"
     },
@@ -17950,6 +18217,21 @@
       "source": "tumor:pdac_016",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_016",
+      "target": "organ:PancreaticBody",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "tumor:pdac_016",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
+      "source": "patient:pdac_016",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_016",
@@ -17972,6 +18254,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_017",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_017",
       "target": "metastasis:pdac_017:LymphNode",
       "relation": "hasMetastasis"
@@ -17985,6 +18272,16 @@
       "source": "metastasis:pdac_017:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_017",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_017",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_017",
@@ -18005,6 +18302,11 @@
       "source": "tumor:pdac_018",
       "target": "onto:snomed_tumorSize",
       "relation": "alignsTo"
+    },
+    {
+      "source": "tumor:pdac_018",
+      "target": "organ:PancreaticHead",
+      "relation": "locatedIn"
     },
     {
       "source": "patient:pdac_018",
@@ -18038,6 +18340,21 @@
     },
     {
       "source": "patient:pdac_018",
+      "target": "drug:Abraxane",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_018",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_018",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_018",
       "target": "outcome:Progression",
       "relation": "hasOutcome"
     },
@@ -18057,6 +18374,11 @@
       "relation": "alignsTo"
     },
     {
+      "source": "tumor:pdac_019",
+      "target": "organ:PancreaticTail",
+      "relation": "locatedIn"
+    },
+    {
       "source": "patient:pdac_019",
       "target": "metastasis:pdac_019:LymphNode",
       "relation": "hasMetastasis"
@@ -18070,6 +18392,21 @@
       "source": "metastasis:pdac_019:LymphNode",
       "target": "onto:icd_C77",
       "relation": "alignsTo"
+    },
+    {
+      "source": "patient:pdac_019",
+      "target": "drug:FOLFIRINOX",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_019",
+      "target": "drug:Gemcitabine",
+      "relation": "receivedTreatment"
+    },
+    {
+      "source": "patient:pdac_019",
+      "target": "drug:Oxaliplatin",
+      "relation": "receivedTreatment"
     },
     {
       "source": "patient:pdac_019",
@@ -22538,7 +22875,60 @@
         "pdac_012"
       ]
     },
-    "patients_by_treatment": {},
+    "patients_by_treatment": {
+      "Abraxane": [
+        "pdac_000",
+        "pdac_001",
+        "pdac_003",
+        "pdac_006",
+        "pdac_008",
+        "pdac_017",
+        "pdac_018"
+      ],
+      "Gemcitabine": [
+        "pdac_000",
+        "pdac_001",
+        "pdac_002",
+        "pdac_003",
+        "pdac_006",
+        "pdac_007",
+        "pdac_008",
+        "pdac_010",
+        "pdac_011",
+        "pdac_012",
+        "pdac_013",
+        "pdac_015",
+        "pdac_017",
+        "pdac_018",
+        "pdac_019"
+      ],
+      "FOLFIRINOX": [
+        "pdac_001",
+        "pdac_002",
+        "pdac_003",
+        "pdac_004",
+        "pdac_005",
+        "pdac_007",
+        "pdac_008",
+        "pdac_009",
+        "pdac_010",
+        "pdac_011",
+        "pdac_012",
+        "pdac_013",
+        "pdac_014",
+        "pdac_016",
+        "pdac_018",
+        "pdac_019"
+      ],
+      "Oxaliplatin": [
+        "pdac_002",
+        "pdac_009",
+        "pdac_010",
+        "pdac_013",
+        "pdac_014",
+        "pdac_019"
+      ]
+    },
     "patients_with_vessels": [
       "pdac_000",
       "pdac_001",

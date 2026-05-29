@@ -1,0 +1,267 @@
+{
+  "_doc": "SAMPLE filled hand-off file for MSD Task07 Pancreas. All GT-side fields (ct, ground_truth, per_label_stats_gt, derived_phenotype_pancreas) contain REAL values extracted from our current cache (mmkg_cache/pancreas_NNN/metadata.json + case_index.json). All SSL-side fields (prediction, per_label_stats_pred, per_case_metrics, model.checkpoint_sha1, etc) are placeholders <FILL> — that is what the co-worker fills. Only 3 example cases are shown; co-worker replicates the pattern for every case in train + val + test.",
+  "schema_version": "1.1",
+
+  "dataset": {
+    "name": "MSD Task07 Pancreas",
+    "short_id": "pancreas",
+    "modality": "CT",
+    "anatomy_focus": "Pancreas + pancreatic tumor (PDAC)",
+    "source_url": "http://medicaldecathlon.com/",
+    "license": "CC-BY-SA 4.0 (Memorial Sloan Kettering)",
+    "num_cases_total": 420,
+    "voxel_spacing_convention_mm": "native NIfTI header (variable: ~0.6-1.0 mm in-plane, 0.7-7.5 mm slice)",
+    "coordinate_system": "LPS"
+  },
+
+  "labels": {
+    "0": { "name": "background", "rgb": [0, 0, 0], "hex": "#000000", "is_tumor": false, "parent_organ": null },
+    "1": { "name": "Pancreas", "rgb": [230, 175, 45], "hex": "#E6AF2D", "is_tumor": false, "parent_organ": "Pancreas" },
+    "2": { "name": "Pancreatic Tumor", "rgb": [220, 50, 50], "hex": "#DC3232", "is_tumor": true, "parent_organ": "Pancreas" }
+  },
+
+  "model": {
+    "architecture": "<FILL: e.g. SwinUNETR>",
+    "ssl_pretrain_method": "<FILL: e.g. Models Genesis>",
+    "ssl_pretrain_data": [
+      {"name": "<FILL>", "num_volumes": 0, "labeled": false}
+    ],
+    "ssl_pretrain_epochs": 0,
+    "finetune_method": "<FILL>",
+    "finetune_loss": "<FILL>",
+    "finetune_epochs": 0,
+    "input_patch_size_xyz": [96, 96, 96],
+    "sliding_window_overlap": 0.5,
+    "inference_window_level_hu": -40,
+    "inference_window_width_hu": 400,
+    "postprocessing": "<FILL>",
+    "framework": "<FILL>",
+    "training_date_iso": "<FILL>",
+    "checkpoint_relative_path": "<FILL>",
+    "checkpoint_sha1": "<FILL>",
+    "training_gpu": "<FILL>",
+    "training_runtime_hours": 0,
+    "notes": "<FILL>"
+  },
+
+  "splits": {
+    "train": ["pancreas_001", "pancreas_004"],
+    "val":   ["pancreas_005"],
+    "test":  [],
+    "external_unlabeled_for_ssl_pretrain": [],
+    "split_strategy": "<FILL>",
+    "random_seed": 0
+  },
+
+  "overall_metrics": {
+    "test_dice_mean":      { "label_1": null, "label_2": null },
+    "test_dice_std":       { "label_1": null, "label_2": null },
+    "test_hd95_mm_mean":   { "label_1": null, "label_2": null },
+    "test_nsd_2mm_mean":   { "label_1": null, "label_2": null },
+    "test_sensitivity":    { "label_1": null, "label_2": null },
+    "test_specificity":    { "label_1": null, "label_2": null }
+  },
+
+  "cases": {
+
+    "pancreas_001": {
+      "split": "train",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "Task07_Pancreas/imagesTr/pancreas_001.nii.gz",
+        "dtype": "int16",
+        "shape_xyz": [512, 512, 110],
+        "voxel_spacing_mm": [0.6445310115814209, 0.6445310115814209, 2.5],
+        "voxel_volume_mm3": 1.0385459,
+        "physical_extent_mm_xyz": [330.0, 330.0, 275.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "ct_intensity_min_hu": -1024,
+        "ct_intensity_max_hu": 3071,
+        "ct_intensity_mean_hu": null,
+        "ct_intensity_std_hu":  null,
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/pancreas/pancreas_001.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 110],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/pancreas_conf/pancreas_001.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "Task07_Pancreas/labelsTr/pancreas_001.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 110],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": 39557, "volume_cm3": 41.08, "max_diameter_mm": 98.0,  "extent_mm": [98.0, 53.5, 70.0], "centroid_mm": [null, null, null] },
+        "2": { "voxels": 26153, "volume_cm3": 27.16, "max_diameter_mm": 55.0,  "extent_mm": [36.7, 32.9, 55.0], "centroid_mm": [null, null, null] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_pancreas": {
+        "has_pancreas": true,
+        "has_tumor": true,
+        "pancreas_volume_cm3": 41.08,
+        "tumor_volume_cm3": 27.16,
+        "tumor_diameter_mm": 55.0,
+        "anatomic_location": "PancreaticHead",
+        "anatomic_location_confidence": "<FILL>"
+      }
+    },
+
+    "pancreas_004": {
+      "split": "train",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "Task07_Pancreas/imagesTr/pancreas_004.nii.gz",
+        "dtype": "int16",
+        "shape_xyz": [512, 512, 107],
+        "voxel_spacing_mm": [0.7421879768371582, 0.7421879768371582, 2.5],
+        "voxel_volume_mm3": 1.3771,
+        "physical_extent_mm_xyz": [380.0, 380.0, 267.5],
+        "orientation_axcodes": ["L", "A", "S"],
+        "ct_intensity_min_hu": -1024,
+        "ct_intensity_max_hu": 3071,
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/pancreas/pancreas_004.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 107],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/pancreas_conf/pancreas_004.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "Task07_Pancreas/labelsTr/pancreas_004.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 107],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": null, "volume_cm3": 98.63, "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] },
+        "2": { "voxels": null, "volume_cm3": 39.18, "max_diameter_mm": 53.4, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_pancreas": {
+        "has_pancreas": true,
+        "has_tumor": true,
+        "pancreas_volume_cm3": 98.63,
+        "tumor_volume_cm3": 39.18,
+        "tumor_diameter_mm": 53.4,
+        "anatomic_location": "PancreaticHead",
+        "anatomic_location_confidence": "<FILL>"
+      }
+    },
+
+    "pancreas_005": {
+      "split": "val",
+      "has_ground_truth": true,
+
+      "ct": {
+        "relative_path": "Task07_Pancreas/imagesTr/pancreas_005.nii.gz",
+        "dtype": "int16",
+        "shape_xyz": [512, 512, 104],
+        "voxel_spacing_mm": [0.9179689884185791, 0.9179689884185791, 2.5],
+        "voxel_volume_mm3": 2.1063,
+        "physical_extent_mm_xyz": [470.0, 470.0, 260.0],
+        "orientation_axcodes": ["L", "A", "S"],
+        "ct_intensity_min_hu": -1024,
+        "ct_intensity_max_hu": 3071,
+        "sha1_first_mb": "<FILL>"
+      },
+
+      "prediction": {
+        "relative_path": "ssl_predictions/pancreas/pancreas_005.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 104],
+        "affine_matches_ct": true,
+        "generated_at_iso": "<FILL>",
+        "sha1": "<FILL>",
+        "softmax_confidence_relative_path": "ssl_predictions/pancreas_conf/pancreas_005.nii.gz"
+      },
+
+      "ground_truth": {
+        "relative_path": "Task07_Pancreas/labelsTr/pancreas_005.nii.gz",
+        "dtype": "uint8",
+        "shape_xyz": [512, 512, 104],
+        "sha1": "<FILL>"
+      },
+
+      "per_label_stats_pred": {
+        "1": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] },
+        "2": { "voxels": "<FILL>", "volume_cm3": "<FILL>", "max_diameter_mm": "<FILL>", "extent_mm": ["<FILL>"], "centroid_mm": ["<FILL>"] }
+      },
+
+      "per_label_stats_gt": {
+        "1": { "voxels": null, "volume_cm3": 149.7, "max_diameter_mm": null, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] },
+        "2": { "voxels": null, "volume_cm3": 7.6,   "max_diameter_mm": 35.8, "extent_mm": [null, null, null], "centroid_mm": [null, null, null] }
+      },
+
+      "per_case_metrics": {
+        "label_1": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" },
+        "label_2": { "dice": "<FILL>", "hd95_mm": "<FILL>", "nsd_2mm": "<FILL>" }
+      },
+
+      "uncertainty": {
+        "mean_voxel_entropy": "<FILL>",
+        "tumor_label_mean_uncertainty": "<FILL>",
+        "calibrated": false
+      },
+
+      "derived_phenotype_pancreas": {
+        "has_pancreas": true,
+        "has_tumor": true,
+        "pancreas_volume_cm3": 149.7,
+        "tumor_volume_cm3": 7.6,
+        "tumor_diameter_mm": 35.8,
+        "anatomic_location": "PancreaticBody",
+        "anatomic_location_confidence": "<FILL>"
+      }
+    }
+  }
+}

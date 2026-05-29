@@ -694,7 +694,7 @@ st.markdown("""
 with st.sidebar:
     st.markdown("#### Data Source")
     dataset_path = st.text_input("Dataset path",
-        value=r"D:\PhD\MICCAI\Panceras 281\Task07_Pancreas\Task07_Pancreas")
+        value=os.path.join(os.path.dirname(os.path.abspath(__file__)), "Task07_Pancreas"))
     images_dir = os.path.join(dataset_path, "imagesTr")
     labels_dir = os.path.join(dataset_path, "labelsTr")
 

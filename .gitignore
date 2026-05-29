@@ -1,15 +1,24 @@
 # ===== Large datasets (download separately) =====
 LiTs/
 Flare23/
+FLARE23 Box/
+Task07_Pancreas/
+FLARE24/
 mmkg_cache/Case-*/
 mmkg_cache/LiTs-*/
 mmkg_cache/FLARE23_*/
+mmkg_cache/FLARE24_*/
 mmkg_cache/pancreas_*/
 box_download/
 video_frames/
 screenshots/
 # mmkg_cache index JSONs are tracked; large per-case caches are not
 !mmkg_cache/*.json
+
+# ===== Scratch / one-off ingest artifacts =====
+_extract.out
+Screenshot.png
+*.docx
 
 # ===== Large media =====
 *.mp4

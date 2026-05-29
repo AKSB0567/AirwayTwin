@@ -81,9 +81,10 @@ def parse_patients():
         patients[i] = {
             "id": i,
             "patient_id": pid,
+            # TTL uses ex:Metastasis_{Site}_{pid}, ex:Tx_{Drug}_{pid}, ex:Organ_{Organ}_{pid}.
             "kg_metastasis":   sorted(set(re.findall(rf"ex:Metastasis_(\w+)_{pid}\b", ttl))),
-            "kg_treatments":   sorted(set(re.findall(rf"ex:Treatment_(\w+)_{pid}\b", ttl))),
-            "kg_locations":    sorted(set(re.findall(rf"ex:(PancreaticHead|PancreaticBody|PancreaticTail|Pancreas)_{pid}\b", ttl))),
+            "kg_treatments":   sorted(set(re.findall(rf"ex:Tx_(\w+)_{pid}\b", ttl))),
+            "kg_locations":    sorted(set(re.findall(rf"ex:Organ_(PancreaticHead|PancreaticBody|PancreaticTail|Pancreas)_{pid}\b", ttl))),
             "has_ct_scan":     bool(re.search(rf"ex:CTScan_{pid}\b", ttl)),
         }
 
