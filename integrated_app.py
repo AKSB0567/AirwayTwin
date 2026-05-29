@@ -1853,10 +1853,11 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg = st.tabs([
+mod_vkg, mod_tkg, mod_mmkg, mod_flare24 = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
+    "FLARE24: Multi-Organ Atlas",
 ])
 
 
@@ -4908,6 +4909,212 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
             """
         )
 
+# ============================================================================
+# MODULE 4: FLARE24 — Multi-Organ Abdominal Atlas
+# ============================================================================
+# 100 cases with 13-organ FLARE22 GT segmentations (50 train_gt_label +
+# 50 Validation-Public). Preprocessed into mmkg_cache/FLARE24_{Tr|Val}_NNNN/
+# by preprocess_flare24.py. No tumor label — purely multi-organ anatomy.
+# Distinct from FLARE23 (single-organ binary masks aggregated across cohort).
+with mod_flare24:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>FLARE24: Multi-Organ Abdominal Atlas</h1>
+            <p>13-organ GT segmentation (Liver, Kidneys, Spleen, Pancreas, Aorta, IVC, Adrenals, Gallbladder, Esophagus, Stomach, Duodenum)
+               · MICCAI FLARE 2024 Task2 LaptopSeg · 100 cases (50 train_gt + 50 validation public)</p>
+        </div>
+        <div class="platform-badge">FLARE24 · GT Labels</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _F24_INDEX_PATH = os.path.join(BASE_DIR, "mmkg_cache", "flare24_index.json")
+    _F24_LABEL_NAMES = {
+        1: "Liver", 2: "Right Kidney", 3: "Spleen", 4: "Pancreas", 5: "Aorta",
+        6: "IVC", 7: "R. Adrenal", 8: "L. Adrenal", 9: "Gallbladder",
+        10: "Esophagus", 11: "Stomach", 12: "Duodenum", 13: "Left Kidney",
+    }
+
+    if not os.path.exists(_F24_INDEX_PATH):
+        st.warning(
+            "FLARE24 index not found. Run `python preprocess_flare24.py` to generate "
+            "`mmkg_cache/flare24_index.json` and per-case meshes/volumes."
+        )
+    else:
+        with open(_F24_INDEX_PATH, "r") as _f:
+            _f24_index = json.load(_f)
+        _f24_cases = _f24_index.get("cases", [])
+
+        if not _f24_cases:
+            st.warning("flare24_index.json exists but lists 0 cases. Run preprocess_flare24.py.")
+        else:
+            # ---- Cohort summary strip ----
+            _n_tr  = sum(1 for c in _f24_cases if c.get("split") == "train_gt")
+            _n_val = sum(1 for c in _f24_cases if c.get("split") == "validation_public")
+            _n_pan = sum(1 for c in _f24_cases if c.get("has_pancreas"))
+            _n_liv = sum(1 for c in _f24_cases if c.get("has_liver"))
+            st.markdown(f"""
+            <div class="stat-row">
+                <div class="stat-card"><div class="number">{len(_f24_cases)}</div><div class="unit">total cases</div></div>
+                <div class="stat-card"><div class="number">{_n_tr}</div><div class="unit">train_gt</div></div>
+                <div class="stat-card"><div class="number">{_n_val}</div><div class="unit">validation public</div></div>
+                <div class="stat-card"><div class="number">{_n_pan}</div><div class="unit">with pancreas</div></div>
+                <div class="stat-card"><div class="number">{_n_liv}</div><div class="unit">with liver</div></div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # ---- Case picker ----
+            f24_t1, f24_t2, f24_t3 = st.tabs([
+                "Case Viewer (3D + Slices)",
+                "Cohort Analytics",
+                "Label Schema",
+            ])
+
+            with f24_t1:
+                colA, colB = st.columns([1, 3])
+                with colA:
+                    _split_filter = st.radio("Split", ["All", "train_gt", "validation_public"],
+                                             horizontal=True, key="f24_split")
+                    _pool = _f24_cases
+                    if _split_filter != "All":
+                        _pool = [c for c in _f24_cases if c.get("split") == _split_filter]
+                    _case_ids = [c["case_id"] for c in _pool]
+                    if not _case_ids:
+                        st.info("No cases in this split.")
+                        st.stop()
+                    _sel_case = st.selectbox("Case", _case_ids, key="f24_case")
+                    _sel_meta = next(c for c in _pool if c["case_id"] == _sel_case)
+                    st.markdown(f"""
+                    <div class="kg-panel">
+                        <h4>{_sel_case}</h4>
+                        <p>
+                          <b>Split:</b> {_sel_meta.get("split")}<br>
+                          <b>Shape:</b> {_sel_meta.get("shape")}<br>
+                          <b>Voxel (mm):</b> {_sel_meta.get("voxel_sizes")}<br>
+                          <b>Labels present:</b> {_sel_meta.get("labels_present")}<br>
+                          <b>Pancreas:</b> {_sel_meta.get("pancreas_cm3", 0)} cm³<br>
+                          <b>Liver:</b> {_sel_meta.get("liver_cm3", 0)} cm³<br>
+                          <b>Spleen:</b> {_sel_meta.get("spleen_cm3", 0)} cm³
+                        </p>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                with colB:
+                    _case_dir = os.path.join(BASE_DIR, "mmkg_cache", _sel_case)
+                    _meta_p  = os.path.join(_case_dir, "metadata.json")
+                    _mesh_p  = os.path.join(_case_dir, "meshes.json")
+                    _vol_p   = os.path.join(_case_dir, "volume.json")
+                    if not (os.path.exists(_meta_p) and os.path.exists(_mesh_p)):
+                        st.error(f"Cache missing for {_sel_case}. Run `python preprocess_flare24.py`.")
+                    else:
+                        with open(_meta_p) as _f: _meta = json.load(_f)
+                        with open(_mesh_p) as _f: _meshes_b64 = json.load(_f)
+                        _label_cfg = _meta.get("label_config", {})
+
+                        # Decode b64 meshes → numpy for build_threejs_viewer
+                        _meshes_np = {}
+                        for _lid, _m in _meshes_b64.items():
+                            _meshes_np[_lid] = {
+                                "verts":   np.frombuffer(base64.b64decode(_m["verts_b64"]),   dtype=np.float32).reshape(-1, 3),
+                                "faces":   np.frombuffer(base64.b64decode(_m["faces_b64"]),   dtype=np.int32).reshape(-1, 3),
+                                "normals": np.frombuffer(base64.b64decode(_m["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+                                "n_verts": _m["n_verts"], "n_faces": _m["n_faces"],
+                            }
+                        _opacity_map = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _meshes_np}
+                        _label_map_for_viewer = {
+                            lid: {"name": cfg["name"], "rgb": cfg["rgb"]}
+                            for lid, cfg in _label_cfg.items()
+                        }
+                        _three_html = build_threejs_viewer(
+                            _meshes_np, _label_map_for_viewer, _opacity_map,
+                            bg_color="0a0e1a", height=520,
+                        )
+                        components.html(_three_html, height=540, scrolling=False)
+
+                        if os.path.exists(_vol_p):
+                            with open(_vol_p) as _f: _vol = json.load(_f)
+                            # build_slice_viewer_html expects vol_data with sx/sy/sz/ct_b64/lb_b64 —
+                            # exactly what volume.json already contains.
+                            _slice_html = build_slice_viewer_html(
+                                _vol, _label_map_for_viewer, height=380,
+                            )
+                            components.html(_slice_html, height=400, scrolling=False)
+
+                # Per-organ stats table
+                st.markdown("#### Per-organ measurements")
+                _stats = _meta.get("stats", {}) if "_meta" in dir() else {}
+                if _stats:
+                    _rows = []
+                    for _lid_str, _s in sorted(_stats.items(), key=lambda x: int(x[0])):
+                        _rows.append({
+                            "ID": int(_lid_str),
+                            "Organ": _s.get("name"),
+                            "Volume (cm³)": _s.get("volume_cm3"),
+                            "Max diameter (mm)": _s.get("max_diameter_mm"),
+                            "Extent X×Y×Z (mm)": " × ".join(str(e) for e in _s.get("extent_mm", [])),
+                            "Centroid (mm)": _s.get("centroid_mm"),
+                        })
+                    st.dataframe(_rows, width='stretch', hide_index=True)
+
+            with f24_t2:
+                st.markdown("#### Cohort distribution")
+                import plotly.graph_objects as _go
+                # Pancreas + liver volume scatter
+                _xs = [c.get("pancreas_cm3", 0) for c in _f24_cases]
+                _ys = [c.get("liver_cm3", 0) for c in _f24_cases]
+                _colors = ["#3b82f6" if c.get("split") == "train_gt" else "#f59e0b"
+                           for c in _f24_cases]
+                _labels = [c["case_id"] for c in _f24_cases]
+                _fig = _go.Figure(data=_go.Scatter(
+                    x=_xs, y=_ys, mode="markers",
+                    marker=dict(size=10, color=_colors, line=dict(width=1, color="#1e293b")),
+                    text=_labels, hovertemplate="%{text}<br>Pancreas %{x} cm³<br>Liver %{y} cm³<extra></extra>",
+                ))
+                _fig.update_layout(
+                    xaxis_title="Pancreas volume (cm³)", yaxis_title="Liver volume (cm³)",
+                    height=380, margin=dict(l=10, r=10, t=10, b=10),
+                    plot_bgcolor="#f8fafc",
+                )
+                st.plotly_chart(_fig, width='stretch')
+                st.caption("Blue = train_gt_label · Orange = Validation-Public")
+
+                # Per-organ presence bar
+                _present = {}
+                for c in _f24_cases:
+                    for _lid in c.get("labels_present", []):
+                        _present[_lid] = _present.get(_lid, 0) + 1
+                _names = [_F24_LABEL_NAMES.get(k, f"label_{k}") for k in sorted(_present)]
+                _counts = [_present[k] for k in sorted(_present)]
+                _fig2 = _go.Figure(data=_go.Bar(x=_names, y=_counts, marker_color="#3b82f6"))
+                _fig2.update_layout(
+                    xaxis_title="Organ", yaxis_title="# cases with this organ labeled",
+                    height=340, margin=dict(l=10, r=10, t=10, b=10),
+                    plot_bgcolor="#f8fafc",
+                )
+                st.plotly_chart(_fig2, width='stretch')
+
+            with f24_t3:
+                st.markdown("#### FLARE22 / FLARE24 label schema")
+                _schema_rows = [
+                    {"ID": k, "Organ": v,
+                     "Color": f"<span style='display:inline-block;width:14px;height:14px;"
+                              f"background:rgb({','.join(str(x) for x in LABEL_CONFIG['flare'].get(k, {}).get('rgb', [128,128,128]))});"
+                              f"border-radius:3px;vertical-align:middle;'></span>"}
+                    for k, v in _F24_LABEL_NAMES.items()
+                ]
+                _html = "<table style='font-size:0.85em;'><tr><th>ID</th><th>Organ</th><th>Color</th></tr>"
+                for r in _schema_rows:
+                    _html += f"<tr><td>{r['ID']}</td><td>{r['Organ']}</td><td>{r['Color']}</td></tr>"
+                _html += "</table>"
+                st.markdown(_html, unsafe_allow_html=True)
+                st.caption(
+                    "FLARE24 Task2 LaptopSeg uses the FLARE22 13-organ schema. "
+                    "GT labels come from the 50-case FLARE22 ground truth. "
+                    "**No tumor label** — this dataset is purely multi-organ anatomy."
+                )
+
+
+# ============================================================================
 # FOOTER
 # ============================================================================
 st.markdown("""
