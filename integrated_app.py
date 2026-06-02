@@ -4923,7 +4923,8 @@ with mod_flare24:
             <h1>FLARE24: Multi-Organ Abdominal Atlas</h1>
             <p>13-organ segmentation (Liver, Kidneys, Spleen, Pancreas, Aorta, IVC, Adrenals, Gallbladder, Esophagus, Stomach, Duodenum)
                · MICCAI FLARE 2024 Task2 LaptopSeg · 100 cases (50 train_gt + 50 validation public)
-               · GT ↔ SSL comparison (SSL ingestion pending coworker delivery)</p>
+               · GT ↔ SSL comparison (SSL ingestion pending coworker delivery)
+               · FLARE24-vs-FLARE23 side-by-side (FLARE23 adds the Tumor label FLARE24 lacks)</p>
         </div>
         <div class="platform-badge">FLARE24 · GT + SSL-ready</div>
     </div>
@@ -5064,9 +5065,10 @@ with mod_flare24:
                     </div>
                     """, unsafe_allow_html=True)
 
-                    # --- GT | SSL | Side-by-side | Diff toggle ---
+                    # --- GT | SSL | Side-by-side | Diff | FLARE24 vs FLARE23 toggle ---
                     _mode = st.radio(
-                        "View", ["Ground Truth", "SSL Prediction", "Side-by-side", "Diff"],
+                        "View", ["Ground Truth", "SSL Prediction", "Side-by-side",
+                                 "Diff", "FLARE24 vs FLARE23"],
                         horizontal=True, key="f24_viewmode",
                     )
                     _gt_dir  = os.path.join(BASE_DIR, "mmkg_cache", _sel_case)
@@ -5091,7 +5093,7 @@ with mod_flare24:
                                 _f24_render_case(_ssl_dir, _three_h=420, _slice_h=300)
                             else:
                                 _f24_ssl_placeholder("SSL Prediction", _sel_case)
-                    else:  # Diff
+                    elif _mode == "Diff":
                         if _ssl_avail:
                             st.info(
                                 "Both GT and SSL caches exist for this case. The voxel-level "
@@ -5102,6 +5104,52 @@ with mod_flare24:
                             _f24_ssl_placeholder("Diff overlay", _sel_case)
                         st.caption("Reference: Ground Truth")
                         _f24_render_case(_gt_dir, _three_h=460, _show_slices=False)
+                    else:  # FLARE24 vs FLARE23
+                        # FLARE24 (13-organ, NO tumor) on the left vs FLARE23 (pan-cancer,
+                        # HAS a Tumor label) on the right — so the tumor FLARE24 lacks is
+                        # visible. FLARE23 GT is sparse per case (some cases are tumor-only),
+                        # so the picker flags which structures each case actually contains.
+                        _f23_idx_p = os.path.join(BASE_DIR, "mmkg_cache", "flare23_index.json")
+                        _f23_cases = (json.load(open(_f23_idx_p))
+                                      if os.path.exists(_f23_idx_p) else [])
+                        _cL, _cR = st.columns(2)
+                        with _cL:
+                            st.caption(f"FLARE24 · {_sel_case} — 13 organs, no tumor label")
+                            _f24_render_case(_gt_dir, _three_h=440, _slice_h=300)
+                        with _cR:
+                            if not _f23_cases:
+                                st.warning("flare23_index.json not found — no FLARE23 cases to compare.")
+                            else:
+                                _f23_filter = st.radio(
+                                    "FLARE23 filter", ["All", "With tumor", "No tumor"],
+                                    horizontal=True, key="f23_filter",
+                                )
+                                _pool23 = _f23_cases
+                                if _f23_filter == "With tumor":
+                                    _pool23 = [c for c in _f23_cases if c.get("has_tumor")]
+                                elif _f23_filter == "No tumor":
+                                    _pool23 = [c for c in _f23_cases if not c.get("has_tumor")]
+                                if not _pool23:
+                                    st.info("No FLARE23 cases match this filter.")
+                                else:
+                                    def _f23_label(c):
+                                        _organs = []
+                                        if c.get("pancreas_cm3"): _organs.append("pancreas")
+                                        if c.get("liver_cm3"):    _organs.append("liver")
+                                        _t = (f"tumor {c.get('tumor_cm3')} cm³"
+                                              if c.get("has_tumor") else "no tumor")
+                                        _ctx = ("+".join(_organs) if _organs else "tumor-only")
+                                        return f"{c['case_id']} · {_t} · {_ctx}"
+                                    _f23_sel = st.selectbox(
+                                        "FLARE23 case", _pool23,
+                                        format_func=_f23_label, key="f23_case",
+                                    )
+                                    st.caption(f"FLARE23 · {_f23_label(_f23_sel)}")
+                                    if not (_f23_sel.get("pancreas_cm3") or _f23_sel.get("liver_cm3")):
+                                        st.caption("⚠️ This FLARE23 case annotates the tumor only "
+                                                   "(no surrounding organs) — renders as an isolated lesion.")
+                                    _f23_dir = os.path.join(BASE_DIR, "mmkg_cache", _f23_sel["case_id"])
+                                    _f24_render_case(_f23_dir, _three_h=440, _slice_h=300)
 
                     # --- Per-organ measurements (ground truth) ---
                     st.markdown("#### Per-organ measurements (ground truth)")
