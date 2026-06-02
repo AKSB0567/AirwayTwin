@@ -4921,10 +4921,11 @@ with mod_flare24:
     <div class="platform-header">
         <div>
             <h1>FLARE24: Multi-Organ Abdominal Atlas</h1>
-            <p>13-organ GT segmentation (Liver, Kidneys, Spleen, Pancreas, Aorta, IVC, Adrenals, Gallbladder, Esophagus, Stomach, Duodenum)
-               · MICCAI FLARE 2024 Task2 LaptopSeg · 100 cases (50 train_gt + 50 validation public)</p>
+            <p>13-organ segmentation (Liver, Kidneys, Spleen, Pancreas, Aorta, IVC, Adrenals, Gallbladder, Esophagus, Stomach, Duodenum)
+               · MICCAI FLARE 2024 Task2 LaptopSeg · 100 cases (50 train_gt + 50 validation public)
+               · GT ↔ SSL comparison (SSL ingestion pending coworker delivery)</p>
         </div>
-        <div class="platform-badge">FLARE24 · GT Labels</div>
+        <div class="platform-badge">FLARE24 · GT + SSL-ready</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -4971,90 +4972,156 @@ with mod_flare24:
             ])
 
             with f24_t1:
-                colA, colB = st.columns([1, 3])
-                with colA:
-                    _split_filter = st.radio("Split", ["All", "train_gt", "validation_public"],
-                                             horizontal=True, key="f24_split")
-                    _pool = _f24_cases
-                    if _split_filter != "All":
-                        _pool = [c for c in _f24_cases if c.get("split") == _split_filter]
-                    _case_ids = [c["case_id"] for c in _pool]
-                    if not _case_ids:
-                        st.info("No cases in this split.")
-                        st.stop()
-                    _sel_case = st.selectbox("Case", _case_ids, key="f24_case")
-                    _sel_meta = next(c for c in _pool if c["case_id"] == _sel_case)
+                # --- Reusable renderer: decode a cached case dir → 3D mesh (+ slices) ---
+                # Works for any cache dir with the standard {metadata,meshes,volume}.json
+                # layout, so it serves both ground-truth (mmkg_cache/) and, once the
+                # coworker delivers SSL predictions, SSL cache (mmkg_cache_ssl/).
+                def _f24_render_case(_cdir, _three_h=520, _slice_h=380, _show_slices=True):
+                    _mp = os.path.join(_cdir, "metadata.json")
+                    _xp = os.path.join(_cdir, "meshes.json")
+                    _vp = os.path.join(_cdir, "volume.json")
+                    if not (os.path.exists(_mp) and os.path.exists(_xp)):
+                        st.error(f"Cache missing at `{_cdir}`. Run `python preprocess_flare24.py`.")
+                        return None
+                    with open(_mp) as _f: _m = json.load(_f)
+                    with open(_xp) as _f: _mb = json.load(_f)
+                    _lc = _m.get("label_config", {})
+                    _np_meshes = {}
+                    for _lid, _mm in _mb.items():
+                        _np_meshes[_lid] = {
+                            "verts":   np.frombuffer(base64.b64decode(_mm["verts_b64"]),   dtype=np.float32).reshape(-1, 3),
+                            "faces":   np.frombuffer(base64.b64decode(_mm["faces_b64"]),   dtype=np.int32).reshape(-1, 3),
+                            "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+                            "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"],
+                        }
+                    _op = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _np_meshes}
+                    _lm = {lid: {"name": cfg["name"], "rgb": cfg["rgb"]} for lid, cfg in _lc.items()}
+                    components.html(
+                        build_threejs_viewer(_np_meshes, _lm, _op, bg_color="0a0e1a", height=_three_h),
+                        height=_three_h + 20, scrolling=False,
+                    )
+                    if _show_slices and os.path.exists(_vp):
+                        with open(_vp) as _f: _v = json.load(_f)
+                        components.html(
+                            build_slice_viewer_html(_v, _lm, height=_slice_h),
+                            height=_slice_h + 20, scrolling=False,
+                        )
+                    return _m
+
+                # --- Placeholder shown until SSL predictions are ingested ---
+                def _f24_ssl_placeholder(_mode_label, _cid):
+                    st.markdown(f"""
+                    <div class="kg-panel" style="border:1px dashed #f59e0b; background:rgba(245,158,11,0.06);">
+                        <h4>⏳ Awaiting SSL delivery — {_mode_label}</h4>
+                        <p>SSL predictions for <b>{_cid}</b> are not ingested yet. Your coworker is
+                           producing them per <code>SSL_HANDOFF_REQUEST.md</code>. The moment a
+                           <code>mmkg_cache_ssl/{_cid}/</code> cache (metadata + meshes + volume) lands,
+                           this panel renders the SSL-predicted 13-organ segmentation automatically —
+                           no code change needed.</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                # --- Split filter ---
+                _split_filter = st.radio(
+                    "Split filter", ["All", "train_gt", "validation_public"],
+                    horizontal=True, key="f24_split",
+                )
+                _pool = (_f24_cases if _split_filter == "All"
+                         else [c for c in _f24_cases if c.get("split") == _split_filter])
+
+                if not _pool:
+                    st.info("No cases in this split.")
+                else:
+                    # --- Cohort table on top (sortable, click a row to load it below) ---
+                    st.markdown("#### Cohort — click a row to load it in the viewer")
+                    _table_rows = [{
+                        "Case": c["case_id"],
+                        "Split": c.get("split"),
+                        "# Organs": len(c.get("labels_present", [])),
+                        "Pancreas cm³": c.get("pancreas_cm3", 0),
+                        "Liver cm³": c.get("liver_cm3", 0),
+                        "Spleen cm³": c.get("spleen_cm3", 0),
+                    } for c in _pool]
+                    _event = st.dataframe(
+                        _table_rows, key="f24_cohort_table",
+                        on_select="rerun", selection_mode="single-row",
+                        hide_index=True, width='stretch', height=300,
+                    )
+                    _sel_rows = getattr(getattr(_event, "selection", None), "rows", []) or []
+                    _sel_idx = _sel_rows[0] if _sel_rows else 0
+                    _sel_meta = _pool[_sel_idx]
+                    _sel_case = _sel_meta["case_id"]
+
+                    # --- Selected-case info strip ---
                     st.markdown(f"""
                     <div class="kg-panel">
-                        <h4>{_sel_case}</h4>
+                        <h4>{_sel_case} <span style="font-weight:400;color:#94a3b8;">· {_sel_meta.get("split")}</span></h4>
                         <p>
-                          <b>Split:</b> {_sel_meta.get("split")}<br>
-                          <b>Shape:</b> {_sel_meta.get("shape")}<br>
-                          <b>Voxel (mm):</b> {_sel_meta.get("voxel_sizes")}<br>
-                          <b>Labels present:</b> {_sel_meta.get("labels_present")}<br>
-                          <b>Pancreas:</b> {_sel_meta.get("pancreas_cm3", 0)} cm³<br>
-                          <b>Liver:</b> {_sel_meta.get("liver_cm3", 0)} cm³<br>
-                          <b>Spleen:</b> {_sel_meta.get("spleen_cm3", 0)} cm³
+                          <b>Shape:</b> {_sel_meta.get("shape")} &nbsp;·&nbsp;
+                          <b>Voxel (mm):</b> {_sel_meta.get("voxel_sizes")} &nbsp;·&nbsp;
+                          <b>Organs labeled:</b> {len(_sel_meta.get("labels_present", []))}/13
                         </p>
                     </div>
                     """, unsafe_allow_html=True)
 
-                with colB:
-                    _case_dir = os.path.join(BASE_DIR, "mmkg_cache", _sel_case)
-                    _meta_p  = os.path.join(_case_dir, "metadata.json")
-                    _mesh_p  = os.path.join(_case_dir, "meshes.json")
-                    _vol_p   = os.path.join(_case_dir, "volume.json")
-                    if not (os.path.exists(_meta_p) and os.path.exists(_mesh_p)):
-                        st.error(f"Cache missing for {_sel_case}. Run `python preprocess_flare24.py`.")
-                    else:
-                        with open(_meta_p) as _f: _meta = json.load(_f)
-                        with open(_mesh_p) as _f: _meshes_b64 = json.load(_f)
-                        _label_cfg = _meta.get("label_config", {})
+                    # --- GT | SSL | Side-by-side | Diff toggle ---
+                    _mode = st.radio(
+                        "View", ["Ground Truth", "SSL Prediction", "Side-by-side", "Diff"],
+                        horizontal=True, key="f24_viewmode",
+                    )
+                    _gt_dir  = os.path.join(BASE_DIR, "mmkg_cache", _sel_case)
+                    _ssl_dir = os.path.join(BASE_DIR, "mmkg_cache_ssl", _sel_case)
+                    _ssl_avail = os.path.exists(os.path.join(_ssl_dir, "meshes.json"))
 
-                        # Decode b64 meshes → numpy for build_threejs_viewer
-                        _meshes_np = {}
-                        for _lid, _m in _meshes_b64.items():
-                            _meshes_np[_lid] = {
-                                "verts":   np.frombuffer(base64.b64decode(_m["verts_b64"]),   dtype=np.float32).reshape(-1, 3),
-                                "faces":   np.frombuffer(base64.b64decode(_m["faces_b64"]),   dtype=np.int32).reshape(-1, 3),
-                                "normals": np.frombuffer(base64.b64decode(_m["normals_b64"]), dtype=np.float32).reshape(-1, 3),
-                                "n_verts": _m["n_verts"], "n_faces": _m["n_faces"],
-                            }
-                        _opacity_map = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _meshes_np}
-                        _label_map_for_viewer = {
-                            lid: {"name": cfg["name"], "rgb": cfg["rgb"]}
-                            for lid, cfg in _label_cfg.items()
-                        }
-                        _three_html = build_threejs_viewer(
-                            _meshes_np, _label_map_for_viewer, _opacity_map,
-                            bg_color="0a0e1a", height=520,
-                        )
-                        components.html(_three_html, height=540, scrolling=False)
-
-                        if os.path.exists(_vol_p):
-                            with open(_vol_p) as _f: _vol = json.load(_f)
-                            # build_slice_viewer_html expects vol_data with sx/sy/sz/ct_b64/lb_b64 —
-                            # exactly what volume.json already contains.
-                            _slice_html = build_slice_viewer_html(
-                                _vol, _label_map_for_viewer, height=380,
+                    if _mode == "Ground Truth":
+                        _f24_render_case(_gt_dir, _three_h=520, _slice_h=380)
+                    elif _mode == "SSL Prediction":
+                        if _ssl_avail:
+                            _f24_render_case(_ssl_dir, _three_h=520, _slice_h=380)
+                        else:
+                            _f24_ssl_placeholder("SSL Prediction", _sel_case)
+                    elif _mode == "Side-by-side":
+                        _cL, _cR = st.columns(2)
+                        with _cL:
+                            st.caption("Ground Truth")
+                            _f24_render_case(_gt_dir, _three_h=420, _slice_h=300)
+                        with _cR:
+                            st.caption("SSL Prediction")
+                            if _ssl_avail:
+                                _f24_render_case(_ssl_dir, _three_h=420, _slice_h=300)
+                            else:
+                                _f24_ssl_placeholder("SSL Prediction", _sel_case)
+                    else:  # Diff
+                        if _ssl_avail:
+                            st.info(
+                                "Both GT and SSL caches exist for this case. The voxel-level "
+                                "diff overlay (highlighting where GT and SSL disagree) will be "
+                                "wired in once SSL predictions are delivered and validated."
                             )
-                            components.html(_slice_html, height=400, scrolling=False)
+                        else:
+                            _f24_ssl_placeholder("Diff overlay", _sel_case)
+                        st.caption("Reference: Ground Truth")
+                        _f24_render_case(_gt_dir, _three_h=460, _show_slices=False)
 
-                # Per-organ stats table
-                st.markdown("#### Per-organ measurements")
-                _stats = _meta.get("stats", {}) if "_meta" in dir() else {}
-                if _stats:
-                    _rows = []
-                    for _lid_str, _s in sorted(_stats.items(), key=lambda x: int(x[0])):
-                        _rows.append({
-                            "ID": int(_lid_str),
-                            "Organ": _s.get("name"),
-                            "Volume (cm³)": _s.get("volume_cm3"),
-                            "Max diameter (mm)": _s.get("max_diameter_mm"),
-                            "Extent X×Y×Z (mm)": " × ".join(str(e) for e in _s.get("extent_mm", [])),
-                            "Centroid (mm)": _s.get("centroid_mm"),
-                        })
-                    st.dataframe(_rows, width='stretch', hide_index=True)
+                    # --- Per-organ measurements (ground truth) ---
+                    st.markdown("#### Per-organ measurements (ground truth)")
+                    _gt_meta_p = os.path.join(_gt_dir, "metadata.json")
+                    _stats = {}
+                    if os.path.exists(_gt_meta_p):
+                        with open(_gt_meta_p) as _f:
+                            _stats = json.load(_f).get("stats", {})
+                    if _stats:
+                        _rows = []
+                        for _lid_str, _s in sorted(_stats.items(), key=lambda x: int(x[0])):
+                            _rows.append({
+                                "ID": int(_lid_str),
+                                "Organ": _s.get("name"),
+                                "Volume (cm³)": _s.get("volume_cm3"),
+                                "Max diameter (mm)": _s.get("max_diameter_mm"),
+                                "Extent X×Y×Z (mm)": " × ".join(str(e) for e in _s.get("extent_mm", [])),
+                                "Centroid (mm)": _s.get("centroid_mm"),
+                            })
+                        st.dataframe(_rows, width='stretch', hide_index=True)
 
             with f24_t2:
                 st.markdown("#### Cohort distribution")
