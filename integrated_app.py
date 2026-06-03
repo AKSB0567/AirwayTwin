@@ -4977,7 +4977,17 @@ with mod_flare24:
                 # Works for any cache dir with the standard {metadata,meshes,volume}.json
                 # layout, so it serves both ground-truth (mmkg_cache/) and, once the
                 # coworker delivers SSL predictions, SSL cache (mmkg_cache_ssl/).
-                def _f24_render_case(_cdir, _three_h=520, _slice_h=380, _show_slices=True):
+                def _f24_default_opacity(_lid):
+                    # Liver (1) semi-transparent so inner organs show through;
+                    # Tumor (14) opaque so the lesion stands out; others mid-high.
+                    _i = int(_lid)
+                    return 0.30 if _i == 1 else (0.95 if _i == 14 else 0.85)
+
+                def _f24_render_case(_cdir, _three_h=520, _slice_h=380,
+                                     _show_slices=True, _kp="f24", _controls=True):
+                    # _kp = unique widget-key prefix (required when two viewers render on the
+                    # same page, e.g. side-by-side). _controls toggles the per-structure
+                    # visibility checkbox + opacity slider panel.
                     _mp = os.path.join(_cdir, "metadata.json")
                     _xp = os.path.join(_cdir, "meshes.json")
                     _vp = os.path.join(_cdir, "volume.json")
@@ -4995,12 +5005,43 @@ with mod_flare24:
                             "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), dtype=np.float32).reshape(-1, 3),
                             "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"],
                         }
-                    _op = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _np_meshes}
                     _lm = {lid: {"name": cfg["name"], "rgb": cfg["rgb"]} for lid, cfg in _lc.items()}
-                    components.html(
-                        build_threejs_viewer(_np_meshes, _lm, _op, bg_color="0a0e1a", height=_three_h),
-                        height=_three_h + 20, scrolling=False,
-                    )
+
+                    # --- Per-structure visibility + opacity controls ---
+                    if _controls and _np_meshes:
+                        _lids = sorted(_np_meshes.keys(), key=lambda x: int(x))
+                        _ac1, _ac2 = st.columns([1, 1])
+                        with _ac1:
+                            if st.button("All organs visible", key=f"{_kp}_allon"):
+                                for _l in _lids: st.session_state[f"{_kp}_v_{_l}"] = True
+                        with _ac2:
+                            if st.button("Reset opacity", key=f"{_kp}_reset"):
+                                for _l in _lids: st.session_state[f"{_kp}_o_{_l}"] = _f24_default_opacity(_l)
+                        _ncol = min(len(_lids), 4)
+                        _cols = st.columns(_ncol)
+                        _op, _vis = {}, {}
+                        for _i, _lid in enumerate(_lids):
+                            _nm = _lm.get(_lid, {}).get("name", f"Label {_lid}")
+                            _rgb = _lm.get(_lid, {}).get("rgb", [128, 128, 128])
+                            with _cols[_i % _ncol]:
+                                _on = st.checkbox(_nm, value=True, key=f"{_kp}_v_{_lid}")
+                                _op[_lid] = st.slider(
+                                    f"{_nm} opacity", 0.05, 1.0, _f24_default_opacity(_lid), 0.05,
+                                    key=f"{_kp}_o_{_lid}", label_visibility="collapsed",
+                                )
+                            _vis[_lid] = _on
+                        _meshes_show = {lid: mm for lid, mm in _np_meshes.items() if _vis.get(lid, True)}
+                    else:
+                        _op = {lid: _f24_default_opacity(lid) for lid in _np_meshes}
+                        _meshes_show = _np_meshes
+
+                    if not _meshes_show:
+                        st.info("All structures hidden — enable at least one above.")
+                    else:
+                        components.html(
+                            build_threejs_viewer(_meshes_show, _lm, _op, bg_color="0a0e1a", height=_three_h),
+                            height=_three_h + 20, scrolling=False,
+                        )
                     if _show_slices and os.path.exists(_vp):
                         with open(_vp) as _f: _v = json.load(_f)
                         components.html(
@@ -5076,21 +5117,21 @@ with mod_flare24:
                     _ssl_avail = os.path.exists(os.path.join(_ssl_dir, "meshes.json"))
 
                     if _mode == "Ground Truth":
-                        _f24_render_case(_gt_dir, _three_h=520, _slice_h=380)
+                        _f24_render_case(_gt_dir, _three_h=520, _slice_h=380, _kp="f24gt")
                     elif _mode == "SSL Prediction":
                         if _ssl_avail:
-                            _f24_render_case(_ssl_dir, _three_h=520, _slice_h=380)
+                            _f24_render_case(_ssl_dir, _three_h=520, _slice_h=380, _kp="f24ssl")
                         else:
                             _f24_ssl_placeholder("SSL Prediction", _sel_case)
                     elif _mode == "Side-by-side":
                         _cL, _cR = st.columns(2)
                         with _cL:
                             st.caption("Ground Truth")
-                            _f24_render_case(_gt_dir, _three_h=420, _slice_h=300)
+                            _f24_render_case(_gt_dir, _three_h=420, _slice_h=300, _kp="f24sbsL")
                         with _cR:
                             st.caption("SSL Prediction")
                             if _ssl_avail:
-                                _f24_render_case(_ssl_dir, _three_h=420, _slice_h=300)
+                                _f24_render_case(_ssl_dir, _three_h=420, _slice_h=300, _kp="f24sbsR")
                             else:
                                 _f24_ssl_placeholder("SSL Prediction", _sel_case)
                     elif _mode == "Diff":
@@ -5103,7 +5144,7 @@ with mod_flare24:
                         else:
                             _f24_ssl_placeholder("Diff overlay", _sel_case)
                         st.caption("Reference: Ground Truth")
-                        _f24_render_case(_gt_dir, _three_h=460, _show_slices=False)
+                        _f24_render_case(_gt_dir, _three_h=460, _show_slices=False, _kp="f24diff")
                     else:  # FLARE24 vs FLARE23
                         # FLARE24 (13-organ, NO tumor) on the left vs FLARE23 (pan-cancer,
                         # HAS a Tumor label) on the right — so the tumor FLARE24 lacks is
@@ -5115,7 +5156,7 @@ with mod_flare24:
                         _cL, _cR = st.columns(2)
                         with _cL:
                             st.caption(f"FLARE24 · {_sel_case} — 13 organs, no tumor label")
-                            _f24_render_case(_gt_dir, _three_h=440, _slice_h=300)
+                            _f24_render_case(_gt_dir, _three_h=440, _slice_h=300, _kp="f24v23L")
                         with _cR:
                             if not _f23_cases:
                                 st.warning("flare23_index.json not found — no FLARE23 cases to compare.")
@@ -5149,7 +5190,7 @@ with mod_flare24:
                                         st.caption("⚠️ This FLARE23 case annotates the tumor only "
                                                    "(no surrounding organs) — renders as an isolated lesion.")
                                     _f23_dir = os.path.join(BASE_DIR, "mmkg_cache", _f23_sel["case_id"])
-                                    _f24_render_case(_f23_dir, _three_h=440, _slice_h=300)
+                                    _f24_render_case(_f23_dir, _three_h=440, _slice_h=300, _kp="f23v23R")
 
                     # --- Per-organ measurements (ground truth) ---
                     st.markdown("#### Per-organ measurements (ground truth)")
