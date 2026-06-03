@@ -59,9 +59,10 @@ LABEL_CONFIG = {
     13: {"name": "Left Kidney", "rgb": [170, 90, 110]},
 }
 
-# Mesh the major abdominal organs only — keeps per-case mesh JSON ~1-3 MB
-# instead of ~10 MB. Stats are computed for ALL 13 organs regardless.
-MESH_LABELS = {1, 2, 3, 4, 9, 13}  # Liver, R-Kidney, Spleen, Pancreas, Gallbladder, L-Kidney
+# Mesh ALL 13 FLARE22 organs so every structure has a 3D surface (and thus a
+# visibility + opacity control in the FLARE24 tab). Per-case mesh JSON grows to
+# ~6-10 MB (vs ~1-3 MB for the 6-organ subset). Stats cover all 13 regardless.
+MESH_LABELS = set(range(1, 14))  # 1..13: all FLARE22 organs
 
 
 def extract_meshes(lbl_data, voxel_sizes, labels_to_mesh):
@@ -247,6 +248,9 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="Limit to first N cases (smoke test)")
     ap.add_argument("--skip-existing", action="store_true", default=True,
                     help="Skip cases that already have meshes.json (default True)")
+    ap.add_argument("--force", action="store_true", default=False,
+                    help="Re-process every case even if already cached (overrides --skip-existing). "
+                         "Use this to re-mesh after changing MESH_LABELS.")
     args = ap.parse_args()
 
     if args.tr and args.val:
@@ -271,7 +275,7 @@ def main():
     for i, (case_id, img_path, lbl_path) in enumerate(targets, 1):
         split = "train_gt" if case_id.startswith("FLARE24_Tr_") else "validation_public"
         existing = os.path.join(OUT_CACHE, case_id, "meshes.json")
-        if args.skip_existing and os.path.exists(existing):
+        if args.skip_existing and not args.force and os.path.exists(existing):
             print(f"[{i}/{len(targets)}] {case_id} — already cached, skip")
             with open(os.path.join(OUT_CACHE, case_id, "metadata.json")) as f:
                 m = json.load(f)
