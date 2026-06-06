@@ -9,11 +9,16 @@ mmkg_cache/LiTs-*/
 mmkg_cache/FLARE23_*/
 mmkg_cache/FLARE24_*/
 mmkg_cache/pancreas_*/
+mmkg_cache_ssl/
 box_download/
 video_frames/
 screenshots/
 # mmkg_cache index JSONs are tracked; large per-case caches are not
 !mmkg_cache/*.json
+
+# ===== Coworker SEMIR delivery + hand-off kit (large / input data, local only) =====
+Coworker outputs/
+SSL/
 
 # ===== Scratch / one-off ingest artifacts =====
 _extract.out

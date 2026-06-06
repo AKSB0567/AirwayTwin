@@ -1853,11 +1853,12 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg, mod_flare24 = st.tabs([
+mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
     "FLARE24: Multi-Organ Atlas",
+    "SEMIR: GT ↔ Prediction",
 ])
 
 
@@ -5268,6 +5269,150 @@ with mod_flare24:
                     "GT labels come from the 50-case FLARE22 ground truth. "
                     "**No tumor label** — this dataset is purely multi-organ anatomy."
                 )
+
+
+# ============================================================================
+# MODULE 5: SEMIR — Ground Truth vs Prediction (coworker's GNN/graph-minor model)
+# ============================================================================
+# Renders SEMIR (Miller & Lee, ICML 2026) predicted segmentations side-by-side
+# with ground truth, for the Task07 pancreas + LiTS cases that have both a GT
+# cache (mmkg_cache/<case>/) and an ingested prediction cache
+# (mmkg_cache_ssl/<case>/, built by ingest_semir.py). Dice: pancreas recomputed
+# vs Task07 GT; LiTS from the model's prediction_summary.json.
+with mod_semir:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>SEMIR: Ground Truth ↔ Prediction</h1>
+            <p>Side-by-side 3D comparison of ground-truth segmentation vs the SEMIR graph-minor/GNN
+               prediction · MSD Task07 pancreas + LiTS liver · Dice + volume agreement per case</p>
+        </div>
+        <div class="platform-badge">SEMIR · GT vs Pred</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _SEMIR_INDEX = os.path.join(BASE_DIR, "mmkg_cache", "semir_index.json")
+    if not os.path.exists(_SEMIR_INDEX):
+        st.warning(
+            "No SEMIR predictions ingested yet. Run `python ingest_semir.py` to mesh the "
+            "coworker's masks into `mmkg_cache_ssl/` and build `semir_index.json`."
+        )
+    else:
+        with open(_SEMIR_INDEX) as _f:
+            _semir_cases = json.load(_f).get("cases", [])
+
+        def _semir_render(_cdir, _kp, _three_h=440, _controls=True):
+            """Render a cached case (GT or prediction) — meshes.json + metadata.json."""
+            _mp = os.path.join(_cdir, "metadata.json")
+            _xp = os.path.join(_cdir, "meshes.json")
+            if not (os.path.exists(_mp) and os.path.exists(_xp)):
+                st.info(f"No cache at `{os.path.basename(_cdir)}`.")
+                return None
+            with open(_mp) as _f: _m = json.load(_f)
+            with open(_xp) as _f: _mb = json.load(_f)
+            _lc = _m.get("label_config", {})
+            _np = {}
+            for _lid, _mm in _mb.items():
+                try:
+                    _np[_lid] = {
+                        "verts":   np.frombuffer(base64.b64decode(_mm["verts_b64"]),   dtype=np.float32).reshape(-1, 3),
+                        "faces":   np.frombuffer(base64.b64decode(_mm["faces_b64"]),   dtype=np.int32).reshape(-1, 3),
+                        "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+                        "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"],
+                    }
+                except Exception:
+                    continue
+            _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+                   for lid, cfg in _lc.items()}
+            _op = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _np}
+            if _controls and _np:
+                _cols = st.columns(len(_np))
+                for _i, _lid in enumerate(sorted(_np, key=lambda x: int(x))):
+                    with _cols[_i]:
+                        _nm = _lm.get(_lid, {}).get("name", _lid)
+                        _on = st.checkbox(_nm, value=True, key=f"{_kp}_v_{_lid}")
+                        _op[_lid] = st.slider(f"{_nm} op", 0.05, 1.0, _op[_lid], 0.05,
+                                              key=f"{_kp}_o_{_lid}", label_visibility="collapsed")
+                        if not _on:
+                            _op[_lid] = None
+                _np = {lid: m for lid, m in _np.items() if _op.get(lid) is not None}
+            if not _np:
+                st.info("All structures hidden.")
+                return _m
+            components.html(
+                build_threejs_viewer(_np, _lm, {k: v for k, v in _op.items() if v is not None},
+                                     bg_color="0a0e1a", height=_three_h),
+                height=_three_h + 20, scrolling=False,
+            )
+            return _m
+
+        # ---- Dataset selector ----
+        _ds_label = st.radio("Dataset", ["Pancreas (Task07)", "LiTS (liver)"],
+                             horizontal=True, key="semir_ds")
+        _dskey = "pancreas" if _ds_label.startswith("Pancreas") else "lits"
+        _pool = [c for c in _semir_cases if c.get("dataset") == _dskey]
+
+        if not _pool:
+            st.info(f"No ingested {_dskey} predictions. Run `python ingest_semir.py`.")
+        else:
+            # ---- Cohort table: Dice + predicted volumes ----
+            st.markdown("#### Cohort — click a row to compare it below")
+            _rows = [{
+                "Case": c["case_id"],
+                "Organ Dice": c.get("organ_dice"),
+                "Tumor Dice": c.get("tumor_dice"),
+                "Pred organ cm³": c.get("pred_organ_cm3"),
+                "Pred tumor cm³": c.get("pred_tumor_cm3"),
+                "Tumor predicted": "yes" if c.get("has_pred_tumor") else "no",
+            } for c in _pool]
+            _ev = st.dataframe(_rows, key="semir_table", on_select="rerun",
+                               selection_mode="single-row", hide_index=True,
+                               width='stretch', height=260)
+            _sel_rows = getattr(getattr(_ev, "selection", None), "rows", []) or []
+            _sel = _pool[_sel_rows[0] if _sel_rows else 0]
+            _cid = _sel["case_id"]
+
+            # ---- GT volumes (from GT cache) for the metrics card ----
+            _gt_dir = os.path.join(BASE_DIR, "mmkg_cache", _cid)
+            _gt_stats = {}
+            _gt_meta_p = os.path.join(_gt_dir, "metadata.json")
+            if os.path.exists(_gt_meta_p):
+                with open(_gt_meta_p) as _f:
+                    _gt_stats = json.load(_f).get("stats", {})
+
+            def _vol(stats, lid):
+                return stats.get(lid, {}).get("volume_cm3", 0)
+
+            _od = _sel.get("organ_dice"); _td = _sel.get("tumor_dice")
+            def _dcol(d):
+                if d is None: return "#94a3b8"
+                return "#16a34a" if d >= 0.7 else ("#d97706" if d >= 0.4 else "#dc2626")
+            st.markdown(f"""
+            <div class="stat-row">
+                <div class="stat-card"><div class="number" style="color:{_dcol(_od)}">{_od if _od is not None else '—'}</div><div class="unit">organ Dice</div></div>
+                <div class="stat-card"><div class="number" style="color:{_dcol(_td)}">{_td if _td is not None else '—'}</div><div class="unit">tumor Dice</div></div>
+                <div class="stat-card"><div class="number">{_vol(_gt_stats,'1')} / {_sel.get('pred_organ_cm3',0)}</div><div class="unit">organ cm³ (GT / pred)</div></div>
+                <div class="stat-card"><div class="number">{_vol(_gt_stats,'2')} / {_sel.get('pred_tumor_cm3',0)}</div><div class="unit">tumor cm³ (GT / pred)</div></div>
+            </div>
+            """, unsafe_allow_html=True)
+            st.caption(
+                "Dice colour: green ≥0.70 · amber 0.40–0.69 · red <0.40. "
+                + ("Pancreas Dice recomputed vs Task07 GT." if _dskey == "pancreas"
+                   else "LiTS Dice from the model's prediction_summary.json.")
+            )
+
+            # ---- Side-by-side 3D ----
+            _cL, _cR = st.columns(2)
+            with _cL:
+                st.markdown(f"**Ground Truth** · {_cid}")
+                if os.path.exists(_gt_meta_p):
+                    _semir_render(_gt_dir, _kp="semgt", _three_h=460)
+                else:
+                    st.info(f"No GT cache for {_cid} (run the GT preprocessor for this case).")
+            with _cR:
+                st.markdown(f"**SEMIR Prediction** · {_cid}")
+                _semir_render(os.path.join(BASE_DIR, "mmkg_cache_ssl", _cid),
+                              _kp="sempred", _three_h=460)
 
 
 # ============================================================================
