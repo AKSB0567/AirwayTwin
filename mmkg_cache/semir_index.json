@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source": "SEMIR (Miller & Lee)",
   "cases": [
     {
@@ -30,6 +30,15 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_006",
+      "dataset": "pancreas",
+      "organ_dice": 0.2591,
+      "tumor_dice": 0.1423,
+      "pred_organ_cm3": 19.99,
+      "pred_tumor_cm3": 1.52,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_010",
       "dataset": "pancreas",
       "organ_dice": 0.1336,
@@ -48,12 +57,66 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_015",
+      "dataset": "pancreas",
+      "organ_dice": 0.146,
+      "tumor_dice": 0.0395,
+      "pred_organ_cm3": 7.03,
+      "pred_tumor_cm3": 0.28,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_016",
       "dataset": "pancreas",
       "organ_dice": 0.2868,
       "tumor_dice": 0.2751,
       "pred_organ_cm3": 20.05,
       "pred_tumor_cm3": 12.51,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_018",
+      "dataset": "pancreas",
+      "organ_dice": 0.3557,
+      "tumor_dice": 0.2993,
+      "pred_organ_cm3": 13.23,
+      "pred_tumor_cm3": 2.72,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_019",
+      "dataset": "pancreas",
+      "organ_dice": 0.2571,
+      "tumor_dice": 0.0727,
+      "pred_organ_cm3": 124.29,
+      "pred_tumor_cm3": 0.29,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_021",
+      "dataset": "pancreas",
+      "organ_dice": 0.3363,
+      "tumor_dice": 0.1786,
+      "pred_organ_cm3": 18.84,
+      "pred_tumor_cm3": 4.73,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_024",
+      "dataset": "pancreas",
+      "organ_dice": 0.2193,
+      "tumor_dice": 0.1022,
+      "pred_organ_cm3": 16.51,
+      "pred_tumor_cm3": 2.16,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_025",
+      "dataset": "pancreas",
+      "organ_dice": 0.2233,
+      "tumor_dice": 0.2877,
+      "pred_organ_cm3": 16.49,
+      "pred_tumor_cm3": 4.7,
       "has_pred_tumor": true
     },
     {
@@ -75,6 +138,33 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_032",
+      "dataset": "pancreas",
+      "organ_dice": 0.324,
+      "tumor_dice": 0.3281,
+      "pred_organ_cm3": 28.92,
+      "pred_tumor_cm3": 2.65,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_035",
+      "dataset": "pancreas",
+      "organ_dice": 0.3285,
+      "tumor_dice": 0.2294,
+      "pred_organ_cm3": 12.84,
+      "pred_tumor_cm3": 2.55,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_037",
+      "dataset": "pancreas",
+      "organ_dice": 0.3977,
+      "tumor_dice": 0.0967,
+      "pred_organ_cm3": 34.6,
+      "pred_tumor_cm3": 0.48,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_040",
       "dataset": "pancreas",
       "organ_dice": 0.2703,
@@ -90,6 +180,15 @@
       "tumor_dice": 0.1888,
       "pred_organ_cm3": 22.32,
       "pred_tumor_cm3": 1.73,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_042",
+      "dataset": "pancreas",
+      "organ_dice": 0.0869,
+      "tumor_dice": 0.1162,
+      "pred_organ_cm3": 9.22,
+      "pred_tumor_cm3": 2.38,
       "has_pred_tumor": true
     },
     {
@@ -111,12 +210,120 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_046",
+      "dataset": "pancreas",
+      "organ_dice": 0.2504,
+      "tumor_dice": 0.1681,
+      "pred_organ_cm3": 13.73,
+      "pred_tumor_cm3": 1.49,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_048",
+      "dataset": "pancreas",
+      "organ_dice": 0.4662,
+      "tumor_dice": 0.0912,
+      "pred_organ_cm3": 51.67,
+      "pred_tumor_cm3": 1.23,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_049",
+      "dataset": "pancreas",
+      "organ_dice": 0.0659,
+      "tumor_dice": 0.0183,
+      "pred_organ_cm3": 10.27,
+      "pred_tumor_cm3": 0.1,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_050",
+      "dataset": "pancreas",
+      "organ_dice": 0.3536,
+      "tumor_dice": 0.1838,
+      "pred_organ_cm3": 10.49,
+      "pred_tumor_cm3": 1.87,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_051",
+      "dataset": "pancreas",
+      "organ_dice": 0.1413,
+      "tumor_dice": 0.4833,
+      "pred_organ_cm3": 8.66,
+      "pred_tumor_cm3": 0.87,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_052",
+      "dataset": "pancreas",
+      "organ_dice": 0.3179,
+      "tumor_dice": 0.2558,
+      "pred_organ_cm3": 22.99,
+      "pred_tumor_cm3": 1.58,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_055",
+      "dataset": "pancreas",
+      "organ_dice": 0.169,
+      "tumor_dice": 0.1671,
+      "pred_organ_cm3": 10.12,
+      "pred_tumor_cm3": 2.87,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_056",
+      "dataset": "pancreas",
+      "organ_dice": 0.2043,
+      "tumor_dice": 0.0092,
+      "pred_organ_cm3": 7.15,
+      "pred_tumor_cm3": 0.03,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_058",
+      "dataset": "pancreas",
+      "organ_dice": 0.2223,
+      "tumor_dice": 0.1375,
+      "pred_organ_cm3": 28.6,
+      "pred_tumor_cm3": 2.26,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_061",
+      "dataset": "pancreas",
+      "organ_dice": 0.2956,
+      "tumor_dice": 0.0736,
+      "pred_organ_cm3": 35.83,
+      "pred_tumor_cm3": 1.0,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_064",
       "dataset": "pancreas",
       "organ_dice": 0.2396,
       "tumor_dice": 0.4388,
       "pred_organ_cm3": 15.77,
       "pred_tumor_cm3": 7.6,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_066",
+      "dataset": "pancreas",
+      "organ_dice": 0.213,
+      "tumor_dice": 0.018,
+      "pred_organ_cm3": 400.03,
+      "pred_tumor_cm3": 0.26,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_067",
+      "dataset": "pancreas",
+      "organ_dice": 0.1568,
+      "tumor_dice": 0.1642,
+      "pred_organ_cm3": 11.55,
+      "pred_tumor_cm3": 0.43,
       "has_pred_tumor": true
     },
     {
@@ -129,12 +336,174 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_070",
+      "dataset": "pancreas",
+      "organ_dice": 0.3098,
+      "tumor_dice": 0.0462,
+      "pred_organ_cm3": 22.16,
+      "pred_tumor_cm3": 1.69,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_071",
+      "dataset": "pancreas",
+      "organ_dice": 0.1465,
+      "tumor_dice": 0.0088,
+      "pred_organ_cm3": 11.79,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_074",
+      "dataset": "pancreas",
+      "organ_dice": 0.0664,
+      "tumor_dice": 0.5763,
+      "pred_organ_cm3": 5.47,
+      "pred_tumor_cm3": 3.6,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_075",
+      "dataset": "pancreas",
+      "organ_dice": 0.2844,
+      "tumor_dice": 0.0485,
+      "pred_organ_cm3": 15.83,
+      "pred_tumor_cm3": 0.93,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_077",
+      "dataset": "pancreas",
+      "organ_dice": 0.2395,
+      "tumor_dice": 0.2388,
+      "pred_organ_cm3": 16.66,
+      "pred_tumor_cm3": 3.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_078",
+      "dataset": "pancreas",
+      "organ_dice": 0.2015,
+      "tumor_dice": 0.2113,
+      "pred_organ_cm3": 280.07,
+      "pred_tumor_cm3": 0.31,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_080",
+      "dataset": "pancreas",
+      "organ_dice": 0.5386,
+      "tumor_dice": 0.1178,
+      "pred_organ_cm3": 33.79,
+      "pred_tumor_cm3": 3.94,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_081",
       "dataset": "pancreas",
       "organ_dice": 0.0566,
       "tumor_dice": 0.0043,
       "pred_organ_cm3": 1.69,
       "pred_tumor_cm3": 0.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_083",
+      "dataset": "pancreas",
+      "organ_dice": 0.1016,
+      "tumor_dice": 0.218,
+      "pred_organ_cm3": 9.05,
+      "pred_tumor_cm3": 1.45,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_084",
+      "dataset": "pancreas",
+      "organ_dice": 0.2912,
+      "tumor_dice": 0.6116,
+      "pred_organ_cm3": 22.7,
+      "pred_tumor_cm3": 0.68,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_086",
+      "dataset": "pancreas",
+      "organ_dice": 0.3015,
+      "tumor_dice": 0.2528,
+      "pred_organ_cm3": 531.71,
+      "pred_tumor_cm3": 1.72,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_087",
+      "dataset": "pancreas",
+      "organ_dice": 0.3599,
+      "tumor_dice": 0.1587,
+      "pred_organ_cm3": 30.28,
+      "pred_tumor_cm3": 1.87,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_088",
+      "dataset": "pancreas",
+      "organ_dice": 0.3413,
+      "tumor_dice": 0.0658,
+      "pred_organ_cm3": 211.64,
+      "pred_tumor_cm3": 2.41,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_089",
+      "dataset": "pancreas",
+      "organ_dice": 0.2132,
+      "tumor_dice": 0.0931,
+      "pred_organ_cm3": 17.1,
+      "pred_tumor_cm3": 0.41,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_091",
+      "dataset": "pancreas",
+      "organ_dice": 0.0285,
+      "tumor_dice": 0.1436,
+      "pred_organ_cm3": 2.72,
+      "pred_tumor_cm3": 3.8,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_092",
+      "dataset": "pancreas",
+      "organ_dice": 0.3389,
+      "tumor_dice": 0.144,
+      "pred_organ_cm3": 33.52,
+      "pred_tumor_cm3": 1.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_093",
+      "dataset": "pancreas",
+      "organ_dice": 0.2071,
+      "tumor_dice": 0.0744,
+      "pred_organ_cm3": 18.33,
+      "pred_tumor_cm3": 1.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_094",
+      "dataset": "pancreas",
+      "organ_dice": 0.2215,
+      "tumor_dice": 0.1756,
+      "pred_organ_cm3": 30.37,
+      "pred_tumor_cm3": 5.91,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_095",
+      "dataset": "pancreas",
+      "organ_dice": 0.2665,
+      "tumor_dice": 0.2861,
+      "pred_organ_cm3": 29.0,
+      "pred_tumor_cm3": 7.27,
       "has_pred_tumor": true
     },
     {
@@ -156,6 +525,51 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_099",
+      "dataset": "pancreas",
+      "organ_dice": 0.3194,
+      "tumor_dice": 0.0074,
+      "pred_organ_cm3": 321.17,
+      "pred_tumor_cm3": 0.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_100",
+      "dataset": "pancreas",
+      "organ_dice": 0.2738,
+      "tumor_dice": 0.0922,
+      "pred_organ_cm3": 87.4,
+      "pred_tumor_cm3": 1.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_101",
+      "dataset": "pancreas",
+      "organ_dice": 0.3977,
+      "tumor_dice": 0.0132,
+      "pred_organ_cm3": 37.76,
+      "pred_tumor_cm3": 0.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_102",
+      "dataset": "pancreas",
+      "organ_dice": 0.3862,
+      "tumor_dice": 0.2112,
+      "pred_organ_cm3": 27.01,
+      "pred_tumor_cm3": 0.91,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_103",
+      "dataset": "pancreas",
+      "organ_dice": 0.2274,
+      "tumor_dice": 0.1745,
+      "pred_organ_cm3": 13.02,
+      "pred_tumor_cm3": 1.63,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_104",
       "dataset": "pancreas",
       "organ_dice": 0.1225,
@@ -163,6 +577,15 @@
       "pred_organ_cm3": 8.53,
       "pred_tumor_cm3": 0,
       "has_pred_tumor": false
+    },
+    {
+      "case_id": "pancreas_105",
+      "dataset": "pancreas",
+      "organ_dice": 0.0474,
+      "tumor_dice": 0.0069,
+      "pred_organ_cm3": 3.76,
+      "pred_tumor_cm3": 0.07,
+      "has_pred_tumor": true
     },
     {
       "case_id": "pancreas_106",
@@ -174,12 +597,183 @@
       "has_pred_tumor": false
     },
     {
+      "case_id": "pancreas_107",
+      "dataset": "pancreas",
+      "organ_dice": 0.337,
+      "tumor_dice": 0.0253,
+      "pred_organ_cm3": 118.44,
+      "pred_tumor_cm3": 0.07,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_109",
+      "dataset": "pancreas",
+      "organ_dice": 0.366,
+      "tumor_dice": 0.1669,
+      "pred_organ_cm3": 43.72,
+      "pred_tumor_cm3": 0.9,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_110",
+      "dataset": "pancreas",
+      "organ_dice": 0.2819,
+      "tumor_dice": 0.0502,
+      "pred_organ_cm3": 63.27,
+      "pred_tumor_cm3": 0.1,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_111",
+      "dataset": "pancreas",
+      "organ_dice": 0.2245,
+      "tumor_dice": 0.1019,
+      "pred_organ_cm3": 20.11,
+      "pred_tumor_cm3": 0.18,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_113",
+      "dataset": "pancreas",
+      "organ_dice": 0.3279,
+      "tumor_dice": 0.0451,
+      "pred_organ_cm3": 34.7,
+      "pred_tumor_cm3": 0.9,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_114",
+      "dataset": "pancreas",
+      "organ_dice": 0.1642,
+      "tumor_dice": 0.1964,
+      "pred_organ_cm3": 202.83,
+      "pred_tumor_cm3": 1.16,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_117",
+      "dataset": "pancreas",
+      "organ_dice": 0.188,
+      "tumor_dice": 0.1937,
+      "pred_organ_cm3": 16.46,
+      "pred_tumor_cm3": 11.47,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_119",
+      "dataset": "pancreas",
+      "organ_dice": 0.3825,
+      "tumor_dice": 0.1233,
+      "pred_organ_cm3": 52.67,
+      "pred_tumor_cm3": 1.28,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_120",
+      "dataset": "pancreas",
+      "organ_dice": 0.4193,
+      "tumor_dice": 0.6093,
+      "pred_organ_cm3": 21.99,
+      "pred_tumor_cm3": 0.52,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_122",
+      "dataset": "pancreas",
+      "organ_dice": 0.2266,
+      "tumor_dice": 0.0568,
+      "pred_organ_cm3": 11.42,
+      "pred_tumor_cm3": 0.32,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_124",
+      "dataset": "pancreas",
+      "organ_dice": 0.2912,
+      "tumor_dice": 0.1197,
+      "pred_organ_cm3": 23.18,
+      "pred_tumor_cm3": 3.86,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_125",
+      "dataset": "pancreas",
+      "organ_dice": 0.0594,
+      "tumor_dice": 0.012,
+      "pred_organ_cm3": 7.9,
+      "pred_tumor_cm3": 0.1,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_126",
+      "dataset": "pancreas",
+      "organ_dice": 0.3505,
+      "tumor_dice": 0.1284,
+      "pred_organ_cm3": 281.72,
+      "pred_tumor_cm3": 0.65,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_127",
+      "dataset": "pancreas",
+      "organ_dice": 0.2807,
+      "tumor_dice": 0.1832,
+      "pred_organ_cm3": 39.24,
+      "pred_tumor_cm3": 3.16,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_129",
+      "dataset": "pancreas",
+      "organ_dice": 0.1292,
+      "tumor_dice": 0.1691,
+      "pred_organ_cm3": 12.0,
+      "pred_tumor_cm3": 0.85,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_130",
       "dataset": "pancreas",
       "organ_dice": 0.353,
       "tumor_dice": 0.0722,
       "pred_organ_cm3": 23.51,
       "pred_tumor_cm3": 0.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_131",
+      "dataset": "pancreas",
+      "organ_dice": 0.3957,
+      "tumor_dice": 0.1276,
+      "pred_organ_cm3": 63.18,
+      "pred_tumor_cm3": 1.0,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_135",
+      "dataset": "pancreas",
+      "organ_dice": 0.1975,
+      "tumor_dice": 0.0253,
+      "pred_organ_cm3": 68.85,
+      "pred_tumor_cm3": 0.51,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_137",
+      "dataset": "pancreas",
+      "organ_dice": 0.1739,
+      "tumor_dice": 0.0186,
+      "pred_organ_cm3": 139.19,
+      "pred_tumor_cm3": 0.18,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_138",
+      "dataset": "pancreas",
+      "organ_dice": 0.3331,
+      "tumor_dice": 0.0463,
+      "pred_organ_cm3": 119.34,
+      "pred_tumor_cm3": 0.64,
       "has_pred_tumor": true
     },
     {
@@ -192,12 +786,84 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_145",
+      "dataset": "pancreas",
+      "organ_dice": 0.3311,
+      "tumor_dice": 0.033,
+      "pred_organ_cm3": 78.76,
+      "pred_tumor_cm3": 0.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_147",
+      "dataset": "pancreas",
+      "organ_dice": 0.0644,
+      "tumor_dice": 0.0067,
+      "pred_organ_cm3": 4.52,
+      "pred_tumor_cm3": 0.01,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_148",
       "dataset": "pancreas",
       "organ_dice": 0.1382,
       "tumor_dice": 0.2678,
       "pred_organ_cm3": 19.22,
       "pred_tumor_cm3": 17.35,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_149",
+      "dataset": "pancreas",
+      "organ_dice": 0.2641,
+      "tumor_dice": 0.4619,
+      "pred_organ_cm3": 32.23,
+      "pred_tumor_cm3": 3.34,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_155",
+      "dataset": "pancreas",
+      "organ_dice": 0.2663,
+      "tumor_dice": 0.1119,
+      "pred_organ_cm3": 13.35,
+      "pred_tumor_cm3": 1.88,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_157",
+      "dataset": "pancreas",
+      "organ_dice": 0.2804,
+      "tumor_dice": 0.2494,
+      "pred_organ_cm3": 166.06,
+      "pred_tumor_cm3": 0.64,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_158",
+      "dataset": "pancreas",
+      "organ_dice": 0.2136,
+      "tumor_dice": 0.2329,
+      "pred_organ_cm3": 468.61,
+      "pred_tumor_cm3": 4.46,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_159",
+      "dataset": "pancreas",
+      "organ_dice": 0.2475,
+      "tumor_dice": 0.0188,
+      "pred_organ_cm3": 41.31,
+      "pred_tumor_cm3": 0.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_160",
+      "dataset": "pancreas",
+      "organ_dice": 0.2828,
+      "tumor_dice": 0.2244,
+      "pred_organ_cm3": 11.86,
+      "pred_tumor_cm3": 2.44,
       "has_pred_tumor": true
     },
     {
@@ -210,12 +876,1317 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_166",
+      "dataset": "pancreas",
+      "organ_dice": 0.2795,
+      "tumor_dice": 0.4119,
+      "pred_organ_cm3": 19.37,
+      "pred_tumor_cm3": 5.69,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_167",
+      "dataset": "pancreas",
+      "organ_dice": 0.2384,
+      "tumor_dice": 0.2568,
+      "pred_organ_cm3": 18.05,
+      "pred_tumor_cm3": 7.67,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_169",
+      "dataset": "pancreas",
+      "organ_dice": 0.2783,
+      "tumor_dice": 0.0805,
+      "pred_organ_cm3": 59.9,
+      "pred_tumor_cm3": 0.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_170",
+      "dataset": "pancreas",
+      "organ_dice": 0.3176,
+      "tumor_dice": 0.204,
+      "pred_organ_cm3": 15.48,
+      "pred_tumor_cm3": 3.01,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_172",
+      "dataset": "pancreas",
+      "organ_dice": 0.1078,
+      "tumor_dice": 0.1031,
+      "pred_organ_cm3": 8.13,
+      "pred_tumor_cm3": 0.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_173",
+      "dataset": "pancreas",
+      "organ_dice": 0.4812,
+      "tumor_dice": 0.4335,
+      "pred_organ_cm3": 20.06,
+      "pred_tumor_cm3": 1.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_175",
+      "dataset": "pancreas",
+      "organ_dice": 0.3275,
+      "tumor_dice": 0.0398,
+      "pred_organ_cm3": 24.7,
+      "pred_tumor_cm3": 0.09,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_178",
+      "dataset": "pancreas",
+      "organ_dice": 0.3189,
+      "tumor_dice": 0.3037,
+      "pred_organ_cm3": 15.89,
+      "pred_tumor_cm3": 5.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_179",
+      "dataset": "pancreas",
+      "organ_dice": 0.2982,
+      "tumor_dice": 0.1486,
+      "pred_organ_cm3": 25.87,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_180",
+      "dataset": "pancreas",
+      "organ_dice": 0.417,
+      "tumor_dice": 0.5382,
+      "pred_organ_cm3": 62.79,
+      "pred_tumor_cm3": 7.32,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_181",
+      "dataset": "pancreas",
+      "organ_dice": 0.1125,
+      "tumor_dice": 0.1311,
+      "pred_organ_cm3": 6.75,
+      "pred_tumor_cm3": 0.5,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_182",
+      "dataset": "pancreas",
+      "organ_dice": 0.1887,
+      "tumor_dice": 0.2869,
+      "pred_organ_cm3": 6.08,
+      "pred_tumor_cm3": 6.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_183",
+      "dataset": "pancreas",
+      "organ_dice": 0.2865,
+      "tumor_dice": 0.2387,
+      "pred_organ_cm3": 4.97,
+      "pred_tumor_cm3": 10.86,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_186",
+      "dataset": "pancreas",
+      "organ_dice": 0.1504,
+      "tumor_dice": 0.0603,
+      "pred_organ_cm3": 9.72,
+      "pred_tumor_cm3": 0.76,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_187",
+      "dataset": "pancreas",
+      "organ_dice": 0.3628,
+      "tumor_dice": 0.6119,
+      "pred_organ_cm3": 15.64,
+      "pred_tumor_cm3": 12.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_191",
+      "dataset": "pancreas",
+      "organ_dice": 0.2417,
+      "tumor_dice": 0.201,
+      "pred_organ_cm3": 9.96,
+      "pred_tumor_cm3": 7.28,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_193",
+      "dataset": "pancreas",
+      "organ_dice": 0.4095,
+      "tumor_dice": 0.2313,
+      "pred_organ_cm3": 23.35,
+      "pred_tumor_cm3": 16.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_194",
+      "dataset": "pancreas",
+      "organ_dice": 0.3201,
+      "tumor_dice": 0.2082,
+      "pred_organ_cm3": 29.45,
+      "pred_tumor_cm3": 2.16,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_196",
+      "dataset": "pancreas",
+      "organ_dice": 0.2451,
+      "tumor_dice": 0.4316,
+      "pred_organ_cm3": 48.44,
+      "pred_tumor_cm3": 4.94,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_197",
+      "dataset": "pancreas",
+      "organ_dice": 0.3943,
+      "tumor_dice": 0.427,
+      "pred_organ_cm3": 13.38,
+      "pred_tumor_cm3": 2.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_198",
+      "dataset": "pancreas",
+      "organ_dice": 0.4157,
+      "tumor_dice": 0.426,
+      "pred_organ_cm3": 26.8,
+      "pred_tumor_cm3": 2.01,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_199",
+      "dataset": "pancreas",
+      "organ_dice": 0.238,
+      "tumor_dice": 0.0173,
+      "pred_organ_cm3": 16.29,
+      "pred_tumor_cm3": 0.29,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_200",
+      "dataset": "pancreas",
+      "organ_dice": 0.3153,
+      "tumor_dice": 0.1266,
+      "pred_organ_cm3": 24.31,
+      "pred_tumor_cm3": 0.75,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_201",
+      "dataset": "pancreas",
+      "organ_dice": 0.2413,
+      "tumor_dice": 0.0948,
+      "pred_organ_cm3": 7.63,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_203",
+      "dataset": "pancreas",
+      "organ_dice": 0.3361,
+      "tumor_dice": 0.2311,
+      "pred_organ_cm3": 23.44,
+      "pred_tumor_cm3": 0.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_204",
+      "dataset": "pancreas",
+      "organ_dice": 0.2972,
+      "tumor_dice": 0.1407,
+      "pred_organ_cm3": 7.01,
+      "pred_tumor_cm3": 0.66,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_207",
+      "dataset": "pancreas",
+      "organ_dice": 0.2628,
+      "tumor_dice": 0.3677,
+      "pred_organ_cm3": 18.74,
+      "pred_tumor_cm3": 1.76,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_209",
+      "dataset": "pancreas",
+      "organ_dice": 0.2102,
+      "tumor_dice": 0.4043,
+      "pred_organ_cm3": 151.89,
+      "pred_tumor_cm3": 4.7,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_210",
+      "dataset": "pancreas",
+      "organ_dice": 0.4397,
+      "tumor_dice": 0.2209,
+      "pred_organ_cm3": 29.19,
+      "pred_tumor_cm3": 1.05,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_211",
+      "dataset": "pancreas",
+      "organ_dice": 0.5288,
+      "tumor_dice": 0.1343,
+      "pred_organ_cm3": 39.42,
+      "pred_tumor_cm3": 0.52,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_212",
+      "dataset": "pancreas",
+      "organ_dice": 0.3415,
+      "tumor_dice": 0.1114,
+      "pred_organ_cm3": 38.46,
+      "pred_tumor_cm3": 0.22,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_213",
+      "dataset": "pancreas",
+      "organ_dice": 0.2442,
+      "tumor_dice": 0.5288,
+      "pred_organ_cm3": 8.55,
+      "pred_tumor_cm3": 15.5,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_214",
+      "dataset": "pancreas",
+      "organ_dice": 0.6549,
+      "tumor_dice": 0.6188,
+      "pred_organ_cm3": 62.75,
+      "pred_tumor_cm3": 2.67,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_215",
+      "dataset": "pancreas",
+      "organ_dice": 0.2879,
+      "tumor_dice": 0.2538,
+      "pred_organ_cm3": 13.72,
+      "pred_tumor_cm3": 0.37,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_217",
+      "dataset": "pancreas",
+      "organ_dice": 0.3417,
+      "tumor_dice": 0.3783,
+      "pred_organ_cm3": 34.24,
+      "pred_tumor_cm3": 1.21,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_218",
+      "dataset": "pancreas",
+      "organ_dice": 0.3444,
+      "tumor_dice": 0.2067,
+      "pred_organ_cm3": 20.45,
+      "pred_tumor_cm3": 0.45,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_219",
+      "dataset": "pancreas",
+      "organ_dice": 0.3837,
+      "tumor_dice": 0.324,
+      "pred_organ_cm3": 140.94,
+      "pred_tumor_cm3": 2.9,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_222",
+      "dataset": "pancreas",
+      "organ_dice": 0.3269,
+      "tumor_dice": 0.3294,
+      "pred_organ_cm3": 23.33,
+      "pred_tumor_cm3": 0.75,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_224",
+      "dataset": "pancreas",
+      "organ_dice": 0.3553,
+      "tumor_dice": 0.0787,
+      "pred_organ_cm3": 16.35,
+      "pred_tumor_cm3": 0.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_225",
+      "dataset": "pancreas",
+      "organ_dice": 0.2075,
+      "tumor_dice": 0.263,
+      "pred_organ_cm3": 8.68,
+      "pred_tumor_cm3": 0.65,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_226",
+      "dataset": "pancreas",
+      "organ_dice": 0.174,
+      "tumor_dice": 0.0316,
+      "pred_organ_cm3": 6.79,
+      "pred_tumor_cm3": 0.13,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_227",
+      "dataset": "pancreas",
+      "organ_dice": 0.2975,
+      "tumor_dice": 0.2648,
+      "pred_organ_cm3": 17.24,
+      "pred_tumor_cm3": 8.08,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_228",
+      "dataset": "pancreas",
+      "organ_dice": 0.1011,
+      "tumor_dice": 0.0277,
+      "pred_organ_cm3": 5.31,
+      "pred_tumor_cm3": 0.23,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_229",
+      "dataset": "pancreas",
+      "organ_dice": 0.3646,
+      "tumor_dice": 0.3622,
+      "pred_organ_cm3": 11.62,
+      "pred_tumor_cm3": 5.18,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_230",
+      "dataset": "pancreas",
+      "organ_dice": 0.3119,
+      "tumor_dice": 0.0962,
+      "pred_organ_cm3": 6.57,
+      "pred_tumor_cm3": 0.27,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_231",
+      "dataset": "pancreas",
+      "organ_dice": 0.3376,
+      "tumor_dice": 0.3196,
+      "pred_organ_cm3": 10.64,
+      "pred_tumor_cm3": 1.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_234",
+      "dataset": "pancreas",
+      "organ_dice": 0.2591,
+      "tumor_dice": 0.1404,
+      "pred_organ_cm3": 17.95,
+      "pred_tumor_cm3": 3.26,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_235",
+      "dataset": "pancreas",
+      "organ_dice": 0.1306,
+      "tumor_dice": 0.0693,
+      "pred_organ_cm3": 7.47,
+      "pred_tumor_cm3": 0.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_236",
+      "dataset": "pancreas",
+      "organ_dice": 0.3064,
+      "tumor_dice": 0.1322,
+      "pred_organ_cm3": 64.64,
+      "pred_tumor_cm3": 0.73,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_239",
+      "dataset": "pancreas",
+      "organ_dice": 0.4259,
+      "tumor_dice": 0.0831,
+      "pred_organ_cm3": 28.07,
+      "pred_tumor_cm3": 0.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_241",
+      "dataset": "pancreas",
+      "organ_dice": 0.3305,
+      "tumor_dice": 0.2784,
+      "pred_organ_cm3": 161.94,
+      "pred_tumor_cm3": 2.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_242",
+      "dataset": "pancreas",
+      "organ_dice": 0.4069,
+      "tumor_dice": 0.0144,
+      "pred_organ_cm3": 23.94,
+      "pred_tumor_cm3": 0.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_243",
+      "dataset": "pancreas",
+      "organ_dice": 0.3928,
+      "tumor_dice": 0.3593,
+      "pred_organ_cm3": 33.94,
+      "pred_tumor_cm3": 1.14,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_244",
+      "dataset": "pancreas",
+      "organ_dice": 0.3525,
+      "tumor_dice": 0.1969,
+      "pred_organ_cm3": 11.04,
+      "pred_tumor_cm3": 4.39,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_246",
+      "dataset": "pancreas",
+      "organ_dice": 0.1734,
+      "tumor_dice": 0.1544,
+      "pred_organ_cm3": 10.02,
+      "pred_tumor_cm3": 0.18,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_247",
+      "dataset": "pancreas",
+      "organ_dice": 0.3246,
+      "tumor_dice": 0.2931,
+      "pred_organ_cm3": 14.18,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_249",
+      "dataset": "pancreas",
+      "organ_dice": 0.1995,
+      "tumor_dice": 0.2352,
+      "pred_organ_cm3": 15.58,
+      "pred_tumor_cm3": 3.48,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_253",
+      "dataset": "pancreas",
+      "organ_dice": 0.3945,
+      "tumor_dice": 0.6538,
+      "pred_organ_cm3": 11.75,
+      "pred_tumor_cm3": 1.96,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_254",
+      "dataset": "pancreas",
+      "organ_dice": 0.234,
+      "tumor_dice": 0.2458,
+      "pred_organ_cm3": 11.48,
+      "pred_tumor_cm3": 1.23,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_255",
+      "dataset": "pancreas",
+      "organ_dice": 0.3682,
+      "tumor_dice": 0.1286,
+      "pred_organ_cm3": 25.07,
+      "pred_tumor_cm3": 0.79,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_256",
+      "dataset": "pancreas",
+      "organ_dice": 0.254,
+      "tumor_dice": 0.6185,
+      "pred_organ_cm3": 175.9,
+      "pred_tumor_cm3": 8.64,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_258",
+      "dataset": "pancreas",
+      "organ_dice": 0.2393,
+      "tumor_dice": 0.1046,
+      "pred_organ_cm3": 19.7,
+      "pred_tumor_cm3": 0.95,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_259",
+      "dataset": "pancreas",
+      "organ_dice": 0.3431,
+      "tumor_dice": 0.2871,
+      "pred_organ_cm3": 13.86,
+      "pred_tumor_cm3": 2.95,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_261",
+      "dataset": "pancreas",
+      "organ_dice": 0.3806,
+      "tumor_dice": 0.106,
+      "pred_organ_cm3": 6.36,
+      "pred_tumor_cm3": 0.21,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_262",
+      "dataset": "pancreas",
+      "organ_dice": 0.2184,
+      "tumor_dice": 0.1431,
+      "pred_organ_cm3": 8.81,
+      "pred_tumor_cm3": 0.71,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_264",
+      "dataset": "pancreas",
+      "organ_dice": 0.4547,
+      "tumor_dice": 0.2712,
+      "pred_organ_cm3": 14.49,
+      "pred_tumor_cm3": 3.13,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_265",
+      "dataset": "pancreas",
+      "organ_dice": 0.317,
+      "tumor_dice": 0.3762,
+      "pred_organ_cm3": 14.34,
+      "pred_tumor_cm3": 0.49,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_266",
+      "dataset": "pancreas",
+      "organ_dice": 0.092,
+      "tumor_dice": 0.0572,
+      "pred_organ_cm3": 5.3,
+      "pred_tumor_cm3": 0.65,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_267",
+      "dataset": "pancreas",
+      "organ_dice": 0.2298,
+      "tumor_dice": 0.1547,
+      "pred_organ_cm3": 18.86,
+      "pred_tumor_cm3": 0.54,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_268",
+      "dataset": "pancreas",
+      "organ_dice": 0.1896,
+      "tumor_dice": 0.1895,
+      "pred_organ_cm3": 5.13,
+      "pred_tumor_cm3": 0.81,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_269",
+      "dataset": "pancreas",
+      "organ_dice": 0.4625,
+      "tumor_dice": 0.019,
+      "pred_organ_cm3": 40.49,
+      "pred_tumor_cm3": 0.13,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_270",
+      "dataset": "pancreas",
+      "organ_dice": 0.2445,
+      "tumor_dice": 0.4614,
+      "pred_organ_cm3": 11.16,
+      "pred_tumor_cm3": 1.92,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_274",
+      "dataset": "pancreas",
+      "organ_dice": 0.3389,
+      "tumor_dice": 0.1556,
+      "pred_organ_cm3": 21.54,
+      "pred_tumor_cm3": 1.25,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_275",
+      "dataset": "pancreas",
+      "organ_dice": 0.346,
+      "tumor_dice": 0.2223,
+      "pred_organ_cm3": 18.53,
+      "pred_tumor_cm3": 4.28,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_276",
+      "dataset": "pancreas",
+      "organ_dice": 0.1486,
+      "tumor_dice": 0.1516,
+      "pred_organ_cm3": 14.57,
+      "pred_tumor_cm3": 2.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_277",
+      "dataset": "pancreas",
+      "organ_dice": 0.1906,
+      "tumor_dice": 0.1463,
+      "pred_organ_cm3": 24.41,
+      "pred_tumor_cm3": 0.66,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_278",
+      "dataset": "pancreas",
+      "organ_dice": 0.3543,
+      "tumor_dice": 0.4244,
+      "pred_organ_cm3": 18.79,
+      "pred_tumor_cm3": 6.42,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_279",
+      "dataset": "pancreas",
+      "organ_dice": 0.3745,
+      "tumor_dice": 0.1441,
+      "pred_organ_cm3": 12.64,
+      "pred_tumor_cm3": 1.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_280",
+      "dataset": "pancreas",
+      "organ_dice": 0.3032,
+      "tumor_dice": 0.1927,
+      "pred_organ_cm3": 393.61,
+      "pred_tumor_cm3": 0.35,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_283",
+      "dataset": "pancreas",
+      "organ_dice": 0.4636,
+      "tumor_dice": 0.164,
+      "pred_organ_cm3": 20.04,
+      "pred_tumor_cm3": 1.55,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_284",
+      "dataset": "pancreas",
+      "organ_dice": 0.3981,
+      "tumor_dice": 0.6513,
+      "pred_organ_cm3": 29.95,
+      "pred_tumor_cm3": 3.29,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_285",
+      "dataset": "pancreas",
+      "organ_dice": 0.3845,
+      "tumor_dice": 0.3654,
+      "pred_organ_cm3": 17.51,
+      "pred_tumor_cm3": 1.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_286",
+      "dataset": "pancreas",
+      "organ_dice": 0.1021,
+      "tumor_dice": 0.1319,
+      "pred_organ_cm3": 9.66,
+      "pred_tumor_cm3": 0.33,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_287",
+      "dataset": "pancreas",
+      "organ_dice": 0.2029,
+      "tumor_dice": 0.0879,
+      "pred_organ_cm3": 8.36,
+      "pred_tumor_cm3": 1.27,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_289",
+      "dataset": "pancreas",
+      "organ_dice": 0.2173,
+      "tumor_dice": 0.2895,
+      "pred_organ_cm3": 11.15,
+      "pred_tumor_cm3": 1.38,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_290",
+      "dataset": "pancreas",
+      "organ_dice": 0.3598,
+      "tumor_dice": 0.4383,
+      "pred_organ_cm3": 33.06,
+      "pred_tumor_cm3": 6.38,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_291",
+      "dataset": "pancreas",
+      "organ_dice": 0.3642,
+      "tumor_dice": 0.4609,
+      "pred_organ_cm3": 33.96,
+      "pred_tumor_cm3": 6.52,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_292",
+      "dataset": "pancreas",
+      "organ_dice": 0.3683,
+      "tumor_dice": 0.2171,
+      "pred_organ_cm3": 20.2,
+      "pred_tumor_cm3": 1.51,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_293",
+      "dataset": "pancreas",
+      "organ_dice": 0.31,
+      "tumor_dice": 0.3361,
+      "pred_organ_cm3": 22.58,
+      "pred_tumor_cm3": 2.82,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_294",
+      "dataset": "pancreas",
+      "organ_dice": 0.2618,
+      "tumor_dice": 0.2151,
+      "pred_organ_cm3": 12.75,
+      "pred_tumor_cm3": 11.58,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_295",
+      "dataset": "pancreas",
+      "organ_dice": 0.1648,
+      "tumor_dice": 0.2348,
+      "pred_organ_cm3": 10.58,
+      "pred_tumor_cm3": 1.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_296",
+      "dataset": "pancreas",
+      "organ_dice": 0.0396,
+      "tumor_dice": 0.2288,
+      "pred_organ_cm3": 3.36,
+      "pred_tumor_cm3": 0.89,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_297",
+      "dataset": "pancreas",
+      "organ_dice": 0.3271,
+      "tumor_dice": 0.1816,
+      "pred_organ_cm3": 13.11,
+      "pred_tumor_cm3": 1.4,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_298",
+      "dataset": "pancreas",
+      "organ_dice": 0.3578,
+      "tumor_dice": 0.4184,
+      "pred_organ_cm3": 22.15,
+      "pred_tumor_cm3": 2.99,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_299",
+      "dataset": "pancreas",
+      "organ_dice": 0.2258,
+      "tumor_dice": 0.251,
+      "pred_organ_cm3": 15.34,
+      "pred_tumor_cm3": 10.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_300",
+      "dataset": "pancreas",
+      "organ_dice": 0.1444,
+      "tumor_dice": 0.0493,
+      "pred_organ_cm3": 10.54,
+      "pred_tumor_cm3": 0.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_301",
+      "dataset": "pancreas",
+      "organ_dice": 0.5553,
+      "tumor_dice": 0.5402,
+      "pred_organ_cm3": 20.06,
+      "pred_tumor_cm3": 2.46,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_302",
+      "dataset": "pancreas",
+      "organ_dice": 0.516,
+      "tumor_dice": 0.0853,
+      "pred_organ_cm3": 116.98,
+      "pred_tumor_cm3": 0.25,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_303",
+      "dataset": "pancreas",
+      "organ_dice": 0.0944,
+      "tumor_dice": 0.1707,
+      "pred_organ_cm3": 3.63,
+      "pred_tumor_cm3": 0.42,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_304",
+      "dataset": "pancreas",
+      "organ_dice": 0.3328,
+      "tumor_dice": 0.1893,
+      "pred_organ_cm3": 39.91,
+      "pred_tumor_cm3": 0.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_305",
+      "dataset": "pancreas",
+      "organ_dice": 0.5,
+      "tumor_dice": 0.1819,
+      "pred_organ_cm3": 14.92,
+      "pred_tumor_cm3": 2.94,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_308",
+      "dataset": "pancreas",
+      "organ_dice": 0.0571,
+      "tumor_dice": 0.1851,
+      "pred_organ_cm3": 5.83,
+      "pred_tumor_cm3": 0.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_309",
+      "dataset": "pancreas",
+      "organ_dice": 0.1719,
+      "tumor_dice": 0.1472,
+      "pred_organ_cm3": 12.35,
+      "pred_tumor_cm3": 0.77,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_310",
+      "dataset": "pancreas",
+      "organ_dice": 0.1307,
+      "tumor_dice": 0.034,
+      "pred_organ_cm3": 2.77,
+      "pred_tumor_cm3": 0.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_311",
+      "dataset": "pancreas",
+      "organ_dice": 0.3865,
+      "tumor_dice": 0.2759,
+      "pred_organ_cm3": 18.77,
+      "pred_tumor_cm3": 2.34,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_312",
+      "dataset": "pancreas",
+      "organ_dice": 0.5597,
+      "tumor_dice": 0.0556,
+      "pred_organ_cm3": 30.09,
+      "pred_tumor_cm3": 0.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_313",
+      "dataset": "pancreas",
+      "organ_dice": 0.1677,
+      "tumor_dice": 0.0575,
+      "pred_organ_cm3": 8.2,
+      "pred_tumor_cm3": 0.31,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_315",
+      "dataset": "pancreas",
+      "organ_dice": 0.3208,
+      "tumor_dice": 0.3902,
+      "pred_organ_cm3": 19.14,
+      "pred_tumor_cm3": 5.54,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_316",
+      "dataset": "pancreas",
+      "organ_dice": 0.3834,
+      "tumor_dice": 0.6937,
+      "pred_organ_cm3": 14.05,
+      "pred_tumor_cm3": 0.95,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_318",
+      "dataset": "pancreas",
+      "organ_dice": 0.2405,
+      "tumor_dice": 0.5217,
+      "pred_organ_cm3": 257.16,
+      "pred_tumor_cm3": 0.44,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_320",
+      "dataset": "pancreas",
+      "organ_dice": 0.2167,
+      "tumor_dice": 0.1094,
+      "pred_organ_cm3": 14.76,
+      "pred_tumor_cm3": 0.45,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_321",
+      "dataset": "pancreas",
+      "organ_dice": 0.5215,
+      "tumor_dice": 0.124,
+      "pred_organ_cm3": 29.42,
+      "pred_tumor_cm3": 0.1,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_323",
+      "dataset": "pancreas",
+      "organ_dice": 0.3289,
+      "tumor_dice": 0.2049,
+      "pred_organ_cm3": 25.06,
+      "pred_tumor_cm3": 1.91,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_325",
+      "dataset": "pancreas",
+      "organ_dice": 0.306,
+      "tumor_dice": 0.3577,
+      "pred_organ_cm3": 16.46,
+      "pred_tumor_cm3": 0.61,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_326",
+      "dataset": "pancreas",
+      "organ_dice": 0.3602,
+      "tumor_dice": 0.2776,
+      "pred_organ_cm3": 13.36,
+      "pred_tumor_cm3": 3.51,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_327",
+      "dataset": "pancreas",
+      "organ_dice": 0.2029,
+      "tumor_dice": 0.5523,
+      "pred_organ_cm3": 20.82,
+      "pred_tumor_cm3": 5.55,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_328",
+      "dataset": "pancreas",
+      "organ_dice": 0.092,
+      "tumor_dice": 0.1254,
+      "pred_organ_cm3": 3.32,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_329",
+      "dataset": "pancreas",
+      "organ_dice": 0.2294,
+      "tumor_dice": 0.2926,
+      "pred_organ_cm3": 22.78,
+      "pred_tumor_cm3": 3.52,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_330",
+      "dataset": "pancreas",
+      "organ_dice": 0.2726,
+      "tumor_dice": 0.2069,
+      "pred_organ_cm3": 6.54,
+      "pred_tumor_cm3": 1.36,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_331",
+      "dataset": "pancreas",
+      "organ_dice": 0.213,
+      "tumor_dice": 0.1331,
+      "pred_organ_cm3": 9.38,
+      "pred_tumor_cm3": 0.38,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_333",
+      "dataset": "pancreas",
+      "organ_dice": 0.2512,
+      "tumor_dice": 0.2639,
+      "pred_organ_cm3": 16.98,
+      "pred_tumor_cm3": 29.77,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_334",
+      "dataset": "pancreas",
+      "organ_dice": 0.2603,
+      "tumor_dice": 0.0491,
+      "pred_organ_cm3": 56.84,
+      "pred_tumor_cm3": 0.05,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_336",
+      "dataset": "pancreas",
+      "organ_dice": 0.495,
+      "tumor_dice": 0.0432,
+      "pred_organ_cm3": 32.36,
+      "pred_tumor_cm3": 0.22,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_339",
+      "dataset": "pancreas",
+      "organ_dice": 0.1579,
+      "tumor_dice": 0.2061,
+      "pred_organ_cm3": 7.54,
+      "pred_tumor_cm3": 0.65,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_342",
+      "dataset": "pancreas",
+      "organ_dice": 0.3056,
+      "tumor_dice": 0.114,
+      "pred_organ_cm3": 355.93,
+      "pred_tumor_cm3": 0.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_343",
+      "dataset": "pancreas",
+      "organ_dice": 0.4625,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 10.41,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "pancreas_344",
+      "dataset": "pancreas",
+      "organ_dice": 0.6222,
+      "tumor_dice": 0.1739,
+      "pred_organ_cm3": 25.77,
+      "pred_tumor_cm3": 1.33,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_345",
+      "dataset": "pancreas",
+      "organ_dice": 0.175,
+      "tumor_dice": 0.0313,
+      "pred_organ_cm3": 10.07,
+      "pred_tumor_cm3": 0.03,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_346",
+      "dataset": "pancreas",
+      "organ_dice": 0.2335,
+      "tumor_dice": 0.216,
+      "pred_organ_cm3": 4.85,
+      "pred_tumor_cm3": 2.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_347",
+      "dataset": "pancreas",
+      "organ_dice": 0.1935,
+      "tumor_dice": 0.05,
+      "pred_organ_cm3": 10.41,
+      "pred_tumor_cm3": 0.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_348",
+      "dataset": "pancreas",
+      "organ_dice": 0.2988,
+      "tumor_dice": 0.252,
+      "pred_organ_cm3": 11.41,
+      "pred_tumor_cm3": 1.39,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_350",
+      "dataset": "pancreas",
+      "organ_dice": 0.6223,
+      "tumor_dice": 0.2071,
+      "pred_organ_cm3": 51.36,
+      "pred_tumor_cm3": 0.6,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_351",
+      "dataset": "pancreas",
+      "organ_dice": 0.2613,
+      "tumor_dice": 0.2941,
+      "pred_organ_cm3": 7.66,
+      "pred_tumor_cm3": 1.8,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_354",
+      "dataset": "pancreas",
+      "organ_dice": 0.2732,
+      "tumor_dice": 0.0709,
+      "pred_organ_cm3": 10.1,
+      "pred_tumor_cm3": 1.28,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_355",
+      "dataset": "pancreas",
+      "organ_dice": 0.1257,
+      "tumor_dice": 0.2247,
+      "pred_organ_cm3": 11.32,
+      "pred_tumor_cm3": 1.41,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_356",
+      "dataset": "pancreas",
+      "organ_dice": 0.1675,
+      "tumor_dice": 0.0781,
+      "pred_organ_cm3": 15.33,
+      "pred_tumor_cm3": 0.35,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_357",
+      "dataset": "pancreas",
+      "organ_dice": 0.1507,
+      "tumor_dice": 0.218,
+      "pred_organ_cm3": 14.6,
+      "pred_tumor_cm3": 2.37,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_358",
+      "dataset": "pancreas",
+      "organ_dice": 0.1869,
+      "tumor_dice": 0.4696,
+      "pred_organ_cm3": 14.17,
+      "pred_tumor_cm3": 2.25,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_360",
+      "dataset": "pancreas",
+      "organ_dice": 0.2829,
+      "tumor_dice": 0.0354,
+      "pred_organ_cm3": 29.28,
+      "pred_tumor_cm3": 0.38,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_361",
+      "dataset": "pancreas",
+      "organ_dice": 0.0858,
+      "tumor_dice": 0.0831,
+      "pred_organ_cm3": 6.38,
+      "pred_tumor_cm3": 0.49,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_362",
+      "dataset": "pancreas",
+      "organ_dice": 0.2565,
+      "tumor_dice": 0.0278,
+      "pred_organ_cm3": 73.48,
+      "pred_tumor_cm3": 0.15,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_364",
       "dataset": "pancreas",
       "organ_dice": 0.1695,
       "tumor_dice": 0.1164,
       "pred_organ_cm3": 18.62,
       "pred_tumor_cm3": 2.57,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_365",
+      "dataset": "pancreas",
+      "organ_dice": 0.0813,
+      "tumor_dice": 0.0291,
+      "pred_organ_cm3": 6.24,
+      "pred_tumor_cm3": 0.95,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_366",
+      "dataset": "pancreas",
+      "organ_dice": 0.2816,
+      "tumor_dice": 0.2402,
+      "pred_organ_cm3": 26.05,
+      "pred_tumor_cm3": 1.68,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_367",
+      "dataset": "pancreas",
+      "organ_dice": 0.3921,
+      "tumor_dice": 0.2256,
+      "pred_organ_cm3": 246.65,
+      "pred_tumor_cm3": 2.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_369",
+      "dataset": "pancreas",
+      "organ_dice": 0.1039,
+      "tumor_dice": 0.7864,
+      "pred_organ_cm3": 9.14,
+      "pred_tumor_cm3": 4.73,
       "has_pred_tumor": true
     },
     {
@@ -228,12 +2199,66 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_372",
+      "dataset": "pancreas",
+      "organ_dice": 0.113,
+      "tumor_dice": 0.2247,
+      "pred_organ_cm3": 8.75,
+      "pred_tumor_cm3": 4.22,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_374",
+      "dataset": "pancreas",
+      "organ_dice": 0.2397,
+      "tumor_dice": 0.2755,
+      "pred_organ_cm3": 22.69,
+      "pred_tumor_cm3": 4.7,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_375",
+      "dataset": "pancreas",
+      "organ_dice": 0.2912,
+      "tumor_dice": 0.7438,
+      "pred_organ_cm3": 30.4,
+      "pred_tumor_cm3": 3.72,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_376",
       "dataset": "pancreas",
       "organ_dice": 0.1653,
       "tumor_dice": 0.3759,
       "pred_organ_cm3": 8.57,
       "pred_tumor_cm3": 4.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_377",
+      "dataset": "pancreas",
+      "organ_dice": 0.0699,
+      "tumor_dice": 0.1588,
+      "pred_organ_cm3": 3.43,
+      "pred_tumor_cm3": 4.71,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_378",
+      "dataset": "pancreas",
+      "organ_dice": 0.2207,
+      "tumor_dice": 0.3498,
+      "pred_organ_cm3": 97.31,
+      "pred_tumor_cm3": 0.39,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_379",
+      "dataset": "pancreas",
+      "organ_dice": 0.1836,
+      "tumor_dice": 0.147,
+      "pred_organ_cm3": 146.82,
+      "pred_tumor_cm3": 0.62,
       "has_pred_tumor": true
     },
     {
@@ -246,12 +2271,318 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "pancreas_382",
+      "dataset": "pancreas",
+      "organ_dice": 0.0825,
+      "tumor_dice": 0.0432,
+      "pred_organ_cm3": 6.7,
+      "pred_tumor_cm3": 0.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_385",
+      "dataset": "pancreas",
+      "organ_dice": 0.2692,
+      "tumor_dice": 0.1318,
+      "pred_organ_cm3": 14.89,
+      "pred_tumor_cm3": 5.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_386",
+      "dataset": "pancreas",
+      "organ_dice": 0.0271,
+      "tumor_dice": 0.4159,
+      "pred_organ_cm3": 1.85,
+      "pred_tumor_cm3": 0.5,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_387",
+      "dataset": "pancreas",
+      "organ_dice": 0.2261,
+      "tumor_dice": 0.178,
+      "pred_organ_cm3": 12.45,
+      "pred_tumor_cm3": 244.64,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_388",
+      "dataset": "pancreas",
+      "organ_dice": 0.0537,
+      "tumor_dice": 0.0193,
+      "pred_organ_cm3": 2.46,
+      "pred_tumor_cm3": 0.25,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_389",
+      "dataset": "pancreas",
+      "organ_dice": 0.2938,
+      "tumor_dice": 0.4481,
+      "pred_organ_cm3": 16.24,
+      "pred_tumor_cm3": 2.47,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "pancreas_391",
       "dataset": "pancreas",
       "organ_dice": 0.0372,
       "tumor_dice": 0.0741,
       "pred_organ_cm3": 2.32,
       "pred_tumor_cm3": 6.26,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_392",
+      "dataset": "pancreas",
+      "organ_dice": 0.0638,
+      "tumor_dice": 0.0746,
+      "pred_organ_cm3": 4.86,
+      "pred_tumor_cm3": 0.13,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_393",
+      "dataset": "pancreas",
+      "organ_dice": 0.0937,
+      "tumor_dice": 0.7524,
+      "pred_organ_cm3": 9.5,
+      "pred_tumor_cm3": 4.12,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_395",
+      "dataset": "pancreas",
+      "organ_dice": 0.0477,
+      "tumor_dice": 0.0719,
+      "pred_organ_cm3": 1.95,
+      "pred_tumor_cm3": 0.1,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_398",
+      "dataset": "pancreas",
+      "organ_dice": 0.3043,
+      "tumor_dice": 0.6124,
+      "pred_organ_cm3": 211.69,
+      "pred_tumor_cm3": 0.59,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_399",
+      "dataset": "pancreas",
+      "organ_dice": 0.0339,
+      "tumor_dice": 0.1182,
+      "pred_organ_cm3": 1.35,
+      "pred_tumor_cm3": 1.08,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_400",
+      "dataset": "pancreas",
+      "organ_dice": 0.1855,
+      "tumor_dice": 0.6743,
+      "pred_organ_cm3": 13.03,
+      "pred_tumor_cm3": 6.71,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_401",
+      "dataset": "pancreas",
+      "organ_dice": 0.3645,
+      "tumor_dice": 0.5759,
+      "pred_organ_cm3": 14.83,
+      "pred_tumor_cm3": 4.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_402",
+      "dataset": "pancreas",
+      "organ_dice": 0.0865,
+      "tumor_dice": 0.7731,
+      "pred_organ_cm3": 4.79,
+      "pred_tumor_cm3": 1.54,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_404",
+      "dataset": "pancreas",
+      "organ_dice": 0.0943,
+      "tumor_dice": 0.688,
+      "pred_organ_cm3": 5.01,
+      "pred_tumor_cm3": 1.41,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_405",
+      "dataset": "pancreas",
+      "organ_dice": 0.1288,
+      "tumor_dice": 0.0998,
+      "pred_organ_cm3": 7.27,
+      "pred_tumor_cm3": 0.6,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_406",
+      "dataset": "pancreas",
+      "organ_dice": 0.0333,
+      "tumor_dice": 0.5164,
+      "pred_organ_cm3": 3.03,
+      "pred_tumor_cm3": 1.94,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_409",
+      "dataset": "pancreas",
+      "organ_dice": 0.1811,
+      "tumor_dice": 0.1692,
+      "pred_organ_cm3": 13.37,
+      "pred_tumor_cm3": 16.08,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_410",
+      "dataset": "pancreas",
+      "organ_dice": 0.0351,
+      "tumor_dice": 0.0964,
+      "pred_organ_cm3": 2.15,
+      "pred_tumor_cm3": 0.62,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_411",
+      "dataset": "pancreas",
+      "organ_dice": 0.3379,
+      "tumor_dice": 0.261,
+      "pred_organ_cm3": 16.1,
+      "pred_tumor_cm3": 1.39,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_412",
+      "dataset": "pancreas",
+      "organ_dice": 0.0558,
+      "tumor_dice": 0.0401,
+      "pred_organ_cm3": 3.19,
+      "pred_tumor_cm3": 0.43,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_413",
+      "dataset": "pancreas",
+      "organ_dice": 0.2771,
+      "tumor_dice": 0.1974,
+      "pred_organ_cm3": 16.19,
+      "pred_tumor_cm3": 18.3,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_414",
+      "dataset": "pancreas",
+      "organ_dice": 0.3298,
+      "tumor_dice": 0.2252,
+      "pred_organ_cm3": 18.59,
+      "pred_tumor_cm3": 127.09,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_415",
+      "dataset": "pancreas",
+      "organ_dice": 0.034,
+      "tumor_dice": 0.0461,
+      "pred_organ_cm3": 4.43,
+      "pred_tumor_cm3": 20.9,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_416",
+      "dataset": "pancreas",
+      "organ_dice": 0.1665,
+      "tumor_dice": 0.1235,
+      "pred_organ_cm3": 7.42,
+      "pred_tumor_cm3": 1.68,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_418",
+      "dataset": "pancreas",
+      "organ_dice": 0.1793,
+      "tumor_dice": 0.3329,
+      "pred_organ_cm3": 14.96,
+      "pred_tumor_cm3": 1.42,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_419",
+      "dataset": "pancreas",
+      "organ_dice": 0.3399,
+      "tumor_dice": 0.3014,
+      "pred_organ_cm3": 39.32,
+      "pred_tumor_cm3": 1.57,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "pancreas_421",
+      "dataset": "pancreas",
+      "organ_dice": 0.25,
+      "tumor_dice": 0.5224,
+      "pred_organ_cm3": 31.92,
+      "pred_tumor_cm3": 4.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-000",
+      "dataset": "lits",
+      "organ_dice": 0.8332,
+      "tumor_dice": 0.315,
+      "pred_organ_cm3": 176.15,
+      "pred_tumor_cm3": 0.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-001",
+      "dataset": "lits",
+      "organ_dice": 0.8591,
+      "tumor_dice": 0.5493,
+      "pred_organ_cm3": 182.7,
+      "pred_tumor_cm3": 1.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-002",
+      "dataset": "lits",
+      "organ_dice": 0.4095,
+      "tumor_dice": 0.3572,
+      "pred_organ_cm3": 513.11,
+      "pred_tumor_cm3": 1.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-003",
+      "dataset": "lits",
+      "organ_dice": 0.8478,
+      "tumor_dice": 0.0079,
+      "pred_organ_cm3": 923.92,
+      "pred_tumor_cm3": 0.03,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-004",
+      "dataset": "lits",
+      "organ_dice": 0.093,
+      "tumor_dice": 0.0198,
+      "pred_organ_cm3": 45.93,
+      "pred_tumor_cm3": 4.46,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-005",
+      "dataset": "lits",
+      "organ_dice": 0.7431,
+      "tumor_dice": 0.3646,
+      "pred_organ_cm3": 640.46,
+      "pred_tumor_cm3": 0.03,
       "has_pred_tumor": true
     },
     {
@@ -282,12 +2613,75 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-009",
+      "dataset": "lits",
+      "organ_dice": 0.6946,
+      "tumor_dice": 0.6133,
+      "pred_organ_cm3": 943.27,
+      "pred_tumor_cm3": 2.99,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-010",
       "dataset": "lits",
       "organ_dice": 0.3227,
       "tumor_dice": 0.7502,
       "pred_organ_cm3": 232.89,
       "pred_tumor_cm3": 6.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-011",
+      "dataset": "lits",
+      "organ_dice": 0.0799,
+      "tumor_dice": 0.3844,
+      "pred_organ_cm3": 45.98,
+      "pred_tumor_cm3": 0.76,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-012",
+      "dataset": "lits",
+      "organ_dice": 0.0302,
+      "tumor_dice": 0.0893,
+      "pred_organ_cm3": 19.94,
+      "pred_tumor_cm3": 0.01,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-013",
+      "dataset": "lits",
+      "organ_dice": 0.2123,
+      "tumor_dice": 0.0417,
+      "pred_organ_cm3": 89.83,
+      "pred_tumor_cm3": 0.16,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-014",
+      "dataset": "lits",
+      "organ_dice": 0.5871,
+      "tumor_dice": 0.158,
+      "pred_organ_cm3": 445.74,
+      "pred_tumor_cm3": 0.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-015",
+      "dataset": "lits",
+      "organ_dice": 0.1973,
+      "tumor_dice": 0.3576,
+      "pred_organ_cm3": 7441.18,
+      "pred_tumor_cm3": 0.06,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-016",
+      "dataset": "lits",
+      "organ_dice": 0.3975,
+      "tumor_dice": 0.0408,
+      "pred_organ_cm3": 367.3,
+      "pred_tumor_cm3": 2.53,
       "has_pred_tumor": true
     },
     {
@@ -300,12 +2694,30 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-018",
+      "dataset": "lits",
+      "organ_dice": 0.8691,
+      "tumor_dice": 0.2637,
+      "pred_organ_cm3": 529.43,
+      "pred_tumor_cm3": 0.46,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-019",
       "dataset": "lits",
       "organ_dice": 0.1924,
       "tumor_dice": 0.2105,
       "pred_organ_cm3": 265.57,
       "pred_tumor_cm3": 0.97,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-020",
+      "dataset": "lits",
+      "organ_dice": 0.2107,
+      "tumor_dice": 0.2572,
+      "pred_organ_cm3": 265.09,
+      "pred_tumor_cm3": 1.41,
       "has_pred_tumor": true
     },
     {
@@ -318,6 +2730,114 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-022",
+      "dataset": "lits",
+      "organ_dice": 0.587,
+      "tumor_dice": 0.6111,
+      "pred_organ_cm3": 215.91,
+      "pred_tumor_cm3": 2.37,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-023",
+      "dataset": "lits",
+      "organ_dice": 0.1122,
+      "tumor_dice": 0.3538,
+      "pred_organ_cm3": 113.95,
+      "pred_tumor_cm3": 2.41,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-024",
+      "dataset": "lits",
+      "organ_dice": 0.5774,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 266.94,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-025",
+      "dataset": "lits",
+      "organ_dice": 0.1274,
+      "tumor_dice": 0.5817,
+      "pred_organ_cm3": 67.88,
+      "pred_tumor_cm3": 0.29,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-026",
+      "dataset": "lits",
+      "organ_dice": 0.8299,
+      "tumor_dice": 0.2449,
+      "pred_organ_cm3": 724.84,
+      "pred_tumor_cm3": 2.5,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-027",
+      "dataset": "lits",
+      "organ_dice": 0.1124,
+      "tumor_dice": 0.0212,
+      "pred_organ_cm3": 55.27,
+      "pred_tumor_cm3": 0.74,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-028",
+      "dataset": "lits",
+      "organ_dice": 0.4056,
+      "tumor_dice": 0.2001,
+      "pred_organ_cm3": 176.69,
+      "pred_tumor_cm3": 8.06,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-029",
+      "dataset": "lits",
+      "organ_dice": 0.749,
+      "tumor_dice": 0.0168,
+      "pred_organ_cm3": 529.87,
+      "pred_tumor_cm3": 0.07,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-030",
+      "dataset": "lits",
+      "organ_dice": 0.1474,
+      "tumor_dice": 0.0723,
+      "pred_organ_cm3": 121.0,
+      "pred_tumor_cm3": 0.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-031",
+      "dataset": "lits",
+      "organ_dice": 0.6845,
+      "tumor_dice": 0.5228,
+      "pred_organ_cm3": 518.15,
+      "pred_tumor_cm3": 0.68,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-032",
+      "dataset": "lits",
+      "organ_dice": 0.1263,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 46.6,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-033",
+      "dataset": "lits",
+      "organ_dice": 0.6695,
+      "tumor_dice": 0.3341,
+      "pred_organ_cm3": 274.97,
+      "pred_tumor_cm3": 355.05,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-034",
       "dataset": "lits",
       "organ_dice": 0.8553,
@@ -325,6 +2845,15 @@
       "pred_organ_cm3": 445.88,
       "pred_tumor_cm3": 0,
       "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-035",
+      "dataset": "lits",
+      "organ_dice": 0.8094,
+      "tumor_dice": 0.0908,
+      "pred_organ_cm3": 1071.25,
+      "pred_tumor_cm3": 0.34,
+      "has_pred_tumor": true
     },
     {
       "case_id": "LiTs-036",
@@ -336,12 +2865,39 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-037",
+      "dataset": "lits",
+      "organ_dice": 0.6422,
+      "tumor_dice": 0.4966,
+      "pred_organ_cm3": 803.57,
+      "pred_tumor_cm3": 3.95,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-038",
+      "dataset": "lits",
+      "organ_dice": 0.8363,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 478.44,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
       "case_id": "LiTs-039",
       "dataset": "lits",
       "organ_dice": 0.1596,
       "tumor_dice": 0.0568,
       "pred_organ_cm3": 92.42,
       "pred_tumor_cm3": 3.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-040",
+      "dataset": "lits",
+      "organ_dice": 0.6373,
+      "tumor_dice": 0.2897,
+      "pred_organ_cm3": 829.99,
+      "pred_tumor_cm3": 8.0,
       "has_pred_tumor": true
     },
     {
@@ -352,6 +2908,51 @@
       "pred_organ_cm3": 612.77,
       "pred_tumor_cm3": 0,
       "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-042",
+      "dataset": "lits",
+      "organ_dice": 0.7813,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 344.36,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-043",
+      "dataset": "lits",
+      "organ_dice": 0.492,
+      "tumor_dice": 0.0779,
+      "pred_organ_cm3": 252.91,
+      "pred_tumor_cm3": 0.13,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-044",
+      "dataset": "lits",
+      "organ_dice": 0.7618,
+      "tumor_dice": 0.1941,
+      "pred_organ_cm3": 604.94,
+      "pred_tumor_cm3": 5.11,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-045",
+      "dataset": "lits",
+      "organ_dice": 0.7787,
+      "tumor_dice": 0.2608,
+      "pred_organ_cm3": 412.31,
+      "pred_tumor_cm3": 0.2,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-046",
+      "dataset": "lits",
+      "organ_dice": 0.8259,
+      "tumor_dice": 0.6259,
+      "pred_organ_cm3": 130.06,
+      "pred_tumor_cm3": 11.5,
+      "has_pred_tumor": true
     },
     {
       "case_id": "LiTs-047",
@@ -372,6 +2973,69 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-049",
+      "dataset": "lits",
+      "organ_dice": 0.6027,
+      "tumor_dice": 0.1706,
+      "pred_organ_cm3": 351.82,
+      "pred_tumor_cm3": 0.37,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-050",
+      "dataset": "lits",
+      "organ_dice": 0.843,
+      "tumor_dice": 0.2465,
+      "pred_organ_cm3": 198.3,
+      "pred_tumor_cm3": 0.29,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-051",
+      "dataset": "lits",
+      "organ_dice": 0.7669,
+      "tumor_dice": 0.2194,
+      "pred_organ_cm3": 171.03,
+      "pred_tumor_cm3": 216.32,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-052",
+      "dataset": "lits",
+      "organ_dice": 0.6477,
+      "tumor_dice": 0.0876,
+      "pred_organ_cm3": 345.92,
+      "pred_tumor_cm3": 0.22,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-053",
+      "dataset": "lits",
+      "organ_dice": 0.8744,
+      "tumor_dice": 0.3808,
+      "pred_organ_cm3": 153.94,
+      "pred_tumor_cm3": 0.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-054",
+      "dataset": "lits",
+      "organ_dice": 0.8795,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 151.98,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-055",
+      "dataset": "lits",
+      "organ_dice": 0.7211,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 701.32,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
       "case_id": "LiTs-056",
       "dataset": "lits",
       "organ_dice": 0.8402,
@@ -381,12 +3045,390 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-057",
+      "dataset": "lits",
+      "organ_dice": 0.1842,
+      "tumor_dice": 0.1422,
+      "pred_organ_cm3": 194.47,
+      "pred_tumor_cm3": 0.17,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-058",
+      "dataset": "lits",
+      "organ_dice": 0.8058,
+      "tumor_dice": 0.4921,
+      "pred_organ_cm3": 378.23,
+      "pred_tumor_cm3": 0.19,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-059",
+      "dataset": "lits",
+      "organ_dice": 0.844,
+      "tumor_dice": 0.4659,
+      "pred_organ_cm3": 377.49,
+      "pred_tumor_cm3": 0.18,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-060",
+      "dataset": "lits",
+      "organ_dice": 0.6901,
+      "tumor_dice": 0.054,
+      "pred_organ_cm3": 781.39,
+      "pred_tumor_cm3": 0.09,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-061",
+      "dataset": "lits",
+      "organ_dice": 0.6679,
+      "tumor_dice": 0.0051,
+      "pred_organ_cm3": 541.29,
+      "pred_tumor_cm3": 0.01,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-062",
+      "dataset": "lits",
+      "organ_dice": 0.7833,
+      "tumor_dice": 0.178,
+      "pred_organ_cm3": 463.41,
+      "pred_tumor_cm3": 0.09,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-063",
+      "dataset": "lits",
+      "organ_dice": 0.8763,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 196.94,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-064",
+      "dataset": "lits",
+      "organ_dice": 0.8472,
+      "tumor_dice": 0.4565,
+      "pred_organ_cm3": 412.54,
+      "pred_tumor_cm3": 13.44,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-065",
+      "dataset": "lits",
+      "organ_dice": 0.0776,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 73.52,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-066",
+      "dataset": "lits",
+      "organ_dice": 0.5834,
+      "tumor_dice": 0.1564,
+      "pred_organ_cm3": 367.92,
+      "pred_tumor_cm3": 0.05,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-067",
+      "dataset": "lits",
+      "organ_dice": 0.7559,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 425.72,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-068",
+      "dataset": "lits",
+      "organ_dice": 0.7562,
+      "tumor_dice": 0.7336,
+      "pred_organ_cm3": 378.42,
+      "pred_tumor_cm3": 0.89,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-069",
+      "dataset": "lits",
+      "organ_dice": 0.8481,
+      "tumor_dice": 0.773,
+      "pred_organ_cm3": 440.04,
+      "pred_tumor_cm3": 0.71,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-070",
+      "dataset": "lits",
+      "organ_dice": 0.8058,
+      "tumor_dice": 0.2278,
+      "pred_organ_cm3": 608.41,
+      "pred_tumor_cm3": 51.64,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-071",
+      "dataset": "lits",
+      "organ_dice": 0.4667,
+      "tumor_dice": 0.2048,
+      "pred_organ_cm3": 135.56,
+      "pred_tumor_cm3": 262.24,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-072",
+      "dataset": "lits",
+      "organ_dice": 0.6698,
+      "tumor_dice": 0.1908,
+      "pred_organ_cm3": 543.49,
+      "pred_tumor_cm3": 0.76,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-073",
+      "dataset": "lits",
+      "organ_dice": 0.5203,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 363.86,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
       "case_id": "LiTs-074",
       "dataset": "lits",
       "organ_dice": 0.6892,
       "tumor_dice": 0.1711,
       "pred_organ_cm3": 278.81,
       "pred_tumor_cm3": 12.66,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-075",
+      "dataset": "lits",
+      "organ_dice": 0.8917,
+      "tumor_dice": 0.3507,
+      "pred_organ_cm3": 157.72,
+      "pred_tumor_cm3": 0.23,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-076",
+      "dataset": "lits",
+      "organ_dice": 0.8363,
+      "tumor_dice": 0.3719,
+      "pred_organ_cm3": 322.58,
+      "pred_tumor_cm3": 31.48,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-077",
+      "dataset": "lits",
+      "organ_dice": 0.7043,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 260.48,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-078",
+      "dataset": "lits",
+      "organ_dice": 0.4856,
+      "tumor_dice": 0.2319,
+      "pred_organ_cm3": 762.3,
+      "pred_tumor_cm3": 3.36,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-079",
+      "dataset": "lits",
+      "organ_dice": 0.7982,
+      "tumor_dice": 0.1998,
+      "pred_organ_cm3": 211.8,
+      "pred_tumor_cm3": 0.4,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-080",
+      "dataset": "lits",
+      "organ_dice": 0.7542,
+      "tumor_dice": 0.1668,
+      "pred_organ_cm3": 496.23,
+      "pred_tumor_cm3": 2.09,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-081",
+      "dataset": "lits",
+      "organ_dice": 0.3011,
+      "tumor_dice": 0.8046,
+      "pred_organ_cm3": 155.18,
+      "pred_tumor_cm3": 1.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-082",
+      "dataset": "lits",
+      "organ_dice": 0.2057,
+      "tumor_dice": 0.015,
+      "pred_organ_cm3": 10373.55,
+      "pred_tumor_cm3": 0.45,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-083",
+      "dataset": "lits",
+      "organ_dice": 0.3563,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 309.61,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-084",
+      "dataset": "lits",
+      "organ_dice": 0.2535,
+      "tumor_dice": 0.1758,
+      "pred_organ_cm3": 188.08,
+      "pred_tumor_cm3": 20.89,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-085",
+      "dataset": "lits",
+      "organ_dice": 0.2453,
+      "tumor_dice": 0.3429,
+      "pred_organ_cm3": 267.31,
+      "pred_tumor_cm3": 1.36,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-086",
+      "dataset": "lits",
+      "organ_dice": 0.3767,
+      "tumor_dice": 0.0167,
+      "pred_organ_cm3": 508.3,
+      "pred_tumor_cm3": 0.02,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-087",
+      "dataset": "lits",
+      "organ_dice": 0.0763,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 43.27,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-088",
+      "dataset": "lits",
+      "organ_dice": 0.1737,
+      "tumor_dice": 0.4434,
+      "pred_organ_cm3": 180.06,
+      "pred_tumor_cm3": 26.37,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-089",
+      "dataset": "lits",
+      "organ_dice": 0.3324,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 691.95,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-090",
+      "dataset": "lits",
+      "organ_dice": 0.3665,
+      "tumor_dice": 0.1741,
+      "pred_organ_cm3": 317.31,
+      "pred_tumor_cm3": 7.8,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-091",
+      "dataset": "lits",
+      "organ_dice": 0.3004,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 496.79,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-092",
+      "dataset": "lits",
+      "organ_dice": 0.4426,
+      "tumor_dice": 0.5473,
+      "pred_organ_cm3": 253.43,
+      "pred_tumor_cm3": 0.34,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-093",
+      "dataset": "lits",
+      "organ_dice": 0.0437,
+      "tumor_dice": 0.3294,
+      "pred_organ_cm3": 34.81,
+      "pred_tumor_cm3": 19.57,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-094",
+      "dataset": "lits",
+      "organ_dice": 0.0972,
+      "tumor_dice": 0.0527,
+      "pred_organ_cm3": 49.04,
+      "pred_tumor_cm3": 1.03,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-095",
+      "dataset": "lits",
+      "organ_dice": 0.2089,
+      "tumor_dice": 0.0,
+      "pred_organ_cm3": 212.88,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-096",
+      "dataset": "lits",
+      "organ_dice": 0.2954,
+      "tumor_dice": 0.1746,
+      "pred_organ_cm3": 294.23,
+      "pred_tumor_cm3": 1.38,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-097",
+      "dataset": "lits",
+      "organ_dice": 0.1971,
+      "tumor_dice": 0.3389,
+      "pred_organ_cm3": 186.2,
+      "pred_tumor_cm3": 193.0,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-098",
+      "dataset": "lits",
+      "organ_dice": 0.4387,
+      "tumor_dice": 0.2492,
+      "pred_organ_cm3": 580.59,
+      "pred_tumor_cm3": 26.74,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-099",
+      "dataset": "lits",
+      "organ_dice": 0.5861,
+      "tumor_dice": 0.6684,
+      "pred_organ_cm3": 667.18,
+      "pred_tumor_cm3": 1.97,
       "has_pred_tumor": true
     },
     {
@@ -399,12 +3441,66 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-101",
+      "dataset": "lits",
+      "organ_dice": 0.4,
+      "tumor_dice": 0.3852,
+      "pred_organ_cm3": 446.42,
+      "pred_tumor_cm3": 28.86,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-102",
       "dataset": "lits",
       "organ_dice": 0.3206,
       "tumor_dice": 0.3436,
       "pred_organ_cm3": 339.82,
       "pred_tumor_cm3": 3.45,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-103",
+      "dataset": "lits",
+      "organ_dice": 0.6256,
+      "tumor_dice": 0.0861,
+      "pred_organ_cm3": 920.64,
+      "pred_tumor_cm3": 1.15,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-104",
+      "dataset": "lits",
+      "organ_dice": 0.1541,
+      "tumor_dice": 0.0581,
+      "pred_organ_cm3": 266.6,
+      "pred_tumor_cm3": 2.74,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-105",
+      "dataset": "lits",
+      "organ_dice": 0.1585,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 106.86,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-106",
+      "dataset": "lits",
+      "organ_dice": 0.1903,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 176.85,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-107",
+      "dataset": "lits",
+      "organ_dice": 0.2931,
+      "tumor_dice": 0.435,
+      "pred_organ_cm3": 168.35,
+      "pred_tumor_cm3": 0.77,
       "has_pred_tumor": true
     },
     {
@@ -417,6 +3513,78 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-109",
+      "dataset": "lits",
+      "organ_dice": 0.3804,
+      "tumor_dice": 0.4513,
+      "pred_organ_cm3": 248.77,
+      "pred_tumor_cm3": 10.92,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-110",
+      "dataset": "lits",
+      "organ_dice": 0.2361,
+      "tumor_dice": 0.4458,
+      "pred_organ_cm3": 139.95,
+      "pred_tumor_cm3": 25.33,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-111",
+      "dataset": "lits",
+      "organ_dice": 0.4787,
+      "tumor_dice": 0.4472,
+      "pred_organ_cm3": 437.22,
+      "pred_tumor_cm3": 1.04,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-112",
+      "dataset": "lits",
+      "organ_dice": 0.2829,
+      "tumor_dice": 0.7207,
+      "pred_organ_cm3": 729.2,
+      "pred_tumor_cm3": 0.28,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-113",
+      "dataset": "lits",
+      "organ_dice": 0.3545,
+      "tumor_dice": 0.1241,
+      "pred_organ_cm3": 389.74,
+      "pred_tumor_cm3": 2.0,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-114",
+      "dataset": "lits",
+      "organ_dice": 0.2493,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 371.02,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-115",
+      "dataset": "lits",
+      "organ_dice": 0.3055,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 537.67,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-116",
+      "dataset": "lits",
+      "organ_dice": 0.0406,
+      "tumor_dice": 0.0307,
+      "pred_organ_cm3": 34.92,
+      "pred_tumor_cm3": 3.11,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-117",
       "dataset": "lits",
       "organ_dice": 0.238,
@@ -426,12 +3594,120 @@
       "has_pred_tumor": true
     },
     {
+      "case_id": "LiTs-118",
+      "dataset": "lits",
+      "organ_dice": 0.4662,
+      "tumor_dice": 0.2129,
+      "pred_organ_cm3": 423.22,
+      "pred_tumor_cm3": 357.07,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-119",
+      "dataset": "lits",
+      "organ_dice": 0.2997,
+      "tumor_dice": 1.0,
+      "pred_organ_cm3": 119.24,
+      "pred_tumor_cm3": 0,
+      "has_pred_tumor": false
+    },
+    {
+      "case_id": "LiTs-120",
+      "dataset": "lits",
+      "organ_dice": 0.7418,
+      "tumor_dice": 0.462,
+      "pred_organ_cm3": 704.21,
+      "pred_tumor_cm3": 1.72,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-121",
+      "dataset": "lits",
+      "organ_dice": 0.6038,
+      "tumor_dice": 0.0455,
+      "pred_organ_cm3": 1029.28,
+      "pred_tumor_cm3": 0.04,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-122",
+      "dataset": "lits",
+      "organ_dice": 0.4121,
+      "tumor_dice": 0.0774,
+      "pred_organ_cm3": 171.44,
+      "pred_tumor_cm3": 0.96,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-123",
+      "dataset": "lits",
+      "organ_dice": 0.612,
+      "tumor_dice": 0.1381,
+      "pred_organ_cm3": 424.03,
+      "pred_tumor_cm3": 4.74,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-124",
+      "dataset": "lits",
+      "organ_dice": 0.0996,
+      "tumor_dice": 0.4911,
+      "pred_organ_cm3": 37.98,
+      "pred_tumor_cm3": 24.93,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-125",
+      "dataset": "lits",
+      "organ_dice": 0.8545,
+      "tumor_dice": 0.2616,
+      "pred_organ_cm3": 610.77,
+      "pred_tumor_cm3": 0.03,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-126",
+      "dataset": "lits",
+      "organ_dice": 0.2803,
+      "tumor_dice": 0.3462,
+      "pred_organ_cm3": 223.75,
+      "pred_tumor_cm3": 0.32,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-127",
+      "dataset": "lits",
+      "organ_dice": 0.2403,
+      "tumor_dice": 0.4706,
+      "pred_organ_cm3": 164.87,
+      "pred_tumor_cm3": 0.07,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-128",
+      "dataset": "lits",
+      "organ_dice": 0.0886,
+      "tumor_dice": 0.1291,
+      "pred_organ_cm3": 72.17,
+      "pred_tumor_cm3": 6.25,
+      "has_pred_tumor": true
+    },
+    {
       "case_id": "LiTs-129",
       "dataset": "lits",
       "organ_dice": 0.205,
       "tumor_dice": 0.3942,
       "pred_organ_cm3": 16712.03,
       "pred_tumor_cm3": 270.76,
+      "has_pred_tumor": true
+    },
+    {
+      "case_id": "LiTs-130",
+      "dataset": "lits",
+      "organ_dice": 0.4477,
+      "tumor_dice": 0.1915,
+      "pred_organ_cm3": 330.95,
+      "pred_tumor_cm3": 39.57,
       "has_pred_tumor": true
     }
   ]
