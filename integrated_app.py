@@ -671,6 +671,140 @@ window.addEventListener('resize', () => {{
     return html
 
 
+def build_4d_viewer_html(static_meshes, frames, label_map, opacity_map,
+                         frame_labels=None, bg_color="0a0e1a", height=560, fps=4):
+    """4D viewer: a time-series of 3D meshes scrubbed with a slider (+ play).
+
+    static_meshes : {label_id: mesh}  structures that DON'T change over time (always shown)
+    frames        : [ {label_id: mesh}, ... ]  one entry per timepoint; only the active
+                    frame's meshes are visible. mesh = {verts(Nx3 f32), faces(Mx3 i32),
+                    normals, n_verts, n_faces}.
+    This is the 3D analogue of the 2D slice slider: drag time -> swap the whole 3D frame.
+    Real 4D data (CINE / longitudinal series) drops straight in as `frames`.
+    """
+    def to_md(meshes):
+        md = []
+        for lid, m in meshes.items():
+            cfg = label_map.get(str(lid), label_map.get(lid, {}))
+            rgb = cfg.get("rgb", [200, 120, 60]); op = opacity_map.get(str(lid), opacity_map.get(lid, 0.9))
+            nrm = m.get("normals")
+            md.append({
+                "id": int(lid), "name": cfg.get("name", f"L{lid}"), "color": rgb, "opacity": float(op),
+                "vertices": base64.b64encode(np.ascontiguousarray(m["verts"], dtype=np.float32).tobytes()).decode(),
+                "faces": base64.b64encode(np.ascontiguousarray(m["faces"], dtype=np.int32).tobytes()).decode(),
+                "normals": base64.b64encode(np.ascontiguousarray(nrm, dtype=np.float32).tobytes()).decode() if nrm is not None else None,
+                "n_verts": int(m["n_verts"]), "n_faces": int(m["n_faces"]),
+            })
+        return md
+
+    static_md = to_md(static_meshes)
+    frames_md = [to_md(fr) for fr in frames]
+    if frame_labels is None:
+        frame_labels = [f"t{i}" for i in range(len(frames_md))]
+
+    tokens = {
+        "__BG__": bg_color, "__H__": str(height), "__FPS__": str(fps),
+        "__STATIC__": json.dumps(static_md), "__FRAMES__": json.dumps(frames_md),
+        "__LABELS__": json.dumps(frame_labels),
+    }
+    html = r'''<!DOCTYPE html><html><head><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#__BG__; overflow:hidden; font-family:Inter,sans-serif; }
+#c { width:100%; height:__H__px; position:relative; }
+canvas { display:block; border-radius:8px; }
+.lg { position:absolute; top:10px; right:10px; z-index:10; background:rgba(0,0,0,0.45);
+  border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:10px 14px; backdrop-filter:blur(8px); }
+.lg .t { color:rgba(255,255,255,0.5); font-size:10px; font-weight:600; text-transform:uppercase;
+  letter-spacing:0.06em; margin-bottom:6px; }
+.le { display:flex; align-items:center; gap:7px; padding:3px 0; cursor:pointer; }
+.le .d { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+.le .n { color:rgba(255,255,255,0.8); font-size:11px; }
+.le.hid .n { color:rgba(255,255,255,0.3); text-decoration:line-through; }
+.bar { position:absolute; bottom:10px; left:10px; right:10px; z-index:10; display:flex; align-items:center;
+  gap:12px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.15); border-radius:8px;
+  padding:8px 14px; backdrop-filter:blur(8px); }
+.bar button { background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);
+  border-radius:5px; padding:5px 12px; cursor:pointer; font-size:12px; min-width:78px; }
+.bar button:hover { background:rgba(255,255,255,0.22); }
+.bar input[type=range] { flex:1; accent-color:#3b82f6; }
+.bar .lab { color:#fff; font-size:12px; font-family:'SF Mono',monospace; min-width:90px; text-align:right; }
+</style></head><body>
+<div id="c">
+  <div class="lg" id="lg"></div>
+  <div class="bar">
+    <button id="pb" onclick="window.tp()">&#9654; Play</button>
+    <input type="range" id="sl" min="0" max="0" value="0" step="1" oninput="window.sf(parseInt(this.value))">
+    <div class="lab" id="tl"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const STATIC=__STATIC__, FRAMES=__FRAMES__, LABELS=__LABELS__, FPS=__FPS__;
+const ct=document.getElementById('c');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x__BG__);
+const cam=new THREE.PerspectiveCamera(35, ct.clientWidth/__H__, 0.1, 50000);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(ct.clientWidth,__H__);
+ren.setPixelRatio(Math.min(window.devicePixelRatio,2)); ren.toneMapping=THREE.ACESFilmicToneMapping;
+ren.toneMappingExposure=1.2; ct.appendChild(ren.domElement);
+const hl=new THREE.DirectionalLight(0xffffff,1.5); hl.position.set(0,0.3,1); cam.add(hl);
+const fl=new THREE.DirectionalLight(0x8899bb,0.4); fl.position.set(0,-0.2,-0.8); cam.add(fl);
+scene.add(new THREE.AmbientLight(0xffffff,0.5));
+scene.add(new THREE.HemisphereLight(0xeef4ff,0x334455,0.25)); scene.add(cam);
+const ctrl=new OrbitControls(cam,ren.domElement); ctrl.enableDamping=true; ctrl.dampingFactor=0.08;
+function b2f(b){const s=atob(b),a=new ArrayBuffer(s.length),v=new Uint8Array(a);for(let i=0;i<s.length;i++)v[i]=s.charCodeAt(i);return new Float32Array(a);}
+function b2i(b){const s=atob(b),a=new ArrayBuffer(s.length),v=new Uint8Array(a);for(let i=0;i<s.length;i++)v[i]=s.charCodeAt(i);return new Int32Array(a);}
+const byId={};
+function build(md,group){
+  md.forEach(m=>{
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(b2f(m.vertices),3));
+    const fc=b2i(m.faces); const idx=new Uint32Array(fc.length); for(let i=0;i<fc.length;i++)idx[i]=fc[i];
+    g.setIndex(new THREE.BufferAttribute(idx,1));
+    if(m.normals) g.setAttribute('normal',new THREE.Float32BufferAttribute(b2f(m.normals),3)); else g.computeVertexNormals();
+    const c=new THREE.Color(m.color[0]/255,m.color[1]/255,m.color[2]/255);
+    const mt=new THREE.MeshStandardMaterial({color:c,metalness:0.05,roughness:0.5,transparent:m.opacity<0.95,opacity:m.opacity,side:THREE.DoubleSide,depthWrite:m.opacity>=0.95});
+    const ms=new THREE.Mesh(g,mt); ms.userData={id:m.id,name:m.name};
+    group.add(ms); (byId[m.id]=byId[m.id]||[]).push(ms);
+  });
+}
+const sg=new THREE.Group(); build(STATIC,sg); scene.add(sg);
+const fg=FRAMES.map(md=>{const g=new THREE.Group(); build(md,g); scene.add(g); return g;});
+// frame the camera over EVERYTHING (so it stays fixed as the frame changes)
+fg.forEach(g=>g.visible=true);
+const box=new THREE.Box3().setFromObject(scene);
+const cen=box.getCenter(new THREE.Vector3()), szv=box.getSize(new THREE.Vector3());
+const mx=Math.max(szv.x,szv.y,szv.z)||1; const ds=mx*2.2;
+ctrl.target.copy(cen); cam.position.set(cen.x+ds*0.7,cen.y-ds*0.7,cen.z+ds*0.5);
+cam.near=mx*0.005; cam.far=mx*25; cam.updateProjectionMatrix();
+fg.forEach((g,k)=>g.visible=(k===0));
+// legend (union of structure ids)
+const seen={}; let lh='<div class="t">Structures</div>';
+STATIC.concat(FRAMES.length?FRAMES[0]:[]).forEach(m=>{
+  if(seen[m.id])return; seen[m.id]=1;
+  lh+='<div class="le" data-id="'+m.id+'" onclick="window.tm('+m.id+')"><div class="d" style="background:rgb('+m.color+')"></div><div class="n">'+m.name+'</div></div>';
+});
+document.getElementById('lg').innerHTML=lh;
+window.tm=function(id){const arr=byId[id]||[]; if(!arr.length)return; const nv=!arr[0].visible; arr.forEach(m=>m.visible=nv); const el=document.querySelector('.le[data-id="'+id+'"]'); if(el)el.classList.toggle('hid',!nv);};
+// time control
+let cur=0, playing=false, timer=null;
+const sl=document.getElementById('sl'), tl=document.getElementById('tl'), pb=document.getElementById('pb');
+sl.max=Math.max(0,FRAMES.length-1);
+window.sf=function(i){ cur=Math.max(0,Math.min(FRAMES.length-1,i)); fg.forEach((g,k)=>g.visible=(k===cur)); sl.value=cur; tl.textContent=(LABELS[cur]||('t'+cur))+'  ('+(cur+1)+'/'+FRAMES.length+')'; };
+window.tp=function(){ if(playing){clearInterval(timer); playing=false; pb.innerHTML='&#9654; Play'; return;} if(FRAMES.length<2)return; playing=true; pb.innerHTML='&#10073;&#10073; Pause'; timer=setInterval(()=>{ window.sf((cur+1)%FRAMES.length); }, 1000/FPS); };
+window.sf(0);
+function anim(){ requestAnimationFrame(anim); ctrl.update(); ren.render(scene,cam); } anim();
+window.addEventListener('resize',()=>{ cam.aspect=ct.clientWidth/__H__; cam.updateProjectionMatrix(); ren.setSize(ct.clientWidth,__H__); });
+</script></body></html>'''
+    for k, v in tokens.items():
+        html = html.replace(k, v)
+    return html
+
+
 def prepare_volume_data(ct_data, label_data, voxel_sizes=None):
     """Downsample and window CT + labels for client-side slice rendering.
 
@@ -1853,12 +1987,13 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir = st.tabs([
+mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
     "FLARE24: Multi-Organ Atlas",
     "SEMIR: GT ↔ Prediction",
+    "4D: Temporal 3D",
 ])
 
 
@@ -5413,6 +5548,117 @@ with mod_semir:
                 st.markdown(f"**SEMIR Prediction** · {_cid}")
                 _semir_render(os.path.join(BASE_DIR, "mmkg_cache_ssl", _cid),
                               _kp="sempred", _three_h=460)
+
+
+# ============================================================================
+# MODULE 6: 4D — Temporal 3D (array of 3D volumes scrubbed over time)
+# ============================================================================
+# 4D = a time-series of 3D segmentations. Like the 2D slice slider drags through
+# slices of one volume, this drags through TIME across a stack of 3D meshes.
+# Until real 4D data (CINE / longitudinal series) arrives, we synthesize a
+# placeholder time-series from a ground-truth case by evolving the tumor over T
+# frames (the organ stays as a static anchor). Real frames drop straight into
+# build_4d_viewer_html(frames=...).
+with mod_4d:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>4D: Temporal 3D Viewer</h1>
+            <p>A time-series of 3D segmentations — scrub or play through time the way the slice
+               slider scrubs through 2D slices. Each timepoint is a full 3D mesh frame.</p>
+        </div>
+        <div class="platform-badge">4D · 3D-over-time</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info(
+        "**Placeholder data:** real 4D series (CINE / longitudinal scans) aren't here yet, so this "
+        "synthesizes a temporal sequence from a **ground-truth** case — the organ is held fixed and the "
+        "tumor is evolved over time. It demonstrates the 4D mechanism end-to-end; when you provide a real "
+        "3D-over-time stack, it replaces the synthetic frames with no UI change.",
+        icon="🧪",
+    )
+
+    import glob as _glob
+    _gt_dirs = sorted(_glob.glob(os.path.join(BASE_DIR, "mmkg_cache", "pancreas_*"))) \
+             + sorted(_glob.glob(os.path.join(BASE_DIR, "mmkg_cache", "LiTs-*")))
+    _gt_ids = [os.path.basename(d) for d in _gt_dirs]
+
+    if not _gt_ids:
+        st.warning("No ground-truth caches found to use as placeholder frames.")
+    else:
+        c1, c2, c3, c4 = st.columns([2, 1, 1, 1])
+        with c1:
+            _f4_ds = st.radio("Dataset", ["Pancreas", "LiTS"], horizontal=True, key="f4_ds")
+            _prefix = "pancreas_" if _f4_ds == "Pancreas" else "LiTs-"
+            _pool = [c for c in _gt_ids if c.startswith(_prefix)]
+            _f4_case = st.selectbox("Base case (ground truth)", _pool, key="f4_case") if _pool else None
+        with c2:
+            _f4_T = st.slider("Time frames", 4, 16, 8, key="f4_T")
+        with c3:
+            _f4_mode = st.selectbox("Evolution", ["grow", "grow → shrink", "shrink"], key="f4_mode")
+        with c4:
+            _f4_fps = st.slider("Play FPS", 1, 10, 4, key="f4_fps")
+
+        if _f4_case:
+            _cdir = os.path.join(BASE_DIR, "mmkg_cache", _f4_case)
+            _mp = os.path.join(_cdir, "metadata.json"); _xp = os.path.join(_cdir, "meshes.json")
+            if not (os.path.exists(_mp) and os.path.exists(_xp)):
+                st.error(f"Cache missing for {_f4_case}.")
+            else:
+                with open(_mp) as _f: _meta = json.load(_f)
+                with open(_xp) as _f: _mraw = json.load(_f)
+                _lc = _meta.get("label_config", {})
+                _lmap = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+                         for lid, cfg in _lc.items()}
+                _opac = {"1": 0.3, "2": 0.95}
+
+                def _f4_dec(m):
+                    return {
+                        "verts": np.frombuffer(base64.b64decode(m["verts_b64"]), dtype=np.float32).reshape(-1, 3),
+                        "faces": np.frombuffer(base64.b64decode(m["faces_b64"]), dtype=np.int32).reshape(-1, 3),
+                        "normals": np.frombuffer(base64.b64decode(m["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+                        "n_verts": m["n_verts"], "n_faces": m["n_faces"],
+                    }
+
+                if "2" not in _mraw:
+                    st.warning(f"{_f4_case} has no tumor mesh to evolve — pick another case.")
+                else:
+                    _static = {"1": _f4_dec(_mraw["1"])} if "1" in _mraw else {}
+                    _tumor = _f4_dec(_mraw["2"])
+                    _ccent = _tumor["verts"].mean(axis=0)
+
+                    def _scale_at(t):
+                        u = t / (_f4_T - 1) if _f4_T > 1 else 0.0
+                        if _f4_mode == "grow":
+                            return 0.5 + 1.0 * u                 # 0.5x -> 1.5x
+                        if _f4_mode == "shrink":
+                            return 1.5 - 1.0 * u                 # 1.5x -> 0.5x
+                        return 0.6 + 0.7 * float(np.sin(np.pi * u))  # grow -> shrink
+
+                    _frames, _labels = [], []
+                    for t in range(_f4_T):
+                        s = _scale_at(t)
+                        v = (_ccent + (_tumor["verts"] - _ccent) * s).astype(np.float32)
+                        _frames.append({"2": {**_tumor, "verts": v}})
+                        _labels.append(f"t={t}  (×{s:.2f})")
+
+                    _gt_tvol = _meta.get("stats", {}).get("2", {}).get("volume_cm3", 0)
+                    st.caption(
+                        f"Base tumor {_gt_tvol} cm³ · {_f4_T} frames · synthetic scale "
+                        f"{_scale_at(0):.2f}→{_scale_at(_f4_T-1):.2f} of the GT tumor "
+                        f"({_f4_ds}, organ held static). Drag the slider or press Play."
+                    )
+                    components.html(
+                        build_4d_viewer_html(_static, _frames, _lmap, _opac,
+                                             frame_labels=_labels, height=560, fps=_f4_fps),
+                        height=585, scrolling=False,
+                    )
+                    st.caption(
+                        "▶ This is the 4D mechanism: each slider position swaps in a complete 3D frame. "
+                        "Real input = an ordered list of 3D segmentation volumes (one per timepoint); we mesh "
+                        "each and pass them as `frames` — identical viewer, real motion."
+                    )
 
 
 # ============================================================================
