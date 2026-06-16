@@ -805,6 +805,91 @@ window.addEventListener('resize',()=>{ cam.aspect=ct.clientWidth/__H__; cam.upda
     return html
 
 
+def build_4d_slice_viewer_html(frames_vol, label_map, height=430, fps=3):
+    """4D slice viewer: axial/coronal/sagittal slices + a TIME slider that swaps
+    the whole volume. frames_vol = [ {ct_b64, lb_b64, sx, sy, sz}, ... ] (same
+    dims across frames). The 2D analogue of the 4D mesh viewer."""
+    label_colors = {}
+    for lid, cfg in label_map.items():
+        if str(lid) == "0" or not cfg.get("show", True):
+            continue
+        rgb = cfg.get("rgb", [128, 128, 128])
+        label_colors[int(lid)] = {"r": rgb[0], "g": rgb[1], "b": rgb[2]}
+    sx, sy, sz = frames_vol[0]["sx"], frames_vol[0]["sy"], frames_vol[0]["sz"]
+    frames_js = [{"ct": f["ct_b64"], "lb": f["lb_b64"]} for f in frames_vol]
+    tokens = {
+        "__SX__": str(sx), "__SY__": str(sy), "__SZ__": str(sz), "__HH__": f"{height}px",
+        "__FPS__": str(fps), "__LC__": json.dumps(label_colors), "__FRAMES__": json.dumps(frames_js),
+    }
+    html = r'''<!DOCTYPE html><html><head><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a1a; font-family:Inter,sans-serif; overflow:hidden; }
+.wrap { display:flex; width:100%; height:__HH__; gap:3px; padding:3px; }
+.panel { flex:1; display:flex; flex-direction:column; background:#000; border-radius:4px; overflow:hidden; }
+.panel .hdr { display:flex; justify-content:space-between; padding:4px 8px; background:#222; color:#aaa; font-size:11px; font-weight:600; }
+.panel .hdr .info { color:#888; font-size:10px; font-family:'SF Mono',monospace; }
+.cv-wrap { flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#000; }
+.cv-wrap canvas { max-width:100%; max-height:100%; object-fit:contain; image-rendering:pixelated; }
+.sb { width:100%; height:20px; background:#222; display:flex; align-items:center; padding:0 6px; }
+.sb input { width:100%; height:4px; -webkit-appearance:none; appearance:none; background:#444; border-radius:2px; cursor:pointer; }
+.sb input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; background:#58a6ff; border-radius:50%; cursor:pointer; }
+.tbar { position:fixed; bottom:0; left:0; right:0; height:34px; background:#10151f; border-top:1px solid #2a3344;
+  display:flex; align-items:center; gap:12px; padding:0 14px; }
+.tbar button { background:#1f6feb; color:#fff; border:none; border-radius:5px; padding:5px 12px; cursor:pointer; font-size:12px; min-width:78px; }
+.tbar input { flex:1; accent-color:#1f6feb; }
+.tbar .lab { color:#cbd5e1; font-size:12px; font-family:'SF Mono',monospace; min-width:120px; text-align:right; }
+.tbar .ttl { color:#7d8aa0; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+</style></head><body>
+<div class="wrap" style="height:calc(__HH__ - 34px);">
+  <div class="panel"><div class="hdr"><span>Axial</span><span class="info" id="i0"></span></div>
+    <div class="cv-wrap"><canvas id="c0"></canvas></div><div class="sb"><input type="range" id="s0" min="0" max="0" value="0"></div></div>
+  <div class="panel"><div class="hdr"><span>Coronal</span><span class="info" id="i1"></span></div>
+    <div class="cv-wrap"><canvas id="c1"></canvas></div><div class="sb"><input type="range" id="s1" min="0" max="0" value="0"></div></div>
+  <div class="panel"><div class="hdr"><span>Sagittal</span><span class="info" id="i2"></span></div>
+    <div class="cv-wrap"><canvas id="c2"></canvas></div><div class="sb"><input type="range" id="s2" min="0" max="0" value="0"></div></div>
+</div>
+<div class="tbar"><span class="ttl">Time</span><button id="pb" onclick="window.tp()">&#9654; Play</button>
+  <input type="range" id="ts" min="0" max="0" value="0" oninput="window.sft(parseInt(this.value))">
+  <span class="lab" id="tlab"></span></div>
+<script>
+(function(){
+const SX=__SX__,SY=__SY__,SZ=__SZ__,LC=__LC__,FPS=__FPS__,FRAMES=__FRAMES__,A=0.45;
+function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+const FR=FRAMES.map(f=>({ct:b64(f.ct),lb:b64(f.lb)}));
+let ft=0, ax=Math.floor(SZ/2), co=Math.floor(SY/2), sa=Math.floor(SX/2);
+const cv=[0,1,2].map(i=>document.getElementById('c'+i));
+const cx=cv.map(c=>c.getContext('2d'));
+const sl=[0,1,2].map(i=>document.getElementById('s'+i));
+const lb=[0,1,2].map(i=>document.getElementById('i'+i));
+sl[0].max=SZ-1; sl[0].value=ax; sl[1].max=SY-1; sl[1].value=co; sl[2].max=SX-1; sl[2].value=sa;
+function V(arr,x,y,z){return arr[x*SY*SZ+y*SZ+z];}
+function blend(v,lid){ if(lid>0&&LC[lid]){const c=LC[lid];return [Math.round(v*(1-A)+c.r*A),Math.round(v*(1-A)+c.g*A),Math.round(v*(1-A)+c.b*A)];} return [v,v,v]; }
+function rA(){const CT=FR[ft].ct,LB=FR[ft].lb;const c=cv[0];c.width=SX;c.height=SY;const img=cx[0].createImageData(SX,SY),d=img.data;
+  for(let y=0;y<SY;y++)for(let x=0;x<SX;x++){const p=(y*SX+x)*4;const[r,g,b]=blend(V(CT,x,y,ax),V(LB,x,y,ax));d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+  cx[0].putImageData(img,0,0);lb[0].textContent=ax+' / '+(SZ-1);}
+function rC(){const CT=FR[ft].ct,LB=FR[ft].lb;const c=cv[1];c.width=SX;c.height=SZ;const img=cx[1].createImageData(SX,SZ),d=img.data;
+  for(let row=0;row<SZ;row++){const z=SZ-1-row;for(let x=0;x<SX;x++){const p=(row*SX+x)*4;const[r,g,b]=blend(V(CT,x,co,z),V(LB,x,co,z));d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}}
+  cx[1].putImageData(img,0,0);lb[1].textContent=co+' / '+(SY-1);}
+function rS(){const CT=FR[ft].ct,LB=FR[ft].lb;const c=cv[2];c.width=SY;c.height=SZ;const img=cx[2].createImageData(SY,SZ),d=img.data;
+  for(let row=0;row<SZ;row++){const z=SZ-1-row;for(let y=0;y<SY;y++){const p=(row*SY+y)*4;const[r,g,b]=blend(V(CT,sa,y,z),V(LB,sa,y,z));d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}}
+  cx[2].putImageData(img,0,0);lb[2].textContent=sa+' / '+(SX-1);}
+function all(){rA();rC();rS();}
+sl[0].addEventListener('input',e=>{ax=+e.target.value;rA();});
+sl[1].addEventListener('input',e=>{co=+e.target.value;rC();});
+sl[2].addEventListener('input',e=>{sa=+e.target.value;rS();});
+const ts=document.getElementById('ts'),tlab=document.getElementById('tlab'),pb=document.getElementById('pb');
+ts.max=FR.length-1;
+window.sft=function(i){ft=Math.max(0,Math.min(FR.length-1,i));ts.value=ft;tlab.textContent='t '+(ft+1)+' / '+FR.length;all();};
+let playing=false,timer=null;
+window.tp=function(){ if(playing){clearInterval(timer);playing=false;pb.innerHTML='&#9654; Play';return;} if(FR.length<2)return; playing=true;pb.innerHTML='&#10073;&#10073; Pause'; timer=setInterval(()=>{window.sft((ft+1)%FR.length);},1000/FPS); };
+window.sft(0);
+})();
+</script></body></html>'''
+    for k, v in tokens.items():
+        html = html.replace(k, v)
+    return html
+
+
 def prepare_volume_data(ct_data, label_data, voxel_sizes=None):
     """Downsample and window CT + labels for client-side slice rendering.
 
@@ -5571,6 +5656,61 @@ with mod_4d:
     </div>
     """, unsafe_allow_html=True)
 
+    _src = st.radio("Data source",
+                    ["Synthetic placeholder (mesh scaling)", "Ingested 4D series"],
+                    horizontal=True, key="f4_src")
+    _4d_index = os.path.join(BASE_DIR, "mmkg_cache_4d", "index.json")
+
+    if _src == "Ingested 4D series":
+        def _f4_dec(m):
+            return {
+                "verts": np.frombuffer(base64.b64decode(m["verts_b64"]), dtype=np.float32).reshape(-1, 3),
+                "faces": np.frombuffer(base64.b64decode(m["faces_b64"]), dtype=np.int32).reshape(-1, 3),
+                "normals": np.frombuffer(base64.b64decode(m["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+                "n_verts": m["n_verts"], "n_faces": m["n_faces"],
+            }
+        if not os.path.exists(_4d_index):
+            st.info("No ingested 4D series yet. Build one with "
+                    "`python ingest_4d.py --seg <dir> --ct <dir> --name <id> --dataset pancreas` "
+                    "(see ingest_4d.py). Demo: run `python make_sample_4d.py` then that command.")
+        else:
+            _slist = json.load(open(_4d_index)).get("series", [])
+            if not _slist:
+                st.info("index.json has no series yet — run ingest_4d.py.")
+            else:
+                _cc1, _cc2 = st.columns([3, 1])
+                with _cc1:
+                    _sel = st.selectbox("4D series", [s["name"] for s in _slist], key="f4_series")
+                with _cc2:
+                    _ifps = st.slider("Play FPS", 1, 10, 4, key="f4_ifps")
+                with open(os.path.join(BASE_DIR, "mmkg_cache_4d", _sel, "series.json")) as _f:
+                    _series = json.load(_f)
+                _lc = _series.get("label_config", {})
+                _lmap = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60]), "show": True}
+                         for lid, cfg in _lc.items()}
+                _opac = {lid: (0.3 if int(lid) == 1 else 0.9) for lid in _lc}
+                _fr = _series["frames"]
+                st.caption(f"**{_sel}** · {_series.get('dataset')} · {len(_fr)} timepoints"
+                           + (" · with CT" if _series.get("has_ct") else " · labels only"))
+                _v3, _vs = st.tabs(["3D over time", "Slices over time"])
+                with _v3:
+                    _frames3d = [{lid: _f4_dec(m) for lid, m in fr["meshes"].items()} for fr in _fr]
+                    components.html(
+                        build_4d_viewer_html({}, _frames3d, _lmap, _opac,
+                                             frame_labels=[f"t={fr['t']}" for fr in _fr],
+                                             height=560, fps=_ifps),
+                        height=585, scrolling=False)
+                with _vs:
+                    if _series.get("has_ct") and all("volume" in fr for fr in _fr):
+                        components.html(
+                            build_4d_slice_viewer_html([fr["volume"] for fr in _fr], _lmap,
+                                                       height=430, fps=_ifps),
+                            height=455, scrolling=False)
+                    else:
+                        st.info("No per-frame CT volumes in this series — slice view unavailable.")
+        st.stop()
+
+    # ---------- Synthetic placeholder (mesh scaling) ----------
     st.info(
         "**Placeholder data:** real 4D series (CINE / longitudinal scans) aren't here yet, so this "
         "synthesizes a temporal sequence from a **ground-truth** case — the organ is held fixed and the "
