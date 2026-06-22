@@ -5711,6 +5711,113 @@ def build_airway_scrub_html(frames_b64, height=440, fps=6):
                 .replace("__INT__", str(int(1000 / max(1, fps)))))
 
 
+def build_airway_compare_html(vr_frames_b64, mesh_md, peep_label="", height=470, fps=6, bg="0a0e1a"):
+    """Side-by-side: workstation VR-render scrub (LEFT) vs the airway3d reconstructed
+    mesh (RIGHT) for ONE PEEP case, driven by a SINGLE play/slider. The shared index
+    advances the VR rotation frame AND spins the 3D mesh by the matching angle, so both
+    turn together and the difference is read at a glance. Mesh ships once (base64) and
+    spins client-side; the VR frames cycle client-side too (no server hits while playing)."""
+    uris = ["data:image/jpeg;base64," + b for b in vr_frames_b64]
+    html = r'''<!DOCTYPE html><html><head><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#__BG__; overflow:hidden; font-family:Inter,sans-serif; }
+#wrap { width:100%; height:__H__px; display:flex; flex-direction:column; }
+#panes { flex:1; display:flex; gap:8px; }
+.pane { flex:1; position:relative; height:__PANEH__px; background:#000; border:1px solid #1f2937;
+  border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.pane img { max-width:100%; max-height:100%; object-fit:contain; }
+.pane #rp { width:100%; height:100%; }
+.cap { position:absolute; top:8px; left:8px; z-index:5; background:rgba(0,0,0,0.55);
+  color:#cbd5e1; font-size:11px; font-weight:600; padding:3px 8px; border-radius:5px;
+  border:1px solid rgba(255,255,255,0.12); }
+.bar { display:flex; align-items:center; gap:12px; background:rgba(0,0,0,0.5);
+  border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 14px; margin-top:8px; }
+.bar button { background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:6px 16px;
+  font-weight:700; cursor:pointer; min-width:90px; }
+.bar input[type=range] { flex:1; accent-color:#3b82f6; }
+.bar .lab { color:#fff; font-size:12px; font-family:'SF Mono',monospace; min-width:140px; text-align:right; }
+</style></head><body>
+<div id="wrap">
+  <div id="panes">
+    <div class="pane"><div class="cap">Workstation VR reconstruction</div><img id="vrimg"/></div>
+    <div class="pane"><div class="cap">airway3d reconstructed mesh</div><div id="rp"></div></div>
+  </div>
+  <div class="bar">
+    <button id="pb">&#9654; Play</button>
+    <input id="sl" type="range" min="0" max="__MAXVR__" value="0" step="1"/>
+    <div class="lab" id="lab"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const VR=__VR__, MESH=__MESH__, NVR=VR.length, FPS=__FPS__, PEEP=__PEEP__;
+const img=document.getElementById('vrimg');
+const sl=document.getElementById('sl'), lab=document.getElementById('lab'), pb=document.getElementById('pb');
+// ---- right pane: three.js airway mesh ----
+const rp=document.getElementById('rp');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x__BG__);
+let W=rp.clientWidth||400, H=rp.clientHeight||400;
+const cam=new THREE.PerspectiveCamera(35, W/H, 0.1, 50000);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(W,H);
+ren.setPixelRatio(Math.min(window.devicePixelRatio,2)); ren.toneMapping=THREE.ACESFilmicToneMapping;
+ren.toneMappingExposure=1.2; rp.appendChild(ren.domElement);
+const hl=new THREE.DirectionalLight(0xffffff,1.5); hl.position.set(0,0.3,1); cam.add(hl);
+const fl=new THREE.DirectionalLight(0x8899bb,0.4); fl.position.set(0,-0.2,-0.8); cam.add(fl);
+scene.add(new THREE.AmbientLight(0xffffff,0.5));
+scene.add(new THREE.HemisphereLight(0xeef4ff,0x334455,0.25)); scene.add(cam);
+const ctrl=new OrbitControls(cam,ren.domElement); ctrl.enableDamping=true; ctrl.dampingFactor=0.08;
+function b2f(b){const s=atob(b),a=new ArrayBuffer(s.length),v=new Uint8Array(a);for(let i=0;i<s.length;i++)v[i]=s.charCodeAt(i);return new Float32Array(a);}
+function b2i(b){const s=atob(b),a=new ArrayBuffer(s.length),v=new Uint8Array(a);for(let i=0;i<s.length;i++)v[i]=s.charCodeAt(i);return new Int32Array(a);}
+const grp=new THREE.Group();
+MESH.forEach(m=>{
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(b2f(m.vertices),3));
+  const fc=b2i(m.faces); const idx=new Uint32Array(fc.length); for(let i=0;i<fc.length;i++)idx[i]=fc[i];
+  g.setIndex(new THREE.BufferAttribute(idx,1));
+  if(m.normals) g.setAttribute('normal',new THREE.Float32BufferAttribute(b2f(m.normals),3)); else g.computeVertexNormals();
+  const c=new THREE.Color(m.color[0]/255,m.color[1]/255,m.color[2]/255);
+  const mt=new THREE.MeshStandardMaterial({color:c,metalness:0.05,roughness:0.5,transparent:m.opacity<0.95,opacity:m.opacity,side:THREE.DoubleSide,depthWrite:m.opacity>=0.95});
+  grp.add(new THREE.Mesh(g,mt));
+});
+scene.add(grp);
+// recenter geometry at origin so the turntable spin is about the airway's own axis
+const box=new THREE.Box3().setFromObject(grp);
+const cen=box.getCenter(new THREE.Vector3()), szv=box.getSize(new THREE.Vector3());
+grp.children.forEach(m=>m.geometry.translate(-cen.x,-cen.y,-cen.z));
+const mx=Math.max(szv.x,szv.y,szv.z)||1, ds=mx*2.4;
+cam.up.set(0,1,0); cam.position.set(0,0,ds); ctrl.target.set(0,0,0);
+cam.near=mx*0.005; cam.far=mx*25; cam.updateProjectionMatrix(); ctrl.update();
+// ---- shared index drives BOTH ----
+let t=0, timer=null;
+function show(i){
+  t=((i%NVR)+NVR)%NVR;
+  img.src=VR[t];
+  grp.rotation.y = t/NVR*Math.PI*2;          // spin mesh in lockstep with the VR rotation
+  sl.value=t; lab.textContent=PEEP+' · rot '+(t+1)+'/'+NVR;
+}
+function stop(){ if(timer){clearInterval(timer); timer=null;} pb.innerHTML='&#9654; Play'; pb.style.background='#1d4ed8'; }
+function play(){ pb.innerHTML='&#9208; Pause'; pb.style.background='#b91c1c'; timer=setInterval(()=>show(t+1), 1000/FPS); }
+pb.addEventListener('click', ()=>{ timer?stop():play(); });
+sl.addEventListener('input', ()=>show(parseInt(sl.value)));
+window.addEventListener('resize', ()=>{ W=rp.clientWidth; H=rp.clientHeight; cam.aspect=W/H; cam.updateProjectionMatrix(); ren.setSize(W,H); });
+(function loop(){ requestAnimationFrame(loop); ctrl.update(); ren.render(scene,cam); })();
+show(0);
+</script></body></html>'''
+    paneh = max(120, int(height) - 54)
+    return (html.replace("__BG__", bg).replace("__H__", str(int(height)))
+                .replace("__PANEH__", str(paneh))
+                .replace("__MAXVR__", str(len(uris) - 1))
+                .replace("__VR__", json.dumps(uris))
+                .replace("__MESH__", json.dumps(mesh_md))
+                .replace("__FPS__", str(int(fps)))
+                .replace("__PEEP__", json.dumps(peep_label)))
+
+
 # ============================================================================
 # MODULE 6: 4D — Temporal 3D (array of 3D volumes scrubbed over time)
 # ============================================================================
@@ -5738,9 +5845,75 @@ with mod_4d:
                      "4D-Lung (respiratory CT)",
                      "4D Airway (segmented)",
                      "Airway 3D (CMH PEEP)",
-                     "Dynamic airway (PEEP)"],
+                     "Dynamic airway (PEEP)",
+                     "Compare: VR ↔ 3D (PEEP)"],
                     horizontal=True, key="f4_src")
     _4d_index = os.path.join(BASE_DIR, "mmkg_cache_4d", "index.json")
+
+    # ---------- Compare: workstation VR scrub vs reconstructed 3D mesh, per PEEP ----------
+    # One play/slider drives BOTH: the index advances the VR rotation frame AND spins the
+    # airway3d mesh by the matching angle, so the two turn together for side-by-side compare.
+    if _src == "Compare: VR ↔ 3D (PEEP)":
+        _vr_p = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh_airway", "meta.json")
+        _m3_p = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh3d_airway", "series.json")
+        if not (os.path.exists(_vr_p) and os.path.exists(_m3_p)):
+            st.info("Needs both caches: `python ingest_cmh_airway.py` (VR scrub) and "
+                    "`python -m airway3d.build cmh3d` (3D mesh).")
+            st.stop()
+        with open(_vr_p) as _f:
+            _vr = json.load(_f)
+        with open(_m3_p) as _f:
+            _m3 = json.load(_f)
+        st.caption(
+            "**Same case, two reconstructions, one play button.** LEFT = the workstation's "
+            "VR-rendered airway (pre-rendered rotation). RIGHT = the `airway3d` mesh segmented "
+            "from the de-identified axial cine, spun in lockstep. Pick a pressure and press Play "
+            "to compare the shape the two methods produce. (Mesh is geometry only — measured "
+            "calibers live in *Dynamic airway (PEEP)*.)")
+        _peeps = _vr["peeps"]
+        _by_peep = {fr["label"]: fr for fr in _m3["frames"]}     # "PEEP 5" -> reconstructed mesh frame
+        _lc = _m3.get("label_config", {})
+        _labels = [f"PEEP {p['peep']} cm H₂O" for p in _peeps]
+        _ca, _cb = st.columns([3, 1])
+        with _ca:
+            _sel = st.radio("Applied airway pressure", _labels, horizontal=True, key="cmp_peep")
+        with _cb:
+            _cfps = st.slider("Play FPS", 1, 12, 6, key="cmp_fps")
+        _pe = _peeps[_labels.index(_sel)]
+        _fr3 = _by_peep.get(f"PEEP {_pe['peep']}")
+        if _fr3 is None:
+            st.warning(f"No reconstructed mesh for PEEP {_pe['peep']} — run `python -m airway3d.build cmh3d`.")
+            st.stop()
+
+        def _orient_cmh3d(a):
+            o = a.copy(); o[:, 0] = a[:, 2]; o[:, 1] = -a[:, 0]; o[:, 2] = -a[:, 1]
+            return o
+
+        def _mesh_md(fr):
+            md = []
+            for lid, m in fr["meshes"].items():
+                v = _orient_cmh3d(np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3))
+                f = np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3)
+                _nb = m.get("normals_b64")
+                nrm = _orient_cmh3d(np.frombuffer(base64.b64decode(_nb), np.float32).reshape(-1, 3)) if _nb else None
+                cfg = _lc.get(lid, {})
+                md.append({
+                    "id": int(lid), "name": cfg.get("name", f"L{lid}"),
+                    "color": cfg.get("rgb", [200, 120, 60]), "opacity": 0.97 if int(lid) == 1 else 0.22,
+                    "vertices": base64.b64encode(np.ascontiguousarray(v, np.float32).tobytes()).decode(),
+                    "faces": base64.b64encode(np.ascontiguousarray(f, np.int32).tobytes()).decode(),
+                    "normals": base64.b64encode(np.ascontiguousarray(nrm, np.float32).tobytes()).decode() if nrm is not None else None,
+                    "n_verts": int(m["n_verts"]), "n_faces": int(m["n_faces"]),
+                })
+            return md
+
+        components.html(
+            build_airway_compare_html(_pe["frames_b64"], _mesh_md(_fr3),
+                                      peep_label=f"PEEP {_pe['peep']}", height=480, fps=_cfps),
+            height=512, scrolling=False)
+        st.caption("Drag the **right** pane to orbit the mesh freely; the left is the fixed VR rotation. "
+                   "**Lumen** (blue) is the reconstructed cast — note where the segmentation fragments.")
+        st.stop()
 
     # ---------- Dynamic airway CT at graded PEEP (de-identified) ----------
     # A different flavour of "4D": the time/anchor axis is APPLIED AIRWAY PRESSURE
