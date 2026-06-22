@@ -33,6 +33,7 @@ OUT = os.path.join(BASE, "mmkg_cache_4d")
 LABEL_CONFIGS = {
     "pancreas": {1: {"name": "Pancreas", "rgb": [230, 175, 45]}, 2: {"name": "Pancreatic Tumor", "rgb": [220, 50, 50]}},
     "lits": {1: {"name": "Liver", "rgb": [180, 90, 90]}, 2: {"name": "Liver Tumor", "rgb": [240, 60, 60]}},
+    "lung": {1: {"name": "Right Lung", "rgb": [90, 150, 220]}, 2: {"name": "Left Lung", "rgb": [110, 200, 160]}},
     "flare24": {1: {"name": "Liver", "rgb": [160, 100, 50]}, 2: {"name": "Right Kidney", "rgb": [190, 110, 90]},
                 3: {"name": "Spleen", "rgb": [140, 70, 140]}, 4: {"name": "Pancreas", "rgb": [230, 175, 45]},
                 5: {"name": "Aorta", "rgb": [210, 50, 50]}, 6: {"name": "IVC", "rgb": [70, 70, 170]},

@@ -672,13 +672,19 @@ window.addEventListener('resize', () => {{
 
 
 def build_4d_viewer_html(static_meshes, frames, label_map, opacity_map,
-                         frame_labels=None, bg_color="0a0e1a", height=560, fps=4):
+                         frame_labels=None, bg_color="0a0e1a", height=560, fps=4,
+                         views=None):
     """4D viewer: a time-series of 3D meshes scrubbed with a slider (+ play).
 
     static_meshes : {label_id: mesh}  structures that DON'T change over time (always shown)
     frames        : [ {label_id: mesh}, ... ]  one entry per timepoint; only the active
                     frame's meshes are visible. mesh = {verts(Nx3 f32), faces(Mx3 i32),
                     normals, n_verts, n_faces}.
+    views         : optional [{name, dir:[x,y,z], up:[x,y,z]}, ...] camera presets shown as
+                    a button bar (e.g. anatomical Anterior/Posterior/Left/Right/Sup/Inf). The
+                    first entry is the initial view. None -> no buttons (default oblique cam),
+                    so other 4D modes are unaffected. Meshes must already be in the world
+                    frame the dir/up vectors assume (caller orients them).
     This is the 3D analogue of the 2D slice slider: drag time -> swap the whole 3D frame.
     Real 4D data (CINE / longitudinal series) drops straight in as `frames`.
     """
@@ -705,7 +711,7 @@ def build_4d_viewer_html(static_meshes, frames, label_map, opacity_map,
     tokens = {
         "__BG__": bg_color, "__H__": str(height), "__FPS__": str(fps),
         "__STATIC__": json.dumps(static_md), "__FRAMES__": json.dumps(frames_md),
-        "__LABELS__": json.dumps(frame_labels),
+        "__LABELS__": json.dumps(frame_labels), "__VIEWS__": json.dumps(views or []),
     }
     html = r'''<!DOCTYPE html><html><head><style>
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -728,8 +734,18 @@ canvas { display:block; border-radius:8px; }
 .bar button:hover { background:rgba(255,255,255,0.22); }
 .bar input[type=range] { flex:1; accent-color:#3b82f6; }
 .bar .lab { color:#fff; font-size:12px; font-family:'SF Mono',monospace; min-width:90px; text-align:right; }
+.vb { position:absolute; top:10px; left:10px; z-index:10; display:flex; flex-wrap:wrap; gap:5px;
+  max-width:180px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.15);
+  border-radius:8px; padding:8px 10px; backdrop-filter:blur(8px); }
+.vb .t { width:100%; color:rgba(255,255,255,0.5); font-size:10px; font-weight:600;
+  text-transform:uppercase; letter-spacing:0.06em; margin-bottom:2px; }
+.vb button { background:rgba(255,255,255,0.10); color:rgba(255,255,255,0.85);
+  border:1px solid rgba(255,255,255,0.22); border-radius:5px; padding:4px 9px; cursor:pointer;
+  font-size:11px; }
+.vb button:hover { background:rgba(59,130,246,0.5); }
 </style></head><body>
 <div id="c">
+  <div class="vb" id="vb"></div>
   <div class="lg" id="lg"></div>
   <div class="bar">
     <button id="pb" onclick="window.tp()">&#9654; Play</button>
@@ -744,7 +760,7 @@ canvas { display:block; border-radius:8px; }
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const STATIC=__STATIC__, FRAMES=__FRAMES__, LABELS=__LABELS__, FPS=__FPS__;
+const STATIC=__STATIC__, FRAMES=__FRAMES__, LABELS=__LABELS__, FPS=__FPS__, VIEWS=__VIEWS__;
 const ct=document.getElementById('c');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x__BG__);
 const cam=new THREE.PerspectiveCamera(35, ct.clientWidth/__H__, 0.1, 50000);
@@ -779,8 +795,22 @@ fg.forEach(g=>g.visible=true);
 const box=new THREE.Box3().setFromObject(scene);
 const cen=box.getCenter(new THREE.Vector3()), szv=box.getSize(new THREE.Vector3());
 const mx=Math.max(szv.x,szv.y,szv.z)||1; const ds=mx*2.2;
-ctrl.target.copy(cen); cam.position.set(cen.x+ds*0.7,cen.y-ds*0.7,cen.z+ds*0.5);
 cam.near=mx*0.005; cam.far=mx*25; cam.updateProjectionMatrix();
+// camera presets (anatomical views) — snap position along dir, set up vector
+function setView(dir,up){
+  cam.up.set(up[0],up[1],up[2]);
+  cam.position.set(cen.x+dir[0]*ds, cen.y+dir[1]*ds, cen.z+dir[2]*ds);
+  ctrl.target.copy(cen); cam.updateProjectionMatrix(); ctrl.update();
+}
+if(VIEWS.length){
+  let vh='<div class="t">View</div>';
+  VIEWS.forEach((v,i)=>vh+='<button onclick="window.gv('+i+')">'+v.name+'</button>');
+  document.getElementById('vb').innerHTML=vh;
+  window.gv=function(i){const v=VIEWS[i]; if(v) setView(v.dir,v.up);};
+  setView(VIEWS[0].dir, VIEWS[0].up);                 // initial view = first preset
+}else{
+  ctrl.target.copy(cen); cam.position.set(cen.x+ds*0.7,cen.y-ds*0.7,cen.z+ds*0.5); ctrl.update();
+}
 fg.forEach((g,k)=>g.visible=(k===0));
 // legend (union of structure ids)
 const seen={}; let lh='<div class="t">Structures</div>';
@@ -5635,6 +5665,52 @@ with mod_semir:
                               _kp="sempred", _three_h=460)
 
 
+def build_airway_scrub_html(frames_b64, height=440, fps=6):
+    """Client-side scrubber over a rotation series of DE-IDENTIFIED airway VR frames.
+    Frames are embedded as base64 JPEG data URIs and cycled entirely in-browser
+    (slider + play), so the payload ships once and scrubbing/animation never hits
+    the server (matters over the ngrok tunnel). Used by the 4D 'Dynamic airway' view."""
+    uris = ["data:image/jpeg;base64," + b for b in frames_b64]
+    n = len(uris)
+    html = """
+<div style="background:#000;border:1px solid #1f2937;border-radius:10px;padding:8px;">
+  <div style="display:flex;justify-content:center;align-items:center;height:__IMGH__px;background:#000;">
+    <img id="awimg" style="max-height:100%;max-width:100%;object-fit:contain;" />
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 6px 2px;">
+    <button id="awplay" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;
+       padding:6px 14px;font-weight:700;cursor:pointer;font-family:sans-serif;">&#9654; Play</button>
+    <input id="awslider" type="range" min="0" max="__MAX__" value="0" style="flex:1;accent-color:#3b82f6;">
+    <span id="awlabel" style="color:#9ca3af;font-family:sans-serif;font-size:13px;min-width:78px;
+       text-align:right;">rot 1/__N__</span>
+  </div>
+</div>
+<script>
+(function(){
+  var frames = __DATA__;
+  var img = document.getElementById('awimg');
+  var sl = document.getElementById('awslider');
+  var lab = document.getElementById('awlabel');
+  var btn = document.getElementById('awplay');
+  var n = frames.length, timer = null;
+  function show(i){ img.src = frames[i]; lab.textContent = 'rot ' + (i+1) + '/' + n; }
+  sl.addEventListener('input', function(){ show(parseInt(sl.value)); });
+  function stop(){ clearInterval(timer); timer=null; btn.innerHTML='&#9654; Play'; btn.style.background='#1d4ed8'; }
+  function step(){ var i=(parseInt(sl.value)+1)%n; sl.value=i; show(i); }
+  btn.addEventListener('click', function(){
+    if(timer){ stop(); } else { btn.innerHTML='&#9208; Pause'; btn.style.background='#b91c1c'; timer=setInterval(step, __INT__); }
+  });
+  show(0);
+})();
+</script>
+"""
+    return (html.replace("__IMGH__", str(int(height)))
+                .replace("__MAX__", str(n - 1))
+                .replace("__N__", str(n))
+                .replace("__DATA__", json.dumps(uris))
+                .replace("__INT__", str(int(1000 / max(1, fps)))))
+
+
 # ============================================================================
 # MODULE 6: 4D — Temporal 3D (array of 3D volumes scrubbed over time)
 # ============================================================================
@@ -5657,11 +5733,100 @@ with mod_4d:
     """, unsafe_allow_html=True)
 
     _src = st.radio("Data source",
-                    ["Synthetic placeholder (mesh scaling)", "Ingested 4D series"],
+                    ["Synthetic placeholder (mesh scaling)",
+                     "Ingested 4D series",
+                     "4D-Lung (respiratory CT)",
+                     "4D Airway (segmented)",
+                     "Dynamic airway (PEEP)"],
                     horizontal=True, key="f4_src")
     _4d_index = os.path.join(BASE_DIR, "mmkg_cache_4d", "index.json")
 
-    if _src == "Ingested 4D series":
+    # ---------- Dynamic airway CT at graded PEEP (de-identified) ----------
+    # A different flavour of "4D": the time/anchor axis is APPLIED AIRWAY PRESSURE
+    # (PEEP 5/7/8), and each frame is a pre-rendered 3D airway VR rotation (not a
+    # mesh). Source images carried burned-in PHI; only the sanitized, centre-cropped
+    # cache (mmkg_cache_4d/cmh_airway, built by ingest_cmh_airway.py) is read here.
+    if _src == "Dynamic airway (PEEP)":
+        _cmh_p = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh_airway", "meta.json")
+        if not os.path.exists(_cmh_p):
+            st.info("No de-identified airway cache yet — run `python ingest_cmh_airway.py` "
+                    "to crop the PHI and build `mmkg_cache_4d/cmh_airway/`.")
+            st.stop()
+        with open(_cmh_p) as _f:
+            _cmh = json.load(_f)
+        st.caption(
+            "**Dynamic 4D airway CT — de-identified.** Pediatric low-dose dynamic chest CT "
+            "(evaluation for tracheo-/bronchomalacia). The dynamic axis here is **applied "
+            "airway pressure (PEEP 5/7/8 cm H₂O)**, not breathing phase. Each frame is a "
+            "rotation of the segmented 3D airway tree; all patient identifiers were removed "
+            "by centre-cropping (only R/L orientation markers remain)."
+        )
+        _peeps = _cmh["peeps"]
+        _pe_labels = [f"PEEP {p['peep']} cm H₂O" for p in _peeps]
+        _ca, _cb = st.columns([3, 1])
+        with _ca:
+            _sel = st.radio("Applied airway pressure", _pe_labels, horizontal=True, key="cmh_peep")
+        with _cb:
+            _cfps = st.slider("Play FPS", 1, 12, 6, key="cmh_fps")
+        _pe = _peeps[_pe_labels.index(_sel)]
+
+        _lcol, _rcol = st.columns([3, 2])
+        with _lcol:
+            components.html(build_airway_scrub_html(_pe["frames_b64"], height=430, fps=_cfps),
+                            height=520, scrolling=False)
+            st.caption("Scrub or press **Play** to rotate the segmented 3D airway. "
+                       "**R / L** = radiological orientation (right/left).")
+        with _rcol:
+            st.markdown(f"**Airway caliber at {_sel}**")
+            _seg_order = ["Trachea", "Right mainstem", "Left mainstem"]
+            _ms = _pe["measurements"]
+            _rows = ""
+            for _seg in _seg_order:
+                _d = _ms.get(_seg, {})
+                _hl = "background:#3f1d1d;" if _seg == "Left mainstem" else ""
+                _rows += (
+                    f"<tr style='{_hl}'><td style='padding:4px 8px;'>{_seg}</td>"
+                    f"<td style='padding:4px 8px;text-align:right;'>{_d.get('max')}</td>"
+                    f"<td style='padding:4px 8px;text-align:right;'>{_d.get('min')}</td>"
+                    f"<td style='padding:4px 8px;text-align:right;font-weight:700;'>{_d.get('change_pct')}%</td></tr>"
+                )
+            st.markdown(
+                "<table style='border-collapse:collapse;font-size:13px;color:#e5e7eb;width:100%;'>"
+                "<tr style='color:#9ca3af;border-bottom:1px solid #374151;'>"
+                "<th style='padding:4px 8px;text-align:left;'>Segment</th>"
+                "<th style='padding:4px 8px;text-align:right;'>Max</th>"
+                "<th style='padding:4px 8px;text-align:right;'>Min</th>"
+                "<th style='padding:4px 8px;text-align:right;'>Change</th></tr>"
+                f"{_rows}</table>"
+                "<div style='color:#9ca3af;font-size:11px;margin-top:6px;'>"
+                "Cross-sectional area (sq.cm). Change = (max−min)/max — higher = more "
+                "dynamic collapse. The <b>left mainstem</b> (highlighted) is the most collapsible.</div>",
+                unsafe_allow_html=True,
+            )
+
+        # Collapsibility across the full pressure series — the "4D" story in one view.
+        st.markdown("**Collapsibility across PEEP** — caliber change % at each pressure")
+        _segs = ["Trachea", "Right mainstem", "Left mainstem"]
+        _hdr = "".join(f"<th style='padding:4px 10px;text-align:right;'>PEEP {p['peep']}</th>" for p in _peeps)
+        _body = ""
+        for _seg in _segs:
+            _cells = "".join(
+                f"<td style='padding:4px 10px;text-align:right;'>{p['measurements'].get(_seg,{}).get('change_pct')}%</td>"
+                for p in _peeps)
+            _body += (f"<tr><td style='padding:4px 10px;text-align:left;'>{_seg}</td>{_cells}</tr>")
+        st.markdown(
+            "<table style='border-collapse:collapse;font-size:13px;color:#e5e7eb;'>"
+            f"<tr style='color:#9ca3af;border-bottom:1px solid #374151;'>"
+            f"<th style='padding:4px 10px;text-align:left;'>Segment</th>{_hdr}</tr>"
+            f"{_body}</table>",
+            unsafe_allow_html=True,
+        )
+        st.stop()
+
+    if _src in ("Ingested 4D series", "4D-Lung (respiratory CT)", "4D Airway (segmented)"):
+        _is_lung = _src == "4D-Lung (respiratory CT)"
+        _is_airway = _src == "4D Airway (segmented)"
+
         def _f4_dec(m):
             return {
                 "verts": np.frombuffer(base64.b64decode(m["verts_b64"]), dtype=np.float32).reshape(-1, 3),
@@ -5669,45 +5834,135 @@ with mod_4d:
                 "normals": np.frombuffer(base64.b64decode(m["normals_b64"]), dtype=np.float32).reshape(-1, 3),
                 "n_verts": m["n_verts"], "n_faces": m["n_faces"],
             }
-        if not os.path.exists(_4d_index):
-            st.info("No ingested 4D series yet. Build one with "
-                    "`python ingest_4d.py --seg <dir> --ct <dir> --name <id> --dataset pancreas` "
-                    "(see ingest_4d.py). Demo: run `python make_sample_4d.py` then that command.")
-        else:
-            _slist = json.load(open(_4d_index)).get("series", [])
-            if not _slist:
-                st.info("index.json has no series yet — run ingest_4d.py.")
+
+        def _render_4d_series(_sel, _ifps):
+            with open(os.path.join(BASE_DIR, "mmkg_cache_4d", _sel, "series.json")) as _f:
+                _series = json.load(_f)
+            _lc = _series.get("label_config", {})
+            _lmap = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60]), "show": True}
+                     for lid, cfg in _lc.items()}
+            # Lungs render SOLID: translucent double-sided surfaces show their own
+            # triangulation through themselves and re-sort on every orbit, which looks
+            # like a shimmering/inconsistent grid. Opaque (>=0.95) turns on depthWrite
+            # and kills that. Organ/tumor pairs keep the organ faint to see the tumor.
+            _dsk = _series.get("dataset")
+            if _dsk == "lung":
+                _opac = {lid: 1.0 for lid in _lc}
+            elif _dsk == "airway":
+                _opac = {lid: (0.97 if int(lid) == 1 else 0.22) for lid in _lc}  # lumen solid, wall see-through
             else:
+                _opac = {lid: (0.3 if int(lid) == 1 else 0.9) for lid in _lc}
+            _fr = _series["frames"]
+            st.caption(f"**{_sel}** · {_series.get('dataset')} · {len(_fr)} timepoints"
+                       + (" · with CT" if _series.get("has_ct") else " · labels only"))
+            # Render only the selected view. st.tabs renders BOTH bodies every rerun,
+            # which would ship the meshes (~4MB) AND the slice volumes (~13MB) over the
+            # tunnel each time; a radio ships only the chosen view (3D default = light).
+            _has_slices = _series.get("has_ct") and all("volume" in fr for fr in _fr)
+            _views = ["3D over time"] + (["Slices over time"] if _has_slices else [])
+            _view = st.radio("View", _views, horizontal=True, key="f4_view",
+                             help="Rendered on demand — the slice view ships a larger payload, "
+                                  "so it loads only while selected.")
+            if _view == "3D over time":
+                _is_lungds = _series.get("dataset") == "lung"
+                _is_airwayds = _series.get("dataset") == "airway"
+
+                def _orient(a):
+                    # lung mesh coords are (Superior, Posterior, Left); rotate into world
+                    # X=Left, Y=Superior(up), Z=Anterior so the anatomical view presets and
+                    # an upright, side-by-side coronal default are correct.
+                    out = a.copy(); out[:, 0] = a[:, 2]; out[:, 1] = a[:, 0]; out[:, 2] = -a[:, 1]
+                    return out
+
+                def _orient_airway(a):
+                    # airway meshes are canonical RAS (x=Right, y=Anterior, z=Superior); map into
+                    # the SAME world frame as lungs: X=Left=-R, Y=Superior=S, Z=Anterior=A — so the
+                    # trachea points up and the anatomical view presets line up.
+                    out = a.copy(); out[:, 0] = -a[:, 0]; out[:, 1] = a[:, 2]; out[:, 2] = a[:, 1]
+                    return out
+
+                _tf = _orient if _is_lungds else (_orient_airway if _is_airwayds else None)
+                _frames3d = []
+                for fr in _fr:
+                    _fm = {}
+                    for lid, m in fr["meshes"].items():
+                        d = _f4_dec(m)
+                        if _tf is not None:
+                            d["verts"] = _tf(d["verts"]); d["normals"] = _tf(d["normals"])
+                        _fm[lid] = d
+                    _frames3d.append(_fm)
+                _anat_views = [
+                    {"name": "Anterior", "dir": [0, 0, 1], "up": [0, 1, 0]},
+                    {"name": "Posterior", "dir": [0, 0, -1], "up": [0, 1, 0]},
+                    {"name": "Left", "dir": [1, 0, 0], "up": [0, 1, 0]},
+                    {"name": "Right", "dir": [-1, 0, 0], "up": [0, 1, 0]},
+                    {"name": "Superior", "dir": [0, 1, 0], "up": [0, 0, 1]},
+                    {"name": "Inferior", "dir": [0, -1, 0], "up": [0, 0, -1]},
+                ] if (_is_lungds or _is_airwayds) else None
+                components.html(
+                    build_4d_viewer_html({}, _frames3d, _lmap, _opac,
+                                         frame_labels=[fr.get("label", f"t={fr['t']}") for fr in _fr],
+                                         height=560, fps=_ifps, views=_anat_views),
+                    height=585, scrolling=False)
+                if _is_lungds:
+                    st.caption("Views: **Anterior/Posterior/Left/Right/Superior/Inferior** (top-left). "
+                               "Right lung (blue) on your left = radiological convention. Drag to orbit freely.")
+                elif _is_airwayds:
+                    st.caption("Views: **A/P/L/R/Superior/Inferior** (top-left). **Lumen** (blue, solid) = the "
+                               "air passage; **wall** (tan, translucent) wraps it — click *Airway wall* in the "
+                               "legend to hide it and see inside. Scrub/play to watch the airway across the breathing cycle.")
+            else:
+                components.html(
+                    build_4d_slice_viewer_html([fr["volume"] for fr in _fr], _lmap,
+                                               height=430, fps=_ifps),
+                    height=455, scrolling=False)
+
+        if not os.path.exists(_4d_index):
+            _hint = ("`python ingest_4d_lung.py --patients 5` (segments lungs per breathing phase)."
+                     if _is_lung else
+                     "`python ingest_4d.py --seg <dir> --ct <dir> --name <id> --dataset pancreas` "
+                     "(see ingest_4d.py). Demo: run `python make_sample_4d.py` then that command.")
+            st.info("No ingested 4D series yet. Build one with " + _hint)
+        else:
+            _all = json.load(open(_4d_index)).get("series", [])
+            if _is_lung:
+                _slist = [s for s in _all if s.get("dataset") == "lung"]
+            elif _is_airway:
+                _slist = [s for s in _all if s.get("dataset") == "airway"]
+            else:
+                _slist = [s for s in _all if s.get("dataset") not in ("lung", "airway")]
+            if not _slist:
+                st.info("Run `python ingest_4d_airway.py --patient 100` to build the airway object."
+                        if _is_airway else
+                        "Run `python ingest_4d_lung.py --patients 5` to build the cases."
+                        if _is_lung else "index.json has no non-lung/airway series yet — run ingest_4d.py.")
+            else:
+                if _is_lung:
+                    st.caption(
+                        "**TCIA 4D-Lung** — respiratory-gated 4D-CT. The time axis is the **breathing "
+                        "phase** (0–90% of the cycle); the lungs are auto-segmented per phase by HU "
+                        "thresholding (no masks ship with this dataset). Scrub/play to watch the lungs "
+                        "inflate and deflate. Right lung (blue) / Left lung (green)."
+                    )
+                elif _is_airway:
+                    st.caption(
+                        "**4D Airway object** — airway **lumen + wall** segmented per breathing phase by "
+                        "**TotalSegmentator** (deep-learning nnU-Net; leak-free, unlike HU region-grow), meshed "
+                        "and assembled over the cycle. Time axis = breathing phase; scrub/play to watch the "
+                        "trachea + bronchi move. Large airways at the 4D-Lung 3 mm resolution — thin-slice CT "
+                        "(e.g. the 0.6 mm CMH study) yields the full distal tree with no code change."
+                    )
+                _lbl = {s["name"]: (f"{s.get('patient', s['name'])} · {s['n_frames']} phases"
+                                    if (_is_lung or _is_airway) else s["name"]) for s in _slist}
                 _cc1, _cc2 = st.columns([3, 1])
                 with _cc1:
-                    _sel = st.selectbox("4D series", [s["name"] for s in _slist], key="f4_series")
+                    _sel = st.selectbox(
+                        "Airway case" if _is_airway else "4D-Lung case" if _is_lung else "4D series",
+                        [s["name"] for s in _slist],
+                        format_func=lambda n: _lbl.get(n, n), key="f4_series")
                 with _cc2:
                     _ifps = st.slider("Play FPS", 1, 10, 4, key="f4_ifps")
-                with open(os.path.join(BASE_DIR, "mmkg_cache_4d", _sel, "series.json")) as _f:
-                    _series = json.load(_f)
-                _lc = _series.get("label_config", {})
-                _lmap = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60]), "show": True}
-                         for lid, cfg in _lc.items()}
-                _opac = {lid: (0.3 if int(lid) == 1 else 0.9) for lid in _lc}
-                _fr = _series["frames"]
-                st.caption(f"**{_sel}** · {_series.get('dataset')} · {len(_fr)} timepoints"
-                           + (" · with CT" if _series.get("has_ct") else " · labels only"))
-                _v3, _vs = st.tabs(["3D over time", "Slices over time"])
-                with _v3:
-                    _frames3d = [{lid: _f4_dec(m) for lid, m in fr["meshes"].items()} for fr in _fr]
-                    components.html(
-                        build_4d_viewer_html({}, _frames3d, _lmap, _opac,
-                                             frame_labels=[f"t={fr['t']}" for fr in _fr],
-                                             height=560, fps=_ifps),
-                        height=585, scrolling=False)
-                with _vs:
-                    if _series.get("has_ct") and all("volume" in fr for fr in _fr):
-                        components.html(
-                            build_4d_slice_viewer_html([fr["volume"] for fr in _fr], _lmap,
-                                                       height=430, fps=_ifps),
-                            height=455, scrolling=False)
-                    else:
-                        st.info("No per-frame CT volumes in this series — slice view unavailable.")
+                _render_4d_series(_sel, _ifps)
         st.stop()
 
     # ---------- Synthetic placeholder (mesh scaling) ----------

@@ -27,6 +27,7 @@ Screenshot.png
 
 # ===== Large media =====
 *.mp4
+*.avi
 *.pptx
 ~$*.pptx
 ~$*.docx
@@ -55,3 +56,10 @@ analysis_out/
 # 4D series caches + sample input (local, regenerable)
 mmkg_cache_4d/
 sample_4d_input/
+
+# ===== Airway RAW data — NEVER COMMIT (PHI + huge) =====
+# "HCM data" = pediatric dynamic airway CT with live burned-in PHI (306 MB).
+# 4DLUNG = TCIA 4D-Lung raw DICOM (~170 GB). Only the SANITIZED, regenerable
+# mmkg_cache_4d/ caches are read by the app; the raw sources stay local.
+HCM data/
+4DLUNG/
