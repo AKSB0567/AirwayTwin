@@ -5737,6 +5737,7 @@ with mod_4d:
                      "Ingested 4D series",
                      "4D-Lung (respiratory CT)",
                      "4D Airway (segmented)",
+                     "Airway 3D (CMH PEEP)",
                      "Dynamic airway (PEEP)"],
                     horizontal=True, key="f4_src")
     _4d_index = os.path.join(BASE_DIR, "mmkg_cache_4d", "index.json")
@@ -5823,9 +5824,11 @@ with mod_4d:
         )
         st.stop()
 
-    if _src in ("Ingested 4D series", "4D-Lung (respiratory CT)", "4D Airway (segmented)"):
+    if _src in ("Ingested 4D series", "4D-Lung (respiratory CT)", "4D Airway (segmented)",
+                "Airway 3D (CMH PEEP)"):
         _is_lung = _src == "4D-Lung (respiratory CT)"
         _is_airway = _src == "4D Airway (segmented)"
+        _is_cmh3d = _src == "Airway 3D (CMH PEEP)"
 
         def _f4_dec(m):
             return {
@@ -5848,7 +5851,7 @@ with mod_4d:
             _dsk = _series.get("dataset")
             if _dsk == "lung":
                 _opac = {lid: 1.0 for lid in _lc}
-            elif _dsk == "airway":
+            elif _dsk in ("airway", "cmh3d"):
                 _opac = {lid: (0.97 if int(lid) == 1 else 0.22) for lid in _lc}  # lumen solid, wall see-through
             else:
                 _opac = {lid: (0.3 if int(lid) == 1 else 0.9) for lid in _lc}
@@ -5866,6 +5869,7 @@ with mod_4d:
             if _view == "3D over time":
                 _is_lungds = _series.get("dataset") == "lung"
                 _is_airwayds = _series.get("dataset") == "airway"
+                _is_cmh3dds = _series.get("dataset") == "cmh3d"
 
                 def _orient(a):
                     # lung mesh coords are (Superior, Posterior, Left); rotate into world
@@ -5881,7 +5885,16 @@ with mod_4d:
                     out = a.copy(); out[:, 0] = -a[:, 0]; out[:, 1] = a[:, 2]; out[:, 2] = a[:, 1]
                     return out
 
-                _tf = _orient if _is_lungds else (_orient_airway if _is_airwayds else None)
+                def _orient_cmh3d(a):
+                    # cine-stacked axial volume: array axes (axis0=z apex->base, axis1=y ant->post,
+                    # axis2=x R->L); extract_meshes coords = (axis0,axis1,axis2). Map into the world
+                    # frame X=Left, Y=Superior, Z=Anterior:  X=Left=+x=a2, Y=Superior=-z=-a0,
+                    # Z=Anterior=-y=-a1 — so the trachea stands upright and the view presets line up.
+                    out = a.copy(); out[:, 0] = a[:, 2]; out[:, 1] = -a[:, 0]; out[:, 2] = -a[:, 1]
+                    return out
+
+                _tf = (_orient if _is_lungds else _orient_airway if _is_airwayds
+                       else _orient_cmh3d if _is_cmh3dds else None)
                 _frames3d = []
                 for fr in _fr:
                     _fm = {}
@@ -5898,7 +5911,7 @@ with mod_4d:
                     {"name": "Right", "dir": [-1, 0, 0], "up": [0, 1, 0]},
                     {"name": "Superior", "dir": [0, 1, 0], "up": [0, 0, 1]},
                     {"name": "Inferior", "dir": [0, -1, 0], "up": [0, 0, -1]},
-                ] if (_is_lungds or _is_airwayds) else None
+                ] if (_is_lungds or _is_airwayds or _is_cmh3dds) else None
                 components.html(
                     build_4d_viewer_html({}, _frames3d, _lmap, _opac,
                                          frame_labels=[fr.get("label", f"t={fr['t']}") for fr in _fr],
@@ -5911,6 +5924,13 @@ with mod_4d:
                     st.caption("Views: **A/P/L/R/Superior/Inferior** (top-left). **Lumen** (blue, solid) = the "
                                "air passage; **wall** (tan, translucent) wraps it — click *Airway wall* in the "
                                "legend to hide it and see inside. Scrub/play to watch the airway across the breathing cycle.")
+                elif _is_cmh3dds:
+                    st.caption("Views: **A/P/L/R/Superior/Inferior** (top-left). Reconstructed from the "
+                               "de-identified axial **cine** (no DICOM); the dynamic axis is **applied pressure "
+                               "(PEEP 5→8)**. **Lumen** (blue) = central airway (trachea + mainstem); **wall** "
+                               "(tan, translucent) is a derived shell. Scrub PEEP to watch caliber change. "
+                               "Geometry only — 8-bit video has no HU/scale, so true calibers stay the report values "
+                               "(see *Dynamic airway (PEEP)*).")
             else:
                 components.html(
                     build_4d_slice_viewer_html([fr["volume"] for fr in _fr], _lmap,
@@ -5929,10 +5949,14 @@ with mod_4d:
                 _slist = [s for s in _all if s.get("dataset") == "lung"]
             elif _is_airway:
                 _slist = [s for s in _all if s.get("dataset") == "airway"]
+            elif _is_cmh3d:
+                _slist = [s for s in _all if s.get("dataset") == "cmh3d"]
             else:
-                _slist = [s for s in _all if s.get("dataset") not in ("lung", "airway")]
+                _slist = [s for s in _all if s.get("dataset") not in ("lung", "airway", "cmh3d")]
             if not _slist:
-                st.info("Run `python ingest_4d_airway.py --patient 100` to build the airway object."
+                st.info("Run `python -m airway3d.build cmh3d` to reconstruct the CMH airway from the axial cine."
+                        if _is_cmh3d else
+                        "Run `python ingest_4d_airway.py --patient 100` to build the airway object."
                         if _is_airway else
                         "Run `python ingest_4d_lung.py --patients 5` to build the cases."
                         if _is_lung else "index.json has no non-lung/airway series yet — run ingest_4d.py.")
@@ -5952,12 +5976,24 @@ with mod_4d:
                         "trachea + bronchi move. Large airways at the 4D-Lung 3 mm resolution — thin-slice CT "
                         "(e.g. the 0.6 mm CMH study) yields the full distal tree with no code change."
                     )
+                elif _is_cmh3d:
+                    st.caption(
+                        "**Reconstructed 3D airway across PEEP** — the central airway (trachea + main bronchi) "
+                        "tracked from each PEEP's de-identified axial **cine** (the CMH study ships no DICOM) and "
+                        "meshed by `airway3d`. Dynamic axis = **applied pressure (PEEP 5→8)**. This is a real 3D "
+                        "mesh, vs. the pre-rendered VR scrub in *Dynamic airway (PEEP)*. The video is 8-bit with "
+                        "no DICOM geometry, so the shape is recoverable but absolute caliber is **not** — measured "
+                        "cross-sectional areas live in the *Dynamic airway (PEEP)* tab."
+                    )
                 _lbl = {s["name"]: (f"{s.get('patient', s['name'])} · {s['n_frames']} phases"
-                                    if (_is_lung or _is_airway) else s["name"]) for s in _slist}
+                                    if (_is_lung or _is_airway) else
+                                    f"{s.get('patient', 'CMH')} · {s['n_frames']} PEEP levels"
+                                    if _is_cmh3d else s["name"]) for s in _slist}
                 _cc1, _cc2 = st.columns([3, 1])
                 with _cc1:
                     _sel = st.selectbox(
-                        "Airway case" if _is_airway else "4D-Lung case" if _is_lung else "4D series",
+                        "Airway case" if _is_airway else "4D-Lung case" if _is_lung
+                        else "CMH airway (PEEP)" if _is_cmh3d else "4D series",
                         [s["name"] for s in _slist],
                         format_func=lambda n: _lbl.get(n, n), key="f4_series")
                 with _cc2:
