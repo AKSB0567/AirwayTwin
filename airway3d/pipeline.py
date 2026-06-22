@@ -34,23 +34,121 @@ def _prep(vol):
     return v, body
 
 
-def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=7,
-                         seed_band=(0.03, 0.55), max_comps=2):
-    """Central airway (trachea + main bronchi) by PER-SLICE TRACKING with gap-coasting.
+def _slice_components(sl_air, cap):
+    """air components in one axial slice, dropping lung-sized blobs (>= cap)."""
+    lab, n = ndi.label(sl_air)
+    res = []
+    for i in range(1, n + 1):
+        ys, xs = np.where(lab == i)
+        a = len(xs)
+        if a < cap:
+            res.append((a, ys.mean(), xs.mean()))
+    return res
 
-    A global region-grow leaks (lung parenchyma == airway lumen darkness, and the
-    two are connected), so instead we track the small central air blob down through
-    axial slices, area-capped so it can't balloon into a lung. Because this is a
-    MALACIA patient the lumen can collapse to ~0 at some levels, so the track
-    COASTS across up to `gap` empty slices (keeps the last centroid, lays no voxels)
-    and resumes when the lumen reopens — otherwise the trachea is lost at the first
-    collapsed level.
 
-      - threshold the darkest `air_pct`% inside the body = air
-      - seed: scan the cranial `seed_band` for the most central small (<cap) air blob
-      - descend: keep the <=`max_comps` components within a `jump` radius and < cap
-        (>=2 lets the carina split into L/R mainstem); coast across <= `gap` misses
-    Returns bool lumen mask. No HU + 8-bit video => geometry only, not true caliber.
+def _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap, max_tracks=2):
+    """Track the central airway down the slices as a set of CENTERLINES.
+
+    Each track accumulates (z, y, x, r) points (r = equivalent radius sqrt(area/pi)).
+    Coasting: a track survives up to `gap` missing slices (collapsed lumen) without
+    dying, so the centerline bridges the gap by interpolation later. One carina split
+    spawns a 2nd track (L/R mainstem). Returns [polyline, ...]; polyline=[(z,y,x,r)]."""
+    Z = air.shape[0]
+    tracks = []
+    z0 = None
+    for z in range(int(seed_band[0] * Z), int(seed_band[1] * Z)):
+        cand = [c for c in _slice_components(air[z], cap)
+                if (c[1] - cy) ** 2 + (c[2] - cx) ** 2 < (0.28 * air.shape[2]) ** 2]
+        if cand:
+            a, yy, xx = min(cand, key=lambda c: (c[1] - cy) ** 2 + (c[2] - cx) ** 2)
+            tracks = [{"pts": [(z, yy, xx, np.sqrt(a / np.pi))], "last": (yy, xx), "miss": 0, "alive": True}]
+            z0 = z
+            break
+    if z0 is None:
+        return []
+
+    for z in range(z0 + 1, Z):
+        cs = _slice_components(air[z], cap)
+        used = set()
+        for tr in tracks:
+            if not tr["alive"]:
+                continue
+            ty, tx = tr["last"]
+            best = None
+            for j, (a, yy, xx) in enumerate(cs):
+                if j in used:
+                    continue
+                d2 = (yy - ty) ** 2 + (xx - tx) ** 2
+                if d2 < jr2 and (best is None or d2 < best[0]):
+                    best = (d2, j, a, yy, xx)
+            if best is not None:
+                _, j, a, yy, xx = best
+                used.add(j)
+                tr["pts"].append((z, yy, xx, np.sqrt(a / np.pi)))
+                tr["last"] = (yy, xx)
+                tr["miss"] = 0
+            else:
+                tr["miss"] += 1
+                if tr["miss"] > gap:
+                    tr["alive"] = False
+        # carina split: an alive track may spawn a 2nd track from a nearby unused comp
+        alive = [t for t in tracks if t["alive"]]
+        if len(tracks) < max_tracks and alive:
+            ty, tx = alive[-1]["last"]
+            for j, (a, yy, xx) in enumerate(cs):
+                if j in used:
+                    continue
+                if (yy - ty) ** 2 + (xx - tx) ** 2 < jr2:
+                    tracks.append({"pts": [(z, yy, xx, np.sqrt(a / np.pi))],
+                                   "last": (yy, xx), "miss": 0, "alive": True})
+                    used.add(j)
+                    break
+        if not any(t["alive"] for t in tracks):
+            break
+    return [t["pts"] for t in tracks if len(t["pts"]) >= 3]
+
+
+def _draw_tube(shape, polylines, rscale=1.0, rmin=1.6, smooth_sigma=1.4):
+    """Rasterize each centerline as a smooth swept tube and union them.
+
+    The centroid + radius are interpolated to every integer z (bridging collapsed-
+    lumen gaps), lightly smoothed along z, drawn as filled disks, then 3-D Gaussian-
+    smoothed + thresholded so the discs fuse into one continuous, rounded tube. A
+    floor radius `rmin` keeps collapsed segments as a thin (not absent) tube."""
+    Z, Y, X = shape
+    yy, xx = np.mgrid[0:Y, 0:X]
+    acc = np.zeros(shape, np.float32)
+    for pl in polylines:
+        pl = sorted(pl)
+        zs = np.array([p[0] for p in pl], float)
+        ys = np.array([p[1] for p in pl], float)
+        xt = np.array([p[2] for p in pl], float)
+        rs = np.array([p[3] for p in pl], float)
+        zr = np.arange(int(zs.min()), int(zs.max()) + 1)
+        cyz = ndi.gaussian_filter1d(np.interp(zr, zs, ys), 1.5)
+        cxz = ndi.gaussian_filter1d(np.interp(zr, zs, xt), 1.5)
+        rz = ndi.gaussian_filter1d(np.interp(zr, zs, rs), 2.0)
+        for k, z in enumerate(zr):
+            r = max(rmin, rz[k] * rscale)
+            acc[z][(yy - cyz[k]) ** 2 + (xx - cxz[k]) ** 2 <= r * r] = 1.0
+    acc = ndi.gaussian_filter(acc, smooth_sigma)
+    mask = acc > 0.45
+    lab, n = ndi.label(mask)
+    if n > 1:
+        mask = lab == (1 + int(np.argmax(np.bincount(lab.ravel())[1:])))
+    return mask
+
+
+def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=8,
+                         seed_band=(0.03, 0.60), rscale=0.95, rmin=1.6, smooth_sigma=1.4):
+    """Central airway (trachea + main bronchi) as a CLEAN, CONNECTED, SMOOTH tube.
+
+    A global region-grow leaks (lung parenchyma == airway lumen darkness, connected),
+    and the raw per-slice masks fragment (this is a MALACIA case — the lumen collapses
+    to ~0 at some levels). So we instead (1) TRACK the airway centerline + radius down
+    the slices, coasting across collapsed gaps, then (2) reconstruct a single smooth
+    swept TUBE from the centerline (gaps interpolated). The result is one continuous
+    airway, not disconnected blobs. No HU + 8-bit video => geometry only, not caliber.
     """
     v, body = _prep(vol)
     thr = np.percentile(v[body], air_pct)
@@ -59,58 +157,10 @@ def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=7,
     cap = area_cap * Y * X
     jr2 = (jump * X) ** 2
     cy, cx = 0.45 * Y, 0.50 * X
-    out = np.zeros(vol.shape, bool)
-
-    def comps(z):
-        lab, n = ndi.label(air[z])
-        res = []
-        for i in range(1, n + 1):
-            ys, xs = np.where(lab == i)
-            res.append((len(xs), ys.mean(), xs.mean(), lab == i))
-        return [c for c in res if c[0] < cap]   # drop lung-sized blobs
-
-    # 1) seed: most central small air blob in the cranial band
-    z0, tracks = None, []
-    for z in range(int(seed_band[0] * Z), int(seed_band[1] * Z)):
-        cand = [c for c in comps(z) if (c[1] - cy) ** 2 + (c[2] - cx) ** 2 < (0.28 * X) ** 2]
-        if cand:
-            area, yy, xx, m = min(cand, key=lambda c: (c[1] - cy) ** 2 + (c[2] - cx) ** 2)
-            out[z] |= m; tracks = [(yy, xx)]; z0 = z; break
-    if z0 is None:
-        return out
-
-    # 2) descend with gap-coasting
-    misses = 0
-    for z in range(z0 + 1, Z):
-        cs = comps(z)
-        new, used, hit = [], set(), False
-        for (ty, tx) in tracks:
-            best = None
-            for j, (area, yy, xx, m) in enumerate(cs):
-                if j in used:
-                    continue
-                d2 = (yy - ty) ** 2 + (xx - tx) ** 2
-                if d2 < jr2 and (best is None or d2 < best[0]):
-                    best = (d2, j, yy, xx, m)
-            if best is not None:
-                _, j, yy, xx, m = best; used.add(j)
-                out[z] |= m; new.append((yy, xx)); hit = True
-            else:
-                new.append((ty, tx))            # coast: keep centroid, lay no voxels
-        # one-time carina split: a single track may adopt a 2nd nearby component
-        if len([t for t in tracks]) == 1 and max_comps > 1:
-            ty, tx = new[0]
-            for j, (area, yy, xx, m) in enumerate(cs):
-                if j in used:
-                    continue
-                if (yy - ty) ** 2 + (xx - tx) ** 2 < jr2:
-                    out[z] |= m; new.append((yy, xx)); break
-        tracks = new
-        misses = 0 if hit else misses + 1
-        if misses > gap:
-            break
-    out = ndi.binary_closing(out, iterations=1)
-    return out
+    polylines = _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap)
+    if not polylines:
+        return np.zeros(vol.shape, bool)
+    return _draw_tube(vol.shape, polylines, rscale=rscale, rmin=rmin, smooth_sigma=smooth_sigma)
 
 
 def lumen_wall_masks(airway):

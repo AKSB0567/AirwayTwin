@@ -5912,7 +5912,71 @@ with mod_4d:
                                       peep_label=f"PEEP {_pe['peep']}", height=480, fps=_cfps),
             height=512, scrolling=False)
         st.caption("Drag the **right** pane to orbit the mesh freely; the left is the fixed VR rotation. "
-                   "**Lumen** (blue) is the reconstructed cast — note where the segmentation fragments.")
+                   "**Lumen** (blue) is the reconstructed airway — note where it narrows / collapses with pressure.")
+        st.stop()
+
+    # ---------- Reconstructed 3D airway: pick a PEEP case (3 cases) ----------
+    if _src == "Airway 3D (CMH PEEP)":
+        _p = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh3d_airway", "series.json")
+        if not os.path.exists(_p):
+            st.info("Run `python -m airway3d.build cmh3d` to reconstruct the CMH airway from the axial cine.")
+            st.stop()
+        with open(_p) as _f:
+            _s = json.load(_f)
+        _frs = _s["frames"]
+        _lc = _s.get("label_config", {})
+        _lmap = {lid: {"name": c.get("name", lid), "rgb": c.get("rgb", [200, 120, 60]), "show": True}
+                 for lid, c in _lc.items()}
+        _opac = {lid: (0.97 if int(lid) == 1 else 0.22) for lid in _lc}
+        st.caption(
+            "**Reconstructed 3D airway — 3 pressure cases (PEEP 5 / 7 / 8).** The central airway "
+            "(trachea + main bronchi) tracked from each PEEP's de-identified axial cine and meshed "
+            "by `airway3d` as a smooth swept tube. Pick a case to orbit it, or play across pressure "
+            "to watch it narrow. Geometry only — 8-bit video has no HU/scale (measured calibers live "
+            "in *Dynamic airway (PEEP)*).")
+        _labels = [fr["label"] for fr in _frs]                  # PEEP 5 / PEEP 7 / PEEP 8
+        _c1, _c2, _c3 = st.columns([2, 2, 1])
+        with _c1:
+            _selL = st.radio("Case (applied pressure)", _labels, horizontal=True, key="c3_case")
+        with _c2:
+            _playall = st.checkbox("▶ Play across PEEP", value=False, key="c3_playall",
+                                   help="Scrub all three pressures in one loop instead of a single case.")
+        with _c3:
+            _ifps = st.slider("FPS", 1, 10, 2, key="c3_fps")
+
+        def _orient_cmh3d(a):
+            o = a.copy(); o[:, 0] = a[:, 2]; o[:, 1] = -a[:, 0]; o[:, 2] = -a[:, 1]
+            return o
+
+        def _dec3(m):
+            _nb = m.get("normals_b64")
+            return {"verts": _orient_cmh3d(np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3)),
+                    "faces": np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3),
+                    "normals": _orient_cmh3d(np.frombuffer(base64.b64decode(_nb), np.float32).reshape(-1, 3)) if _nb else None,
+                    "n_verts": m["n_verts"], "n_faces": m["n_faces"]}
+
+        _anat_views = [
+            {"name": "Anterior", "dir": [0, 0, 1], "up": [0, 1, 0]},
+            {"name": "Posterior", "dir": [0, 0, -1], "up": [0, 1, 0]},
+            {"name": "Left", "dir": [1, 0, 0], "up": [0, 1, 0]},
+            {"name": "Right", "dir": [-1, 0, 0], "up": [0, 1, 0]},
+            {"name": "Superior", "dir": [0, 1, 0], "up": [0, 0, 1]},
+            {"name": "Inferior", "dir": [0, -1, 0], "up": [0, 0, -1]},
+        ]
+        if _playall:
+            _f3 = [{lid: _dec3(m) for lid, m in fr["meshes"].items()} for fr in _frs]
+            _flabels = _labels
+        else:
+            _fr = _frs[_labels.index(_selL)]
+            _f3 = [{lid: _dec3(m) for lid, m in _fr["meshes"].items()}]
+            _flabels = [_selL]
+        components.html(
+            build_4d_viewer_html({}, _f3, _lmap, _opac, frame_labels=_flabels,
+                                 height=560, fps=_ifps, views=_anat_views),
+            height=585, scrolling=False)
+        st.caption("Views **A/P/L/R/Superior/Inferior** (top-left); drag to orbit. **Lumen** (blue) "
+                   "is the air passage, **wall** (tan, translucent) wraps it — click *Airway wall* in "
+                   "the legend to hide it.")
         st.stop()
 
     # ---------- Dynamic airway CT at graded PEEP (de-identified) ----------
