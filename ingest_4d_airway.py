@@ -22,6 +22,22 @@ import nibabel as nib
 from ingest_4d import extract_meshes, OUT
 from ingest_4d_lung import find_phase_study, LUNG_ROOT
 
+
+def _seg_device():
+    """TotalSegmentator device: 'gpu' when a CUDA-enabled torch sees the card, else 'cpu'.
+    (nnU-Net on the GPU is ~10-50x faster than CPU; the CPU build was only because the
+    venv had a CPU-only torch.)"""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return "gpu"
+    except Exception:
+        pass
+    return "cpu"
+
+
+SEG_DEVICE = _seg_device()
+
 # Airway object = two surfaces: lumen (the air passage) + wall (around it).
 AIRWAY_CFG = {1: {"name": "Airway lumen", "rgb": [80, 170, 235]},
               2: {"name": "Airway wall",  "rgb": [205, 175, 135]}}
@@ -31,7 +47,7 @@ def seg_phase(series_dir, workdir):
     """Run TotalSegmentator lung_vessels on one phase -> (lumen, wall, voxel[mm]).
     Output reoriented to canonical RAS so every phase shares one frame."""
     from totalsegmentator.python_api import totalsegmentator
-    totalsegmentator(series_dir, workdir, task="lung_vessels", device="cpu", quiet=True)
+    totalsegmentator(series_dir, workdir, task="lung_vessels", device=SEG_DEVICE, quiet=True)
     L = nib.as_closest_canonical(nib.load(os.path.join(workdir, "lung_airways.nii.gz")))
     W = nib.as_closest_canonical(nib.load(os.path.join(workdir, "lung_airways_wall.nii.gz")))
     lumen = np.asarray(L.dataobj) > 0.5
@@ -61,7 +77,8 @@ def build(pid):
     study, phases = found
     name = f"airway_{pid}"
     cdir = os.path.join(OUT, name); os.makedirs(cdir, exist_ok=True)
-    print(f"airway 4D: patient {pid}, {len(phases)} phases ({phases[0][0]:.0f}%..{phases[-1][0]:.0f}%)")
+    print(f"airway 4D: patient {pid}, {len(phases)} phases ({phases[0][0]:.0f}%..{phases[-1][0]:.0f}%) "
+          f"[TotalSegmentator device={SEG_DEVICE}]")
     frames = []
     for t, (ph, ser) in enumerate(phases):
         t0 = time.time()

@@ -32,15 +32,21 @@ def mip(mask, prefix):
 
 def main():
     from totalsegmentator.python_api import totalsegmentator
+    try:
+        import torch
+        dev = "gpu" if torch.cuda.is_available() else "cpu"
+    except Exception:
+        dev = "cpu"
+    print(f"[TotalSegmentator device={dev}]")
     mode = sys.argv[1] if len(sys.argv) > 1 else "trachea"
     t = time.time()
     if mode == "trachea":
         out = "analysis_out/ts_trachea"
-        totalsegmentator(SER, out, task="total", fast=True, roi_subset=["trachea"], device="cpu")
+        totalsegmentator(SER, out, task="total", fast=True, roi_subset=["trachea"], device=dev)
         f = os.path.join(out, "trachea.nii.gz")
     else:
         out = "analysis_out/ts_airway"
-        totalsegmentator(SER, out, task="lung_vessels", device="cpu")
+        totalsegmentator(SER, out, task="lung_vessels", device=dev)
         f = os.path.join(out, "lung_trachea_bronchia.nii.gz")
     dt = time.time() - t
     img = nib.load(f)
