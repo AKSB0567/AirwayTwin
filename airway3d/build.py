@@ -21,24 +21,23 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CMH_RAW = os.path.join(BASE, "HCM data", "16-V1 4D-CT Chest", "16-V1 4D-CT Chest")
 PEEPS = [5, 7, 8]
 
-# Airway object = lumen (the air passage) + a thin dilated wall, like ingest_4d_airway.
-AIRWAY_CFG = {1: {"name": "Airway lumen", "rgb": [80, 170, 235]},
-              2: {"name": "Airway wall",  "rgb": [205, 175, 135]}}
+# Lumen-only: the reconstructed cast is a single smooth tube; a dilated translucent
+# "wall" just adds a blurry halo on video-derived geometry, so we drop it for clarity.
+AIRWAY_CFG = {1: {"name": "Airway lumen", "rgb": [95, 180, 240]}}
 # Approximate spacing in ARRAY-AXIS order (z=sweep, y, x). Video has no DICOM geometry,
 # so this only fixes the aspect ratio (z coarser than in-plane); absolute scale unknown.
 VOXEL = (1.0, 0.5, 0.5)
 
 
 def mesh_airway_from_mask(airway, voxel=VOXEL):
-    """lumen+wall masks -> crop to bbox -> meshes (byte-compatible with the 4D viewer)."""
-    seg = lumen_wall_masks(airway)
+    """lumen mask -> crop to bbox -> single smooth lumen mesh (4D-viewer byte format)."""
+    seg = airway.astype(np.uint8)            # 1 = lumen (no wall)
     nz = np.where(seg > 0)
     if nz[0].size == 0:
         return {}, []
     sl = tuple(slice(max(0, nz[d].min() - 3), nz[d].max() + 4) for d in range(3))
     segc = seg[sl]
-    present = [l for l in AIRWAY_CFG if int((segc == l).sum()) > 0]
-    return extract_meshes(segc, voxel, present), present
+    return extract_meshes(segc, voxel, [1]), [1]
 
 
 def build_cmh3d():

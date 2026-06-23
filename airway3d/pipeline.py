@@ -91,10 +91,15 @@ def _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap, max_tracks=2):
                 tr["miss"] += 1
                 if tr["miss"] > gap:
                     tr["alive"] = False
-        # carina split: an alive track may spawn a 2nd track from a nearby unused comp
-        alive = [t for t in tracks if t["alive"]]
-        if len(tracks) < max_tracks and alive:
-            ty, tx = alive[-1]["last"]
+        # carina split: ONLY in the lower-trachea carina zone, only once (single track),
+        # when the trachea has genuinely divided -> a 2nd component appears near the track.
+        # Gating by z avoids spuriously splitting onto the oesophagus near the apex.
+        # Disabled by default (max_tracks=1): the mainstem bronchi are not resolved in this
+        # 8-bit lung-windowed video, so the split only adds thin/blobby stubs — a clean
+        # trachea cast is the honest best from this source.
+        if (len(tracks) < max_tracks and len(tracks) == 1 and tracks[0]["alive"]
+                and int(0.50 * Z) < z < int(0.90 * Z)):
+            ty, tx = tracks[0]["last"]
             for j, (a, yy, xx) in enumerate(cs):
                 if j in used:
                     continue
@@ -108,31 +113,36 @@ def _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap, max_tracks=2):
     return [t["pts"] for t in tracks if len(t["pts"]) >= 3]
 
 
-def _draw_tube(shape, polylines, rscale=1.0, rmin=1.6, smooth_sigma=1.4):
+def _draw_tube(shape, polylines, rscale=1.0, rmin=1.6, smooth_sigma=1.7):
     """Rasterize each centerline as a smooth swept tube and union them.
 
     The centroid + radius are interpolated to every integer z (bridging collapsed-
-    lumen gaps), lightly smoothed along z, drawn as filled disks, then 3-D Gaussian-
-    smoothed + thresholded so the discs fuse into one continuous, rounded tube. A
-    floor radius `rmin` keeps collapsed segments as a thin (not absent) tube."""
+    lumen gaps), then HEAVILY smoothed along z — the raw track wobbles side-to-side
+    and the radius jitters per slice, which renders as a lumpy worm; strong centerline
+    smoothing gives a straight trachea and strong radius smoothing keeps the real
+    caliber TREND (the collapse) without the noise. Discs are then 3-D Gaussian-fused
+    into one continuous rounded tube. `rmin` keeps collapsed segments thin, not absent."""
     Z, Y, X = shape
     yy, xx = np.mgrid[0:Y, 0:X]
     acc = np.zeros(shape, np.float32)
     for pl in polylines:
         pl = sorted(pl)
+        if len(pl) < 3:
+            continue
         zs = np.array([p[0] for p in pl], float)
         ys = np.array([p[1] for p in pl], float)
         xt = np.array([p[2] for p in pl], float)
         rs = np.array([p[3] for p in pl], float)
         zr = np.arange(int(zs.min()), int(zs.max()) + 1)
-        cyz = ndi.gaussian_filter1d(np.interp(zr, zs, ys), 1.5)
-        cxz = ndi.gaussian_filter1d(np.interp(zr, zs, xt), 1.5)
-        rz = ndi.gaussian_filter1d(np.interp(zr, zs, rs), 2.0)
+        # straight trachea: strong centerline smoothing; smooth caliber but keep the trend
+        cyz = ndi.gaussian_filter1d(np.interp(zr, zs, ys), 3.5, mode="nearest")
+        cxz = ndi.gaussian_filter1d(np.interp(zr, zs, xt), 3.5, mode="nearest")
+        rz = ndi.gaussian_filter1d(np.interp(zr, zs, rs), 3.0, mode="nearest")
         for k, z in enumerate(zr):
             r = max(rmin, rz[k] * rscale)
             acc[z][(yy - cyz[k]) ** 2 + (xx - cxz[k]) ** 2 <= r * r] = 1.0
     acc = ndi.gaussian_filter(acc, smooth_sigma)
-    mask = acc > 0.45
+    mask = acc > 0.42
     lab, n = ndi.label(mask)
     if n > 1:
         mask = lab == (1 + int(np.argmax(np.bincount(lab.ravel())[1:])))
@@ -140,7 +150,8 @@ def _draw_tube(shape, polylines, rscale=1.0, rmin=1.6, smooth_sigma=1.4):
 
 
 def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=8,
-                         seed_band=(0.03, 0.60), rscale=0.95, rmin=1.6, smooth_sigma=1.4):
+                         seed_band=(0.03, 0.60), rscale=1.0, rmin=1.6, smooth_sigma=1.7,
+                         max_tracks=1):
     """Central airway (trachea + main bronchi) as a CLEAN, CONNECTED, SMOOTH tube.
 
     A global region-grow leaks (lung parenchyma == airway lumen darkness, connected),
@@ -157,7 +168,7 @@ def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=8,
     cap = area_cap * Y * X
     jr2 = (jump * X) ** 2
     cy, cx = 0.45 * Y, 0.50 * X
-    polylines = _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap)
+    polylines = _track_centerlines(air, cap, jr2, cy, cx, seed_band, gap, max_tracks=max_tracks)
     if not polylines:
         return np.zeros(vol.shape, bool)
     return _draw_tube(vol.shape, polylines, rscale=rscale, rmin=rmin, smooth_sigma=smooth_sigma)
