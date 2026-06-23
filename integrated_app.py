@@ -5866,10 +5866,10 @@ with mod_4d:
             _m3 = json.load(_f)
         st.caption(
             "**Same case, two reconstructions, one play button.** LEFT = the workstation's "
-            "VR-rendered airway (pre-rendered rotation). RIGHT = the `airway3d` mesh segmented "
-            "from the de-identified axial cine, spun in lockstep. Pick a pressure and press Play "
-            "to compare the shape the two methods produce. (Mesh is geometry only — measured "
-            "calibers live in *Dynamic airway (PEEP)*.)")
+            "VR-rendered airway (pre-rendered rotation). RIGHT = the `airway3d` **trachea cast** "
+            "reconstructed from the de-identified axial cine (trachea only — the bronchi aren't "
+            "resolved in the 8-bit video), spun in lockstep. Pick a pressure and press Play to "
+            "compare the two. (Mesh is geometry only — measured calibers live in *Dynamic airway (PEEP)*.)")
         _peeps = _vr["peeps"]
         _by_peep = {fr["label"]: fr for fr in _m3["frames"]}     # "PEEP 5" -> reconstructed mesh frame
         _lc = _m3.get("label_config", {})
@@ -5912,7 +5912,7 @@ with mod_4d:
                                       peep_label=f"PEEP {_pe['peep']}", height=480, fps=_cfps),
             height=512, scrolling=False)
         st.caption("Drag the **right** pane to orbit the mesh freely; the left is the fixed VR rotation. "
-                   "**Lumen** (blue) is the reconstructed airway — note where it narrows / collapses with pressure.")
+                   "The blue cast is the reconstructed **trachea** — note where it narrows / collapses with pressure.")
         st.stop()
 
     # ---------- Reconstructed 3D airway: pick a PEEP case (3 cases) ----------
@@ -5929,11 +5929,13 @@ with mod_4d:
                  for lid, c in _lc.items()}
         _opac = {lid: (0.97 if int(lid) == 1 else 0.22) for lid in _lc}
         st.caption(
-            "**Reconstructed 3D airway — 3 pressure cases (PEEP 5 / 7 / 8).** The central airway "
-            "(trachea + main bronchi) tracked from each PEEP's de-identified axial cine and meshed "
-            "by `airway3d` as a smooth swept tube. Pick a case to orbit it, or play across pressure "
-            "to watch it narrow. Geometry only — 8-bit video has no HU/scale (measured calibers live "
-            "in *Dynamic airway (PEEP)*).")
+            "**Reconstructed 3D trachea — 3 pressure cases (PEEP 5 / 7 / 8).** The **trachea / central "
+            "airway** tracked from each PEEP's de-identified axial cine and meshed by `airway3d` as a "
+            "smooth tube. ⓘ This 8-bit lung-windowed cine resolves the **trachea only** — the mainstem "
+            "bronchi below the carina aren't recoverable from it, so this is a trachea *cast*, not a full "
+            "tree. (The branching airway trees are the *4D Airway (segmented)* 4D-Lung cases.) Pick a case "
+            "to orbit, or play across pressure to watch it narrow. Geometry only — no HU/scale; measured "
+            "calibers are in *Dynamic airway (PEEP)*.")
         _labels = [fr["label"] for fr in _frs]                  # PEEP 5 / PEEP 7 / PEEP 8
         _c1, _c2, _c3 = st.columns([2, 2, 1])
         with _c1:
@@ -5974,9 +5976,8 @@ with mod_4d:
             build_4d_viewer_html({}, _f3, _lmap, _opac, frame_labels=_flabels,
                                  height=560, fps=_ifps, views=_anat_views),
             height=585, scrolling=False)
-        st.caption("Views **A/P/L/R/Superior/Inferior** (top-left); drag to orbit. **Lumen** (blue) "
-                   "is the air passage, **wall** (tan, translucent) wraps it — click *Airway wall* in "
-                   "the legend to hide it.")
+        st.caption("Views **A/P/L/R/Superior/Inferior** (top-left); drag to orbit. The blue cast is the "
+                   "**trachea / central airway** lumen reconstructed from the cine.")
         st.stop()
 
     # ---------- Dynamic airway CT at graded PEEP (de-identified) ----------

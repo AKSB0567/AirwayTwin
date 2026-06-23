@@ -23,7 +23,7 @@ PEEPS = [5, 7, 8]
 
 # Lumen-only: the reconstructed cast is a single smooth tube; a dilated translucent
 # "wall" just adds a blurry halo on video-derived geometry, so we drop it for clarity.
-AIRWAY_CFG = {1: {"name": "Airway lumen", "rgb": [95, 180, 240]}}
+AIRWAY_CFG = {1: {"name": "Trachea / central airway", "rgb": [95, 180, 240]}}
 # Approximate spacing in ARRAY-AXIS order (z=sweep, y, x). Video has no DICOM geometry,
 # so this only fixes the aspect ratio (z coarser than in-plane); absolute scale unknown.
 VOXEL = (1.0, 0.5, 0.5)
