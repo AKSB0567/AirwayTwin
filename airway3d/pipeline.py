@@ -149,17 +149,16 @@ def _draw_tube(shape, polylines, rscale=1.0, rmin=1.6, smooth_sigma=1.7):
     return mask
 
 
-def segment_airway_video(vol, air_pct=6.0, area_cap=0.030, jump=0.16, gap=8,
-                         seed_band=(0.03, 0.60), rscale=1.0, rmin=1.6, smooth_sigma=1.7,
+def segment_airway_video(vol, air_pct=5.0, area_cap=0.030, jump=0.16, gap=8,
+                         seed_band=(0.03, 0.60), rscale=0.5, rmin=1.2, smooth_sigma=1.5,
                          max_tracks=1):
-    """Central airway (trachea + main bronchi) as a CLEAN, CONNECTED, SMOOTH tube.
+    """Trachea / central-airway cast as a THIN, clean, connected swept tube.
 
-    A global region-grow leaks (lung parenchyma == airway lumen darkness, connected),
-    and the raw per-slice masks fragment (this is a MALACIA case — the lumen collapses
-    to ~0 at some levels). So we instead (1) TRACK the airway centerline + radius down
-    the slices, coasting across collapsed gaps, then (2) reconstruct a single smooth
-    swept TUBE from the centerline (gaps interpolated). The result is one continuous
-    airway, not disconnected blobs. No HU + 8-bit video => geometry only, not caliber.
+    Robust for all PEEP cases (incl. the collapsed one): track the central airway
+    centerline + radius, coast across collapsed gaps, then sweep a tube. `rscale`<1
+    keeps it THIN (the raw air threshold over-grabs peri-tracheal tissue, which read
+    as a fat cylinder), `rmin` keeps collapsed segments a thin thread. No HU + 8-bit
+    video => geometry only; this is a trachea cast, not a resolved bronchial tree.
     """
     v, body = _prep(vol)
     thr = np.percentile(v[body], air_pct)
