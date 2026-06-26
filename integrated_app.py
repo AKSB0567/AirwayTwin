@@ -2102,13 +2102,14 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d = st.tabs([
+mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1 = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
     "FLARE24: Multi-Organ Atlas",
     "SEMIR: GT ↔ Prediction",
     "4D: Temporal 3D",
+    "Try 1: UD Deliveries",
 ])
 
 
@@ -5663,6 +5664,93 @@ with mod_semir:
                 st.markdown(f"**SEMIR Prediction** · {_cid}")
                 _semir_render(os.path.join(BASE_DIR, "mmkg_cache_ssl", _cid),
                               _kp="sempred", _three_h=460)
+
+
+with mod_try1:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>Try 1: Coworker (UD) Deliveries</h1>
+            <p>UD's raw ground-truth vs prediction deliveries (LiTS liver + pancreas) meshed to 3D.
+               One delivery folder = one case; organ auto-detected; Dice GT↔pred per case.</p>
+        </div>
+        <div class="platform-badge">UD · GT vs Pred</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _UD_INDEX = os.path.join(BASE_DIR, "mmkg_cache_ud", "ud_index.json")
+    if not os.path.exists(_UD_INDEX):
+        st.warning("No UD deliveries ingested yet. Drop each delivery (a folder containing "
+                   "`ct_volume.nii.gz` + `gt_segmentation.nii.gz` + `pred_segmentation.nii.gz`) "
+                   "under `Coworker outputs/`, then run `python ingest_ud.py`.")
+    else:
+        _ud = json.load(open(_UD_INDEX)).get("cases", [])
+        if not _ud:
+            st.info("UD index is empty — run `python ingest_ud.py`.")
+        else:
+            st.caption("All of UD's raw deliveries land here as they arrive — each folder under "
+                       "`Coworker outputs/` is one case. Organ is auto-detected from laterality + "
+                       "elongation + size; re-run `python ingest_ud.py` after dropping new folders.")
+            _sel_name = st.selectbox(
+                "Delivery / case", [c["name"] for c in _ud], key="ud_case",
+                format_func=lambda n: f"{n}  ·  {next(c['organ_name'] for c in _ud if c['name'] == n)}")
+            _c = next(x for x in _ud if x["name"] == _sel_name)
+
+            _dc = _c.get("dice")
+            _dcol = ("#16a34a" if (_dc or 0) >= 0.7 else "#d97706" if (_dc or 0) >= 0.4 else "#dc2626")
+            _grid = "×".join(str(s) for s in _c.get("shape", []))
+            st.markdown(f"""
+            <div class="stat-row">
+                <div class="stat-card"><div class="number">{_c['organ_name']}</div><div class="unit">auto-detected organ</div></div>
+                <div class="stat-card"><div class="number" style="color:{_dcol}">{_dc if _dc is not None else '—'}</div><div class="unit">Dice (GT vs pred)</div></div>
+                <div class="stat-card"><div class="number">{_c.get('gt_cm3', 0)} / {_c.get('pred_cm3', 0)}</div><div class="unit">cm³ (GT / pred)</div></div>
+                <div class="stat-card"><div class="number">{_grid}</div><div class="unit">grid (voxels)</div></div>
+            </div>
+            """, unsafe_allow_html=True)
+            _g = _c.get("geom", {})
+            st.caption(
+                f"Organ guess from laterality {_g.get('laterality')} · elongation {_g.get('elongation')} · "
+                f"volume {_g.get('volume_cm3')} cm³. CT is "
+                + ("Hounsfield." if _c.get("ct_is_hu") else "**normalized [0,1]** (not HU).")
+                + " Single label — no organ/tumor split in this delivery.")
+
+            def _ud_render(_cdir, _kp, _h=470):
+                _mp = os.path.join(_cdir, "metadata.json")
+                _xp = os.path.join(_cdir, "meshes.json")
+                if not (os.path.exists(_mp) and os.path.exists(_xp)):
+                    st.info("No cache for this side.")
+                    return
+                with open(_mp) as _f:
+                    _m = json.load(_f)
+                with open(_xp) as _f:
+                    _mb = json.load(_f)
+                _meshes = {}
+                for _lid, _mm in _mb.items():
+                    try:
+                        _meshes[_lid] = {
+                            "verts": np.frombuffer(base64.b64decode(_mm["verts_b64"]), np.float32).reshape(-1, 3),
+                            "faces": np.frombuffer(base64.b64decode(_mm["faces_b64"]), np.int32).reshape(-1, 3),
+                            "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), np.float32).reshape(-1, 3),
+                            "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"]}
+                    except Exception:
+                        continue
+                if not _meshes:
+                    st.info("Empty mesh (structure too small).")
+                    return
+                _lc = _m.get("label_config", {})
+                _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+                       for lid, cfg in _lc.items()}
+                _op = {lid: 0.92 for lid in _meshes}
+                components.html(build_threejs_viewer(_meshes, _lm, _op, bg_color="0a0e1a", height=_h),
+                                height=_h + 20, scrolling=False)
+
+            _cL, _cR = st.columns(2)
+            with _cL:
+                st.markdown(f"**Ground Truth** · {_sel_name}")
+                _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "gt"), "udgt")
+            with _cR:
+                st.markdown(f"**UD Prediction** · {_sel_name}  ·  Dice {_dc if _dc is not None else '—'}")
+                _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "pred"), "udpred")
 
 
 def build_airway_scrub_html(frames_b64, height=440, fps=6):
