@@ -60,6 +60,9 @@ sample_4d_input/
 # UD coworker delivery meshes (local, regenerable from "Coworker outputs/")
 mmkg_cache_ud/
 
+# Diffusion demo before/after pairs (local, regenerable)
+mmkg_cache_diffusion/
+
 # ===== Airway RAW data — NEVER COMMIT (PHI + huge) =====
 # "HCM data" = pediatric dynamic airway CT with live burned-in PHI (306 MB).
 # 4DLUNG = TCIA 4D-Lung raw DICOM (~170 GB). Only the SANITIZED, regenerable

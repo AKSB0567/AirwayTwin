@@ -2102,7 +2102,8 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1, mod_cmh4d = st.tabs([
+(mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d,
+ mod_try1, mod_cmh4d, mod_difflab) = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
@@ -2111,6 +2112,7 @@ mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1, mod_cmh4d 
     "4D: Temporal 3D",
     "Try 1: UD Deliveries",
     "CMH 4D Airway",
+    "Diffusion Lab",
 ])
 
 
@@ -5826,6 +5828,55 @@ with mod_cmh4d:
                    "narrow across the measured dynamic cycle; drag to orbit; views A/P/L/R/Sup/Inf (top-left). "
                    "The *pattern* of widening/narrowing is the measured lumen signal — only its amplitude is "
                    "magnified for visibility.")
+
+
+with mod_difflab:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>Diffusion Lab</h1>
+            <p>A real latent-diffusion model run on the airway data — diffusion restoration of the
+               degraded 8-bit CT and enhancement of the airway-tree renders. Demo of the capability.</p>
+        </div>
+        <div class="platform-badge">Stable Diffusion · img2img</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _dp = os.path.join(BASE_DIR, "mmkg_cache_diffusion", "diffusion_demo.json")
+    if not os.path.exists(_dp):
+        st.warning("No diffusion demo built yet. Run `python diffusion_airway.py` — it runs **SD-Turbo** "
+                   "(img2img) on the GTX 1080 Ti over the de-identified airway frames and caches before/after pairs.")
+    else:
+        with open(_dp) as _f:
+            _dd = json.load(_f)
+        _items = _dd.get("items", [])
+        st.caption(
+            f"A **real latent-diffusion model** (`{_dd.get('model')}`) was run on the **{_dd.get('device')}** over the "
+            "CMH airway data — diffusion **restoration** of the degraded 8-bit airway CT and **enhancement** of the "
+            "airway-tree renders. ⚠️ Diffusion is trained on natural images and **adds synthetic detail** (img2img): "
+            "this demonstrates the capability, it is **not** a faithful medical reconstruction. The *faithful* "
+            "diffusion-CT methods (DiffusionMBIR/SWORD/…) need raw sinograms + HU we don't have — see `airway_4d_summary.md`.")
+        _kinds = sorted({i["kind"] for i in _items})
+        _k = st.radio("Demo", _kinds, horizontal=True, key="diff_kind")
+        _pool = [i for i in _items if i["kind"] == _k]
+        if not _pool:
+            st.info("No items for this demo.")
+        else:
+            _sel = st.selectbox("Example", [i["label"] for i in _pool], key="diff_ex")
+            _it = next(i for i in _pool if i["label"] == _sel)
+            _ca, _cb = st.columns(2)
+            with _ca:
+                st.markdown("**Input** · raw 8-bit, de-identified")
+                st.markdown(f'<img src="{_it["before"]}" style="width:100%;border-radius:8px;border:1px solid #1f2937;">',
+                            unsafe_allow_html=True)
+            with _cb:
+                st.markdown(f"**Diffusion output** · {_dd.get('model')}")
+                st.markdown(f'<img src="{_it["after"]}" style="width:100%;border-radius:8px;border:1px solid #1f2937;">',
+                            unsafe_allow_html=True)
+            st.caption("Left = the raw frame fed in; right = the diffusion model's output. Note the added "
+                       "sharpness/detail — and that some of it is **invented** by the model, not measured. "
+                       "This is the runnable-on-1080Ti instance of the diffusion family; the heavier 3D/4D "
+                       "generative methods (GaussianObject for the branching tree, video/world models) are larger lifts.")
 
 
 def build_airway_scrub_html(frames_b64, height=440, fps=6):

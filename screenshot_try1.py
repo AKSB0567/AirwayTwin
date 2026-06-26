@@ -30,7 +30,6 @@ with sync_playwright() as p:
     if errs.count():
         print("  first alert:", errs.first.inner_text()[:300])
     print("  iframes on page:", page.locator("iframe").count())
-    page.screenshot(path=OUT, full_page=True)
-    page.screenshot(path="analysis_out/try1_tab_viewport.png")
+    page.screenshot(path=OUT)   # viewport only (full_page chokes on large inline-image pages)
     print("saved", OUT)
     browser.close()
