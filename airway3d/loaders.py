@@ -77,6 +77,33 @@ def load_axial_cine(avi_path, label="", crop=DEID_CROP, z_mm=None, in_plane_mm=N
     return vol, sp
 
 
+def load_cine_phases(avi_path, block=64, crop=DEID_CROP):
+    """Reshape a dynamic cine into per-phase 3D volumes.
+
+    The big 'Axial PEEP N.avi' (960 frames) is `n_phases` sweeps of `block` axial
+    slices each (verified: autocorr period = block; the airway lumen rises/falls
+    coherently across phases). Frames are de-identified, stacked, and reshaped to
+    (n_phases, block, H, W). Returns a list of (block, H, W) phase volumes — one real
+    3D timepoint each, so the series is genuine 4D motion (not synthesized)."""
+    import imageio.v2 as imageio
+    rd = imageio.get_reader(avi_path, "ffmpeg")
+    sl = []
+    for fr in rd:
+        g = np.asarray(fr).astype(np.float32)
+        if g.ndim == 3:
+            g = g.mean(axis=2)
+        sl.append(_deid_crop_arr(g, crop))
+    rd.close()
+    if not sl:
+        raise RuntimeError(f"no frames read from {avi_path}")
+    hmin = min(s.shape[0] for s in sl)
+    wmin = min(s.shape[1] for s in sl)
+    vol = np.stack([s[:hmin, :wmin] for s in sl]).astype(np.float32)
+    nb = len(vol) // block
+    vol = vol[:nb * block].reshape(nb, block, hmin, wmin)   # (phase, slice, H, W)
+    return [vol[p] for p in range(nb)]
+
+
 def load_dicom_volume(series_dir):
     """Real-HU CT volume from a DICOM series dir -> (vol[z,y,x] HU, spacing, RAS).
 

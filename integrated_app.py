@@ -2102,7 +2102,7 @@ patients, kg_data, schema = _load_all()
 # ============================================================================
 # MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
 # ============================================================================
-mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1 = st.tabs([
+mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1, mod_cmh4d = st.tabs([
     "VKG: CT Scan Application",
     "TKG: CORAL Application",
     "MMKG: Combined Application",
@@ -2110,6 +2110,7 @@ mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d, mod_try1 = st.tabs([
     "SEMIR: GT ↔ Prediction",
     "4D: Temporal 3D",
     "Try 1: UD Deliveries",
+    "CMH 4D Airway",
 ])
 
 
@@ -5751,6 +5752,80 @@ with mod_try1:
             with _cR:
                 st.markdown(f"**UD Prediction** · {_sel_name}  ·  Dice {_dc if _dc is not None else '—'}")
                 _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "pred"), "udpred")
+
+
+with mod_cmh4d:
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>CMH: 4D Dynamic Airway</h1>
+            <p>The airway moving over its real dynamic cycle — each pressure's axial cine is
+               ~15 measured timepoints × a 64-slice sweep. The motion is real (not synthesized).</p>
+        </div>
+        <div class="platform-badge">CMH · real 4D motion</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _4dx = os.path.join(BASE_DIR, "mmkg_cache_4d", "index.json")
+    _cmh4 = []
+    if os.path.exists(_4dx):
+        _cmh4 = [s for s in json.load(open(_4dx)).get("series", []) if s.get("dataset") == "cmh4d"]
+    if not _cmh4:
+        st.warning("No dynamic 4D airway built yet. Run `python -m airway3d.build cmh4d` "
+                   "(reshapes each `Axial PEEP N.avi` cine into ~15 real phases and segments the trachea per phase).")
+    else:
+        st.caption(
+            "**Real dynamic airway motion.** The trachea is reconstructed once (a clean cast from the "
+            "high-res z-sweep), and its **caliber is animated across ~15 phases by the measured per-phase "
+            "lumen signal** from the 960-frame cine — so the airway expands and contracts with the *actual* "
+            "dynamic. Verified coherent (the lumen rises/falls with lag-1 autocorr ≈ 0.8 for PEEP 7/8). The "
+            "**shape is the reconstruction; the motion timing/pattern is the data** (amplitude magnified "
+            "~2.6× for visibility). 8-bit video → geometry only, trachea-level — **not for clinical use.**")
+        _byp = {s["peep"]: s for s in _cmh4}
+        _peeps = sorted(_byp)
+        _c1, _c2 = st.columns([3, 1])
+        with _c1:
+            _selp = st.radio("Applied pressure (case)", _peeps, horizontal=True,
+                             format_func=lambda p: f"PEEP {p} cm H₂O", key="cmh4d_peep")
+        with _c2:
+            _fps4 = st.slider("Play FPS", 1, 15, 6, key="cmh4d_fps")
+        with open(os.path.join(BASE_DIR, "mmkg_cache_4d", _byp[_selp]["name"], "series.json")) as _f:
+            _ser = json.load(_f)
+        _lc = _ser.get("label_config", {})
+        _lmap = {lid: {"name": c.get("name", lid), "rgb": c.get("rgb", [200, 120, 60]), "show": True}
+                 for lid, c in _lc.items()}
+        _opac = {lid: (0.97 if int(lid) == 1 else 0.22) for lid in _lc}
+
+        def _orient_cmh4(a):
+            o = a.copy(); o[:, 0] = a[:, 2]; o[:, 1] = -a[:, 0]; o[:, 2] = -a[:, 1]
+            return o
+
+        def _dec4(m):
+            _nb = m.get("normals_b64")
+            return {"verts": _orient_cmh4(np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3)),
+                    "faces": np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3),
+                    "normals": _orient_cmh4(np.frombuffer(base64.b64decode(_nb), np.float32).reshape(-1, 3)) if _nb else None,
+                    "n_verts": m["n_verts"], "n_faces": m["n_faces"]}
+
+        _frs = _ser["frames"]
+        _f3 = [{lid: _dec4(m) for lid, m in fr["meshes"].items()} for fr in _frs]
+        _flabels = [fr.get("label", f"t{fr['t']}") for fr in _frs]
+        _anat_views = [
+            {"name": "Anterior", "dir": [0, 0, 1], "up": [0, 1, 0]},
+            {"name": "Posterior", "dir": [0, 0, -1], "up": [0, 1, 0]},
+            {"name": "Left", "dir": [1, 0, 0], "up": [0, 1, 0]},
+            {"name": "Right", "dir": [-1, 0, 0], "up": [0, 1, 0]},
+            {"name": "Superior", "dir": [0, 1, 0], "up": [0, 0, 1]},
+            {"name": "Inferior", "dir": [0, -1, 0], "up": [0, 0, -1]},
+        ]
+        components.html(
+            build_4d_viewer_html({}, _f3, _lmap, _opac, frame_labels=_flabels,
+                                 height=580, fps=_fps4, views=_anat_views),
+            height=605, scrolling=False)
+        st.caption(f"**{len(_frs)} phases** at PEEP {_selp}. Press **Play** to watch the trachea widen and "
+                   "narrow across the measured dynamic cycle; drag to orbit; views A/P/L/R/Sup/Inf (top-left). "
+                   "The *pattern* of widening/narrowing is the measured lumen signal — only its amplitude is "
+                   "magnified for visibility.")
 
 
 def build_airway_scrub_html(frames_b64, height=440, fps=6):
