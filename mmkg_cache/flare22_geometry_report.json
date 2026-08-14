@@ -1,0 +1,4607 @@
+{
+  "n_pairs": 100,
+  "n_aligned": 100,
+  "n_needs_resample": 0,
+  "cases": [
+    {
+      "ct_shape": [
+        512,
+        512,
+        110
+      ],
+      "seg_shape": [
+        512,
+        512,
+        110
+      ],
+      "ct_spacing": [
+        0.644531,
+        0.644531,
+        2.5
+      ],
+      "seg_spacing": [
+        0.644531,
+        0.644531,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -329.355,
+        -329.355,
+        0.0
+      ],
+      "seg_origin": [
+        -329.355,
+        -329.355,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0001",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0001_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0001.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        107
+      ],
+      "seg_shape": [
+        512,
+        512,
+        107
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -379.258,
+        -379.258,
+        0.0
+      ],
+      "seg_origin": [
+        -379.258,
+        -379.258,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0002",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0002_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0002.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        101
+      ],
+      "seg_shape": [
+        512,
+        512,
+        101
+      ],
+      "ct_spacing": [
+        0.767578,
+        0.767578,
+        2.5
+      ],
+      "seg_spacing": [
+        0.767578,
+        0.767578,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -392.232,
+        -392.232,
+        0.0
+      ],
+      "seg_origin": [
+        -392.232,
+        -392.232,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0003",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0003_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0003.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        87
+      ],
+      "seg_shape": [
+        512,
+        512,
+        87
+      ],
+      "ct_spacing": [
+        0.732422,
+        0.732422,
+        2.5
+      ],
+      "seg_spacing": [
+        0.732422,
+        0.732422,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -374.268,
+        -374.268,
+        0.0
+      ],
+      "seg_origin": [
+        -374.268,
+        -374.268,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0004",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0004_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0004.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        85
+      ],
+      "seg_shape": [
+        512,
+        512,
+        85
+      ],
+      "ct_spacing": [
+        0.773438,
+        0.773438,
+        2.5
+      ],
+      "seg_spacing": [
+        0.773438,
+        0.773438,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -395.227,
+        -395.227,
+        0.0
+      ],
+      "seg_origin": [
+        -395.227,
+        -395.227,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0005",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0005_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0005.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.863281,
+        0.863281,
+        2.5
+      ],
+      "seg_spacing": [
+        0.863281,
+        0.863281,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -441.137,
+        -441.137,
+        0.0
+      ],
+      "seg_origin": [
+        -441.137,
+        -441.137,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0006",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0006_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0006.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        105
+      ],
+      "seg_shape": [
+        512,
+        512,
+        105
+      ],
+      "ct_spacing": [
+        0.794922,
+        0.794922,
+        2.5
+      ],
+      "seg_spacing": [
+        0.794922,
+        0.794922,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -406.205,
+        -406.205,
+        0.0
+      ],
+      "seg_origin": [
+        -406.205,
+        -406.205,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0007",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0007_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0007.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        99
+      ],
+      "seg_shape": [
+        512,
+        512,
+        99
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        2.5
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -399.219,
+        -399.219,
+        0.0
+      ],
+      "seg_origin": [
+        -399.219,
+        -399.219,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0008",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0008_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0008.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        87
+      ],
+      "seg_shape": [
+        512,
+        512,
+        87
+      ],
+      "ct_spacing": [
+        0.806641,
+        0.806641,
+        2.5
+      ],
+      "seg_spacing": [
+        0.806641,
+        0.806641,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -412.194,
+        -412.194,
+        0.0
+      ],
+      "seg_origin": [
+        -412.194,
+        -412.194,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0009",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0009_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0009.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        96
+      ],
+      "seg_shape": [
+        512,
+        512,
+        96
+      ],
+      "ct_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "seg_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "seg_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0010",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0010_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0010.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        84
+      ],
+      "seg_shape": [
+        512,
+        512,
+        84
+      ],
+      "ct_spacing": [
+        0.765625,
+        0.765625,
+        2.5
+      ],
+      "seg_spacing": [
+        0.765625,
+        0.765625,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -391.234,
+        -391.234,
+        0.0
+      ],
+      "seg_origin": [
+        -391.234,
+        -391.234,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0011",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0011_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0011.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        103
+      ],
+      "seg_shape": [
+        512,
+        512,
+        103
+      ],
+      "ct_spacing": [
+        0.822266,
+        0.822266,
+        2.5
+      ],
+      "seg_spacing": [
+        0.822266,
+        0.822266,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -420.178,
+        -420.178,
+        0.0
+      ],
+      "seg_origin": [
+        -420.178,
+        -420.178,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0012",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0012_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0012.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        91
+      ],
+      "seg_shape": [
+        512,
+        512,
+        91
+      ],
+      "ct_spacing": [
+        0.777344,
+        0.777344,
+        2.5
+      ],
+      "seg_spacing": [
+        0.777344,
+        0.777344,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -397.223,
+        -397.223,
+        0.0
+      ],
+      "seg_origin": [
+        -397.223,
+        -397.223,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0013",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0013_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0013.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        71
+      ],
+      "seg_shape": [
+        512,
+        512,
+        71
+      ],
+      "ct_spacing": [
+        0.816406,
+        0.816406,
+        2.5
+      ],
+      "seg_spacing": [
+        0.816406,
+        0.816406,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -417.183,
+        -417.183,
+        0.0
+      ],
+      "seg_origin": [
+        -417.183,
+        -417.183,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0014",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0014_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0014.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        84
+      ],
+      "seg_shape": [
+        512,
+        512,
+        84
+      ],
+      "ct_spacing": [
+        0.722656,
+        0.722656,
+        2.5
+      ],
+      "seg_spacing": [
+        0.722656,
+        0.722656,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -369.277,
+        -369.277,
+        0.0
+      ],
+      "seg_origin": [
+        -369.277,
+        -369.277,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0015",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0015_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0015.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.751953,
+        0.751953,
+        2.5
+      ],
+      "seg_spacing": [
+        0.751953,
+        0.751953,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -384.248,
+        -384.248,
+        0.0
+      ],
+      "seg_origin": [
+        -384.248,
+        -384.248,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0016",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0016_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0016.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        108
+      ],
+      "seg_shape": [
+        512,
+        512,
+        108
+      ],
+      "ct_spacing": [
+        0.925781,
+        0.925781,
+        2.5
+      ],
+      "seg_spacing": [
+        0.925781,
+        0.925781,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -473.074,
+        -473.074,
+        0.0
+      ],
+      "seg_origin": [
+        -473.074,
+        -473.074,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0017",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0017_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0017.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        98
+      ],
+      "seg_shape": [
+        512,
+        512,
+        98
+      ],
+      "ct_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "seg_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "seg_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0018",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0018_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0018.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        98
+      ],
+      "seg_shape": [
+        512,
+        512,
+        98
+      ],
+      "ct_spacing": [
+        0.753906,
+        0.753906,
+        5.0
+      ],
+      "seg_spacing": [
+        0.753906,
+        0.753906,
+        5.0
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -385.246,
+        -385.246,
+        0.0
+      ],
+      "seg_origin": [
+        -385.246,
+        -385.246,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0019",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0019_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0019.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        92
+      ],
+      "seg_shape": [
+        512,
+        512,
+        92
+      ],
+      "ct_spacing": [
+        0.792969,
+        0.792969,
+        2.5
+      ],
+      "seg_spacing": [
+        0.792969,
+        0.792969,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -405.207,
+        -405.207,
+        0.0
+      ],
+      "seg_origin": [
+        -405.207,
+        -405.207,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0020",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0020_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0020.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        100
+      ],
+      "seg_shape": [
+        512,
+        512,
+        100
+      ],
+      "ct_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "seg_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "seg_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0021",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0021_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0021.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        98
+      ],
+      "seg_shape": [
+        512,
+        512,
+        98
+      ],
+      "ct_spacing": [
+        0.769531,
+        0.769531,
+        5.0
+      ],
+      "seg_spacing": [
+        0.769531,
+        0.769531,
+        5.0
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -393.23,
+        -393.23,
+        0.0
+      ],
+      "seg_origin": [
+        -393.23,
+        -393.23,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0022",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0022_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0022.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        102
+      ],
+      "seg_shape": [
+        512,
+        512,
+        102
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        2.5
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -399.219,
+        -399.219,
+        0.0
+      ],
+      "seg_origin": [
+        -399.219,
+        -399.219,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0023",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0023_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0023.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        99
+      ],
+      "seg_shape": [
+        512,
+        512,
+        99
+      ],
+      "ct_spacing": [
+        0.796875,
+        0.796875,
+        2.5
+      ],
+      "seg_spacing": [
+        0.796875,
+        0.796875,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -407.203,
+        -407.203,
+        0.0
+      ],
+      "seg_origin": [
+        -407.203,
+        -407.203,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0024",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0024_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0024.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        85
+      ],
+      "seg_shape": [
+        512,
+        512,
+        85
+      ],
+      "ct_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "seg_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "seg_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0025",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0025_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0025.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        104
+      ],
+      "seg_shape": [
+        512,
+        512,
+        104
+      ],
+      "ct_spacing": [
+        0.683594,
+        0.683594,
+        4.0
+      ],
+      "seg_spacing": [
+        0.683594,
+        0.683594,
+        4.0
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -349.317,
+        -349.317,
+        0.0
+      ],
+      "seg_origin": [
+        -349.317,
+        -349.317,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0026",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0026_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0026.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        102
+      ],
+      "seg_shape": [
+        512,
+        512,
+        102
+      ],
+      "ct_spacing": [
+        0.931641,
+        0.931641,
+        2.5
+      ],
+      "seg_spacing": [
+        0.931641,
+        0.931641,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -476.069,
+        -476.069,
+        0.0
+      ],
+      "seg_origin": [
+        -476.069,
+        -476.069,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0027",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0027_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0027.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        89
+      ],
+      "seg_shape": [
+        512,
+        512,
+        89
+      ],
+      "ct_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "seg_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "seg_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0028",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0028_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0028.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.791016,
+        0.791016,
+        2.5
+      ],
+      "seg_spacing": [
+        0.791016,
+        0.791016,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -404.209,
+        -404.209,
+        0.0
+      ],
+      "seg_origin": [
+        -404.209,
+        -404.209,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0029",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0029_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0029.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        99
+      ],
+      "seg_shape": [
+        512,
+        512,
+        99
+      ],
+      "ct_spacing": [
+        0.798828,
+        0.798828,
+        2.5
+      ],
+      "seg_spacing": [
+        0.798828,
+        0.798828,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -408.201,
+        -408.201,
+        0.0
+      ],
+      "seg_origin": [
+        -408.201,
+        -408.201,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0030",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0030_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0030.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        101
+      ],
+      "seg_shape": [
+        512,
+        512,
+        101
+      ],
+      "ct_spacing": [
+        0.871094,
+        0.871094,
+        2.5
+      ],
+      "seg_spacing": [
+        0.871094,
+        0.871094,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -445.129,
+        -445.129,
+        0.0
+      ],
+      "seg_origin": [
+        -445.129,
+        -445.129,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0031",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0031_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0031.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        103
+      ],
+      "seg_shape": [
+        512,
+        512,
+        103
+      ],
+      "ct_spacing": [
+        0.908203,
+        0.908203,
+        2.5
+      ],
+      "seg_spacing": [
+        0.908203,
+        0.908203,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -464.092,
+        -464.092,
+        0.0
+      ],
+      "seg_origin": [
+        -464.092,
+        -464.092,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0032",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0032_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0032.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        107
+      ],
+      "seg_shape": [
+        512,
+        512,
+        107
+      ],
+      "ct_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "seg_spacing": [
+        0.898438,
+        0.898438,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "seg_origin": [
+        -459.102,
+        -459.102,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0033",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0033_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0033.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        94
+      ],
+      "seg_shape": [
+        512,
+        512,
+        94
+      ],
+      "ct_spacing": [
+        0.769531,
+        0.769531,
+        2.5
+      ],
+      "seg_spacing": [
+        0.769531,
+        0.769531,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -393.23,
+        -393.23,
+        0.0
+      ],
+      "seg_origin": [
+        -393.23,
+        -393.23,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0034",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0034_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0034.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        101
+      ],
+      "seg_shape": [
+        512,
+        512,
+        101
+      ],
+      "ct_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "seg_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "seg_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0035",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0035_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0035.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        89
+      ],
+      "seg_shape": [
+        512,
+        512,
+        89
+      ],
+      "ct_spacing": [
+        0.773438,
+        0.773438,
+        2.5
+      ],
+      "seg_spacing": [
+        0.773438,
+        0.773438,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -395.227,
+        -395.227,
+        0.0
+      ],
+      "seg_origin": [
+        -395.227,
+        -395.227,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0036",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0036_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0036.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        79
+      ],
+      "seg_shape": [
+        512,
+        512,
+        79
+      ],
+      "ct_spacing": [
+        0.730469,
+        0.730469,
+        2.5
+      ],
+      "seg_spacing": [
+        0.730469,
+        0.730469,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -373.27,
+        -373.27,
+        0.0
+      ],
+      "seg_origin": [
+        -373.27,
+        -373.27,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0037",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0037_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0037.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        109
+      ],
+      "seg_shape": [
+        512,
+        512,
+        109
+      ],
+      "ct_spacing": [
+        0.837891,
+        0.837891,
+        2.5
+      ],
+      "seg_spacing": [
+        0.837891,
+        0.837891,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -428.162,
+        -428.162,
+        0.0
+      ],
+      "seg_origin": [
+        -428.162,
+        -428.162,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0038",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0038_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0038.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        100
+      ],
+      "seg_shape": [
+        512,
+        512,
+        100
+      ],
+      "ct_spacing": [
+        0.880859,
+        0.880859,
+        2.5
+      ],
+      "seg_spacing": [
+        0.880859,
+        0.880859,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -450.119,
+        -450.119,
+        0.0
+      ],
+      "seg_origin": [
+        -450.119,
+        -450.119,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0039",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0039_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0039.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.767578,
+        0.767578,
+        2.5
+      ],
+      "seg_spacing": [
+        0.767578,
+        0.767578,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -392.232,
+        -392.232,
+        0.0
+      ],
+      "seg_origin": [
+        -392.232,
+        -392.232,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0040",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0040_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0040.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        98
+      ],
+      "seg_shape": [
+        512,
+        512,
+        98
+      ],
+      "ct_spacing": [
+        0.779297,
+        0.779297,
+        2.5
+      ],
+      "seg_spacing": [
+        0.779297,
+        0.779297,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -398.221,
+        -398.221,
+        0.0
+      ],
+      "seg_origin": [
+        -398.221,
+        -398.221,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0041",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0041_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0041.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.835938,
+        0.835938,
+        2.5
+      ],
+      "seg_spacing": [
+        0.835938,
+        0.835938,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -427.164,
+        -427.164,
+        0.0
+      ],
+      "seg_origin": [
+        -427.164,
+        -427.164,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0042",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0042_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0042.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        85
+      ],
+      "seg_shape": [
+        512,
+        512,
+        85
+      ],
+      "ct_spacing": [
+        0.867188,
+        0.867188,
+        2.5
+      ],
+      "seg_spacing": [
+        0.867188,
+        0.867188,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -443.133,
+        -443.133,
+        0.0
+      ],
+      "seg_origin": [
+        -443.133,
+        -443.133,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0043",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0043_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0043.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        83
+      ],
+      "seg_shape": [
+        512,
+        512,
+        83
+      ],
+      "ct_spacing": [
+        0.947266,
+        0.947266,
+        2.5
+      ],
+      "seg_spacing": [
+        0.947266,
+        0.947266,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -484.053,
+        -484.053,
+        0.0
+      ],
+      "seg_origin": [
+        -484.053,
+        -484.053,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0044",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0044_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0044.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        113
+      ],
+      "seg_shape": [
+        512,
+        512,
+        113
+      ],
+      "ct_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "seg_spacing": [
+        0.976562,
+        0.976562,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "seg_origin": [
+        -499.023,
+        -499.023,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0045",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0045_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0045.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        93
+      ],
+      "seg_shape": [
+        512,
+        512,
+        93
+      ],
+      "ct_spacing": [
+        0.722656,
+        0.722656,
+        2.5
+      ],
+      "seg_spacing": [
+        0.722656,
+        0.722656,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -369.277,
+        -369.277,
+        0.0
+      ],
+      "seg_origin": [
+        -369.277,
+        -369.277,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0046",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0046_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0046.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        113
+      ],
+      "seg_shape": [
+        512,
+        512,
+        113
+      ],
+      "ct_spacing": [
+        0.962891,
+        0.962891,
+        2.5
+      ],
+      "seg_spacing": [
+        0.962891,
+        0.962891,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -492.037,
+        -492.037,
+        0.0
+      ],
+      "seg_origin": [
+        -492.037,
+        -492.037,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0047",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0047_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0047.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        95
+      ],
+      "seg_shape": [
+        512,
+        512,
+        95
+      ],
+      "ct_spacing": [
+        0.779297,
+        0.779297,
+        2.5
+      ],
+      "seg_spacing": [
+        0.779297,
+        0.779297,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -398.221,
+        -398.221,
+        0.0
+      ],
+      "seg_origin": [
+        -398.221,
+        -398.221,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0048",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0048_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0048.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        87
+      ],
+      "seg_shape": [
+        512,
+        512,
+        87
+      ],
+      "ct_spacing": [
+        0.765625,
+        0.765625,
+        2.5
+      ],
+      "seg_spacing": [
+        0.765625,
+        0.765625,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -391.234,
+        -391.234,
+        0.0
+      ],
+      "seg_origin": [
+        -391.234,
+        -391.234,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0049",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0049_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0049.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        95
+      ],
+      "seg_shape": [
+        512,
+        512,
+        95
+      ],
+      "ct_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "seg_spacing": [
+        0.820312,
+        0.820312,
+        2.5
+      ],
+      "ct_orientation": "RAS",
+      "seg_orientation": "RAS",
+      "ct_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "seg_origin": [
+        -419.179,
+        -419.179,
+        0.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Tr_0050",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\imagesTr\\FLARE22_Tr_0050_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\train_gt_label\\labelsTr\\FLARE22_Tr_0050.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        406
+      ],
+      "seg_shape": [
+        512,
+        512,
+        406
+      ],
+      "ct_spacing": [
+        0.820312,
+        0.820312,
+        1.25
+      ],
+      "seg_spacing": [
+        0.820312,
+        0.820312,
+        1.25
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        220.1,
+        210.0,
+        -500.0
+      ],
+      "seg_origin": [
+        220.1,
+        210.0,
+        -500.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0001",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0001_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0001.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        171
+      ],
+      "seg_shape": [
+        512,
+        512,
+        171
+      ],
+      "ct_spacing": [
+        0.855469,
+        0.855469,
+        2.5
+      ],
+      "seg_spacing": [
+        0.855469,
+        0.855469,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        227.3,
+        227.3,
+        -486.0
+      ],
+      "seg_origin": [
+        227.3,
+        227.3,
+        -486.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0002",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0002_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0002.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        102
+      ],
+      "seg_shape": [
+        512,
+        512,
+        102
+      ],
+      "ct_spacing": [
+        0.886719,
+        0.886719,
+        2.5
+      ],
+      "seg_spacing": [
+        0.886719,
+        0.886719,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        228.3,
+        211.6,
+        -251.75
+      ],
+      "seg_origin": [
+        228.3,
+        211.6,
+        -251.75
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0003",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0003_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0003.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        169
+      ],
+      "seg_shape": [
+        512,
+        512,
+        169
+      ],
+      "ct_spacing": [
+        0.873047,
+        0.873047,
+        2.5
+      ],
+      "seg_spacing": [
+        0.873047,
+        0.873047,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        223.5,
+        223.5,
+        -513.0
+      ],
+      "seg_origin": [
+        223.5,
+        223.5,
+        -513.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0004",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0004_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0004.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        115
+      ],
+      "seg_shape": [
+        512,
+        512,
+        115
+      ],
+      "ct_spacing": [
+        0.826172,
+        0.826172,
+        2.0
+      ],
+      "seg_spacing": [
+        0.826172,
+        0.826172,
+        2.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        217.5,
+        51.5,
+        67.0
+      ],
+      "seg_origin": [
+        217.5,
+        51.5,
+        67.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0005",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0005_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0005.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        107
+      ],
+      "seg_shape": [
+        512,
+        512,
+        107
+      ],
+      "ct_spacing": [
+        0.976562,
+        0.976562,
+        5.04717
+      ],
+      "seg_spacing": [
+        0.976562,
+        0.976562,
+        5.04717
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        263.5,
+        250.0,
+        -517.25
+      ],
+      "seg_origin": [
+        263.5,
+        250.0,
+        -517.25
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0006",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0006_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0006.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        142
+      ],
+      "seg_shape": [
+        512,
+        512,
+        142
+      ],
+      "ct_spacing": [
+        0.783203,
+        0.783203,
+        3.0
+      ],
+      "seg_spacing": [
+        0.783203,
+        0.783203,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        216.108,
+        388.108,
+        -454.5
+      ],
+      "seg_origin": [
+        216.108,
+        388.108,
+        -454.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0007",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0007_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0007.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        160
+      ],
+      "seg_shape": [
+        512,
+        512,
+        160
+      ],
+      "ct_spacing": [
+        0.995,
+        0.995,
+        3.0
+      ],
+      "seg_spacing": [
+        0.995,
+        0.995,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        254.883,
+        254.883,
+        1302.0
+      ],
+      "seg_origin": [
+        254.883,
+        254.883,
+        1302.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0008",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0008_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0008.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        197
+      ],
+      "seg_shape": [
+        512,
+        512,
+        197
+      ],
+      "ct_spacing": [
+        0.617188,
+        0.617188,
+        1.25
+      ],
+      "seg_spacing": [
+        0.617188,
+        0.617188,
+        1.25
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        142.5,
+        158.0,
+        -246.75
+      ],
+      "seg_origin": [
+        142.5,
+        158.0,
+        -246.75
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0009",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0009_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0009.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        782
+      ],
+      "seg_shape": [
+        512,
+        512,
+        782
+      ],
+      "ct_spacing": [
+        0.976,
+        0.976,
+        0.8
+      ],
+      "seg_spacing": [
+        0.976,
+        0.976,
+        0.8
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        251.953,
+        250.977,
+        -1290.8
+      ],
+      "seg_origin": [
+        251.953,
+        250.977,
+        -1290.8
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0010",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0010_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0010.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        227
+      ],
+      "seg_shape": [
+        512,
+        512,
+        227
+      ],
+      "ct_spacing": [
+        0.667969,
+        0.667969,
+        1.2
+      ],
+      "seg_spacing": [
+        0.667969,
+        0.667969,
+        1.2
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        171.666,
+        376.666,
+        -672.4
+      ],
+      "seg_origin": [
+        171.666,
+        376.666,
+        -672.4
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0011",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0011_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0011.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        114
+      ],
+      "seg_shape": [
+        512,
+        512,
+        114
+      ],
+      "ct_spacing": [
+        0.802734,
+        0.802734,
+        2.5
+      ],
+      "seg_spacing": [
+        0.802734,
+        0.802734,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        205.5,
+        205.5,
+        -304.0
+      ],
+      "seg_origin": [
+        205.5,
+        205.5,
+        -304.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0012",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0012_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0012.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        324
+      ],
+      "seg_shape": [
+        512,
+        512,
+        324
+      ],
+      "ct_spacing": [
+        0.761719,
+        0.761719,
+        1.0
+      ],
+      "seg_spacing": [
+        0.761719,
+        0.761719,
+        1.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        194.619,
+        345.619,
+        -894.5
+      ],
+      "seg_origin": [
+        194.619,
+        345.619,
+        -894.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0013",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0013_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0013.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        193
+      ],
+      "seg_shape": [
+        512,
+        512,
+        193
+      ],
+      "ct_spacing": [
+        0.777344,
+        0.777344,
+        1.2
+      ],
+      "seg_spacing": [
+        0.777344,
+        0.777344,
+        1.2
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        194.611,
+        335.611,
+        -323.5
+      ],
+      "seg_origin": [
+        194.611,
+        335.611,
+        -323.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0014",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0014_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0014.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        512
+      ],
+      "seg_shape": [
+        512,
+        512,
+        512
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.0
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        200.0,
+        479.0,
+        -1495.0
+      ],
+      "seg_origin": [
+        200.0,
+        479.0,
+        -1495.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0015",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0015_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0015.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        448
+      ],
+      "seg_shape": [
+        512,
+        512,
+        448
+      ],
+      "ct_spacing": [
+        0.722656,
+        0.722656,
+        1.0
+      ],
+      "seg_spacing": [
+        0.722656,
+        0.722656,
+        1.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        173.9,
+        23.7,
+        74.93
+      ],
+      "seg_origin": [
+        173.9,
+        23.7,
+        74.93
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0016",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0016_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0016.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        147
+      ],
+      "seg_shape": [
+        512,
+        512,
+        147
+      ],
+      "ct_spacing": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "seg_spacing": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        159.7,
+        270.7,
+        -593.0
+      ],
+      "seg_origin": [
+        159.7,
+        270.7,
+        -593.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0017",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0017_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0017.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        203
+      ],
+      "seg_shape": [
+        512,
+        512,
+        203
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        189.65,
+        315.65,
+        -639.0
+      ],
+      "seg_origin": [
+        189.65,
+        315.65,
+        -639.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0018",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0018_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0018.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        152
+      ],
+      "seg_shape": [
+        512,
+        512,
+        152
+      ],
+      "ct_spacing": [
+        0.664062,
+        0.664062,
+        3.0
+      ],
+      "seg_spacing": [
+        0.664062,
+        0.664062,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        169.65,
+        303.65,
+        -678.0
+      ],
+      "seg_origin": [
+        169.65,
+        303.65,
+        -678.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0019",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0019_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0019.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        155
+      ],
+      "seg_shape": [
+        512,
+        512,
+        155
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        181.65,
+        349.65,
+        -661.0
+      ],
+      "seg_origin": [
+        181.65,
+        349.65,
+        -661.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0020",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0020_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0020.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        97
+      ],
+      "seg_shape": [
+        512,
+        512,
+        97
+      ],
+      "ct_spacing": [
+        0.820312,
+        0.820312,
+        3.0
+      ],
+      "seg_spacing": [
+        0.820312,
+        0.820312,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        204.6,
+        392.6,
+        -289.5
+      ],
+      "seg_origin": [
+        204.6,
+        392.6,
+        -289.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0021",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0021_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0021.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        134
+      ],
+      "seg_shape": [
+        512,
+        512,
+        134
+      ],
+      "ct_spacing": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "seg_spacing": [
+        0.625,
+        0.625,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        154.7,
+        299.7,
+        -463.0
+      ],
+      "seg_origin": [
+        154.7,
+        299.7,
+        -463.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0022",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0022_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0022.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        175
+      ],
+      "seg_shape": [
+        512,
+        512,
+        175
+      ],
+      "ct_spacing": [
+        0.976562,
+        0.976562,
+        3.0
+      ],
+      "seg_spacing": [
+        0.976562,
+        0.976562,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        249.5,
+        466.5,
+        -544.5
+      ],
+      "seg_origin": [
+        249.5,
+        466.5,
+        -544.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0023",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0023_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0023.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        163
+      ],
+      "seg_shape": [
+        512,
+        512,
+        163
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        191.65,
+        365.65,
+        -701.0
+      ],
+      "seg_origin": [
+        191.65,
+        365.65,
+        -701.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0024",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0024_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0024.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        154
+      ],
+      "seg_shape": [
+        512,
+        512,
+        154
+      ],
+      "ct_spacing": [
+        0.664062,
+        0.664062,
+        3.0
+      ],
+      "seg_spacing": [
+        0.664062,
+        0.664062,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        169.65,
+        317.65,
+        -650.0
+      ],
+      "seg_origin": [
+        169.65,
+        317.65,
+        -650.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0025",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0025_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0025.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        134
+      ],
+      "seg_shape": [
+        512,
+        512,
+        134
+      ],
+      "ct_spacing": [
+        1.074219,
+        1.074219,
+        3.0
+      ],
+      "seg_spacing": [
+        1.074219,
+        1.074219,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        275.0,
+        178.1,
+        85.91
+      ],
+      "seg_origin": [
+        275.0,
+        178.1,
+        85.91
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0026",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0026_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0026.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        185
+      ],
+      "seg_shape": [
+        512,
+        512,
+        185
+      ],
+      "ct_spacing": [
+        1.025391,
+        1.025391,
+        2.0
+      ],
+      "seg_spacing": [
+        1.025391,
+        1.025391,
+        2.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        262.5,
+        185.5,
+        45.0
+      ],
+      "seg_origin": [
+        262.5,
+        185.5,
+        45.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0027",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0027_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0027.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        96
+      ],
+      "seg_shape": [
+        512,
+        512,
+        96
+      ],
+      "ct_spacing": [
+        1.132812,
+        1.132812,
+        3.0
+      ],
+      "seg_spacing": [
+        1.132812,
+        1.132812,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        290.0,
+        206.0,
+        117.0
+      ],
+      "seg_origin": [
+        290.0,
+        206.0,
+        117.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0028",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0028_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0028.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        268
+      ],
+      "seg_shape": [
+        512,
+        512,
+        268
+      ],
+      "ct_spacing": [
+        1.074219,
+        1.074219,
+        2.0
+      ],
+      "seg_spacing": [
+        1.074219,
+        1.074219,
+        2.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        275.0,
+        204.0,
+        120.5
+      ],
+      "seg_origin": [
+        275.0,
+        204.0,
+        120.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0029",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0029_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0029.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        89
+      ],
+      "seg_shape": [
+        512,
+        512,
+        89
+      ],
+      "ct_spacing": [
+        1.367188,
+        1.367188,
+        3.0
+      ],
+      "seg_spacing": [
+        1.367188,
+        1.367188,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        350.0,
+        266.0,
+        91.0
+      ],
+      "seg_origin": [
+        350.0,
+        266.0,
+        91.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0030",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0030_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0030.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        82
+      ],
+      "seg_shape": [
+        512,
+        512,
+        82
+      ],
+      "ct_spacing": [
+        0.810547,
+        0.810547,
+        5.0
+      ],
+      "seg_spacing": [
+        0.810547,
+        0.810547,
+        5.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        206.095,
+        390.095,
+        -621.0
+      ],
+      "seg_origin": [
+        206.095,
+        390.095,
+        -621.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0031",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0031_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0031.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        326
+      ],
+      "seg_shape": [
+        512,
+        512,
+        326
+      ],
+      "ct_spacing": [
+        1.523438,
+        1.523438,
+        3.0
+      ],
+      "seg_spacing": [
+        1.523438,
+        1.523438,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        389.238,
+        577.738,
+        -1818.5
+      ],
+      "seg_origin": [
+        389.238,
+        577.738,
+        -1818.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0032",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0032_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0032.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        137
+      ],
+      "seg_shape": [
+        512,
+        512,
+        137
+      ],
+      "ct_spacing": [
+        0.683594,
+        0.683594,
+        1.5
+      ],
+      "seg_spacing": [
+        0.683594,
+        0.683594,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        190.8,
+        175.0,
+        -409.0
+      ],
+      "seg_origin": [
+        190.8,
+        175.0,
+        -409.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0033",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0033_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0033.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        127
+      ],
+      "seg_shape": [
+        512,
+        512,
+        127
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        217.2,
+        200.0,
+        -384.0
+      ],
+      "seg_origin": [
+        217.2,
+        200.0,
+        -384.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0034",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0034_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0034.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        164
+      ],
+      "seg_shape": [
+        512,
+        512,
+        164
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        216.7,
+        157.0,
+        -279.5
+      ],
+      "seg_origin": [
+        216.7,
+        157.0,
+        -279.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0035",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0035_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0035.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        105
+      ],
+      "seg_shape": [
+        512,
+        512,
+        105
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        218.1,
+        190.0,
+        -283.815
+      ],
+      "seg_origin": [
+        218.1,
+        190.0,
+        -283.815
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0036",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0036_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0036.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        147
+      ],
+      "seg_shape": [
+        512,
+        512,
+        147
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        222.5,
+        200.0,
+        -449.0
+      ],
+      "seg_origin": [
+        222.5,
+        200.0,
+        -449.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0037",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0037_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0037.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        173
+      ],
+      "seg_shape": [
+        512,
+        512,
+        173
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.25
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.25
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        208.8,
+        200.0,
+        -225.0
+      ],
+      "seg_origin": [
+        208.8,
+        200.0,
+        -225.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0038",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0038_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0038.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        154
+      ],
+      "seg_shape": [
+        512,
+        512,
+        154
+      ],
+      "ct_spacing": [
+        0.664062,
+        0.664062,
+        1.5
+      ],
+      "seg_spacing": [
+        0.664062,
+        0.664062,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        166.3,
+        170.0,
+        -414.5
+      ],
+      "seg_origin": [
+        166.3,
+        170.0,
+        -414.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0039",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0039_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0039.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        141
+      ],
+      "seg_shape": [
+        512,
+        512,
+        141
+      ],
+      "ct_spacing": [
+        0.9375,
+        0.9375,
+        2.5
+      ],
+      "seg_spacing": [
+        0.9375,
+        0.9375,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        240.0,
+        240.0,
+        -323.0
+      ],
+      "seg_origin": [
+        240.0,
+        240.0,
+        -323.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0040",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0040_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0040.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        188
+      ],
+      "seg_shape": [
+        512,
+        512,
+        188
+      ],
+      "ct_spacing": [
+        0.722656,
+        0.722656,
+        1.25
+      ],
+      "seg_spacing": [
+        0.722656,
+        0.722656,
+        1.25
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        185.0,
+        185.0,
+        -297.435
+      ],
+      "seg_origin": [
+        185.0,
+        185.0,
+        -297.435
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0041",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0041_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0041.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        171
+      ],
+      "seg_shape": [
+        512,
+        512,
+        171
+      ],
+      "ct_spacing": [
+        0.703125,
+        0.703125,
+        1.5
+      ],
+      "seg_spacing": [
+        0.703125,
+        0.703125,
+        1.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        192.9,
+        180.0,
+        -325.0
+      ],
+      "seg_origin": [
+        192.9,
+        180.0,
+        -325.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0042",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0042_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0042.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        256
+      ],
+      "seg_shape": [
+        512,
+        512,
+        256
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        2.0
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        2.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        189.629,
+        338.629,
+        -710.0
+      ],
+      "seg_origin": [
+        189.629,
+        338.629,
+        -710.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0043",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0043_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0043.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        136
+      ],
+      "seg_shape": [
+        512,
+        512,
+        136
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        5.0
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        5.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        187.629,
+        340.629,
+        -693.5
+      ],
+      "seg_origin": [
+        187.629,
+        340.629,
+        -693.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0044",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0044_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0044.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        195
+      ],
+      "seg_shape": [
+        512,
+        512,
+        195
+      ],
+      "ct_spacing": [
+        0.714844,
+        0.714844,
+        3.0
+      ],
+      "seg_spacing": [
+        0.714844,
+        0.714844,
+        3.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        191.643,
+        359.643,
+        -627.0
+      ],
+      "seg_origin": [
+        191.643,
+        359.643,
+        -627.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0045",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0045_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0045.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        299
+      ],
+      "seg_shape": [
+        512,
+        512,
+        299
+      ],
+      "ct_spacing": [
+        0.78125,
+        0.78125,
+        1.0
+      ],
+      "seg_spacing": [
+        0.78125,
+        0.78125,
+        1.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        190.0,
+        101.0,
+        1527.5
+      ],
+      "seg_origin": [
+        190.0,
+        101.0,
+        1527.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0046",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0046_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0046.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        141
+      ],
+      "seg_shape": [
+        512,
+        512,
+        141
+      ],
+      "ct_spacing": [
+        0.625,
+        0.625,
+        3.339286
+      ],
+      "seg_spacing": [
+        0.625,
+        0.625,
+        3.339286
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        160.0,
+        160.0,
+        -527.5
+      ],
+      "seg_origin": [
+        160.0,
+        160.0,
+        -527.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0047",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0047_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0047.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        106
+      ],
+      "seg_shape": [
+        512,
+        512,
+        106
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        189.629,
+        351.629,
+        -307.0
+      ],
+      "seg_origin": [
+        189.629,
+        351.629,
+        -307.0
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0048",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0048_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0048.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        187
+      ],
+      "seg_shape": [
+        512,
+        512,
+        187
+      ],
+      "ct_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "seg_spacing": [
+        0.742188,
+        0.742188,
+        2.5
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        190.629,
+        351.629,
+        -471.5
+      ],
+      "seg_origin": [
+        190.629,
+        351.629,
+        -471.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0049",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0049_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0049.nii.gz"
+    },
+    {
+      "ct_shape": [
+        512,
+        512,
+        1338
+      ],
+      "seg_shape": [
+        512,
+        512,
+        1338
+      ],
+      "ct_spacing": [
+        0.789062,
+        0.789062,
+        1.0
+      ],
+      "seg_spacing": [
+        0.789062,
+        0.789062,
+        1.0
+      ],
+      "ct_orientation": "LPS",
+      "seg_orientation": "LPS",
+      "ct_origin": [
+        209.605,
+        344.605,
+        -1511.5
+      ],
+      "seg_origin": [
+        209.605,
+        344.605,
+        -1511.5
+      ],
+      "checks": {
+        "dimensions": true,
+        "voxel_spacing": true,
+        "orientation": true,
+        "origin": true,
+        "affine": true
+      },
+      "seg_dtype": "uint16",
+      "needs_resample": false,
+      "case_id": "FLARE22_Val_0050",
+      "ct_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Images\\FLARETs_0050_0000.nii.gz",
+      "seg_path": "FLARE24\\FLARE-Task2-LaptopSeg\\validation\\Validation-Public-Labels\\FLARETs_0050.nii.gz"
+    }
+  ]
+}
