@@ -466,8 +466,11 @@ def compute_label_stats(label_data, voxel_sizes, label_map):
     return stats
 
 
-def build_threejs_viewer(meshes, label_map, opacity_map, bg_color="1a2332", height=650):
-    """Three.js viewer with camera-following headlight (like 3D Slicer)."""
+def build_threejs_viewer(meshes, label_map, opacity_map, bg_color="1a2332", height=650, views=None):
+    """Three.js viewer with camera-following headlight (like 3D Slicer).
+    `views` = list of (button_label, code) for the orientation bar; codes A/P/L/R/S/I pick
+    six orthogonal camera angles. Default is anatomical; pass generic labels (e.g. Front/Back)
+    for data with no true anatomical frame (endoscopy)."""
     mesh_data = []
     for lid, m in meshes.items():
         cfg = label_map.get(lid, {})
@@ -482,6 +485,11 @@ def build_threejs_viewer(meshes, label_map, opacity_map, bg_color="1a2332", heig
             "n_verts": int(m["n_verts"]), "n_faces": int(m["n_faces"]),
         })
     mesh_json = json.dumps(mesh_data)
+
+    if views is None:
+        views = [("Anterior", "A"), ("Posterior", "P"), ("Left", "L"),
+                 ("Right", "R"), ("Superior", "S"), ("Inferior", "I")]
+    views_html = "".join(f'<button onclick="sv(\'{c}\')">{lbl}</button>' for lbl, c in views)
 
     html = f"""<!DOCTYPE html>
 <html><head><style>
@@ -516,12 +524,7 @@ canvas {{ display:block; border-radius:8px; }}
 <div id="c">
     <div class="tb">
         <button onclick="rv()">Reset</button>
-        <button onclick="sv('A')">Anterior</button>
-        <button onclick="sv('P')">Posterior</button>
-        <button onclick="sv('L')">Left</button>
-        <button onclick="sv('R')">Right</button>
-        <button onclick="sv('S')">Superior</button>
-        <button onclick="sv('I')">Inferior</button>
+        {views_html}
     </div>
     <div class="lg" id="lg"></div>
     <div id="mi"></div>
@@ -829,6 +832,208 @@ window.tp=function(){ if(playing){clearInterval(timer); playing=false; pb.innerH
 window.sf(0);
 function anim(){ requestAnimationFrame(anim); ctrl.update(); ren.render(scene,cam); } anim();
 window.addEventListener('resize',()=>{ cam.aspect=ct.clientWidth/__H__; cam.updateProjectionMatrix(); ren.setSize(ct.clientWidth,__H__); });
+</script></body></html>'''
+    for k, v in tokens.items():
+        html = html.replace(k, v)
+    return html
+
+
+def build_airway_flythrough_html(case, label_map, height=520, fps=6):
+    """Three synced panels off ONE play clock (research-backed pattern):
+      1. ORIGINAL   — the per-phase air-inverted MIP from the cine (the measured data)
+      2. 4D OBJECT  — the diffusion-reconstructed airway, morphing across phases, with a
+                      moving marker that shows where the fly-through camera is
+      3. FLY-THROUGH— endoluminal camera travelling down the centerline inside the
+                      dynamic airway, with the translucent body shell around it
+
+    All three advance on a single requestAnimationFrame loop reading THREE.Clock once
+    per frame. The airway shares vertex topology across phases (parametric tube) so it
+    is MORPHED (lerped) for smooth motion; the camera uses CatmullRomCurve3 +
+    computeFrenetFrames for a roll-stable endoluminal path. Live opacity sliders for the
+    body shell and the airway. Self-contained HTML (ships once; scrubs in-browser)."""
+    aw_rgb = label_map.get("1", {}).get("rgb", [95, 180, 240])
+    body_rgb = [205, 175, 155]
+    frames = case["frames"]
+    aw0 = frames[0]["airway"]["meshes"].get("1", {})
+    body_md = []
+    for lid, m in case.get("body", {}).get("meshes", {}).items():
+        body_md.append({"v": m["verts_b64"], "f": m["faces_b64"],
+                        "n": m.get("normals_b64")})
+    tokens = {
+        "__BG__": "070b14", "__H__": str(height), "__FPS__": str(fps),
+        "__N__": str(len(frames)),
+        "__AFACES__": json.dumps(aw0.get("faces_b64", "")),
+        "__ANORM__": json.dumps(aw0.get("normals_b64", "")),
+        "__AVERTS__": json.dumps([fr["airway"]["meshes"].get("1", {}).get("verts_b64", "") for fr in frames]),
+        "__MIPS__": json.dumps([fr.get("mip", "") for fr in frames]),
+        "__CAM__": json.dumps(case.get("camera_path", [])),
+        "__BODY__": json.dumps(body_md),
+        "__AWRGB__": json.dumps(aw_rgb), "__BODYRGB__": json.dumps(body_rgb),
+    }
+    html = r'''<!DOCTYPE html><html><head><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#__BG__; overflow:hidden; font-family:Inter,sans-serif; color:#cbd5e1; }
+.row { display:flex; width:100%; height:__H__px; gap:6px; }
+.pan { flex:1; position:relative; background:#000; border:1px solid #1f2937; border-radius:8px; overflow:hidden; }
+.pan .hd { position:absolute; top:0; left:0; right:0; z-index:5; padding:6px 10px;
+  font-size:11px; font-weight:600; letter-spacing:.04em; color:#93c5fd;
+  background:linear-gradient(#000a,transparent); text-transform:uppercase; }
+.pan img { width:100%; height:100%; object-fit:contain; background:#000; }
+.pan canvas { display:block; }
+.cap { position:absolute; bottom:6px; left:10px; z-index:5; font-size:10px; color:#64748b; font-family:'SF Mono',monospace; }
+.bar { display:flex; align-items:center; gap:14px; margin-top:8px; background:#0d1320;
+  border:1px solid #1f2937; border-radius:8px; padding:8px 14px; }
+.bar button { background:#1d4ed8; color:#fff; border:none; border-radius:5px; padding:6px 16px; cursor:pointer; font-size:12px; font-weight:700; min-width:84px; }
+.bar button:hover { background:#2563eb; }
+.bar input[type=range] { accent-color:#3b82f6; }
+.bar .tl { flex:1; }
+.bar .lab { font-size:12px; font-family:'SF Mono',monospace; color:#cbd5e1; min-width:96px; text-align:right; }
+.ops { display:flex; align-items:center; gap:16px; margin-top:6px; font-size:11px; color:#94a3b8; flex-wrap:wrap; }
+.ops label { display:flex; align-items:center; gap:6px; }
+.ops input[type=range] { width:110px; accent-color:#60a5fa; }
+</style></head><body>
+<div class="row">
+  <div class="pan"><div class="hd">1 · Original (measured cine)</div>
+    <img id="mip"/><div class="cap" id="cap1"></div></div>
+  <div class="pan"><div class="hd">2 · Diffusion 4D airway object</div>
+    <canvas id="cv2"></canvas><div class="cap">drag to orbit · marker = camera</div></div>
+  <div class="pan"><div class="hd">3 · Endoluminal fly-through</div>
+    <canvas id="cv3"></canvas><div class="cap" id="cap3"></div></div>
+</div>
+<div class="bar">
+  <button id="pb">&#10073;&#10073; Pause</button>
+  <input type="range" id="sl" class="tl" min="0" max="0" value="0" step="0.01">
+  <span class="lab" id="lab"></span>
+</div>
+<div class="ops">
+  <label>Body opacity <input type="range" id="ob" min="0" max="1" step="0.02" value="0.16"></label>
+  <label>Airway opacity <input type="range" id="oa" min="0.1" max="1" step="0.02" value="0.85"></label>
+  <label>Fly FOV <input type="range" id="fov" min="40" max="110" step="1" value="85"></label>
+  <label>Speed <input type="range" id="spd" min="1" max="15" step="1" value="__FPS__"></label>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const N=__N__, AFACES=__AFACES__, ANORM=__ANORM__, AVERTS=__AVERTS__, MIPS=__MIPS__,
+      CAM=__CAM__, BODY=__BODY__, AWRGB=__AWRGB__, BODYRGB=__BODYRGB__;
+let FPS=__FPS__;
+function b2f(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Float32Array(a.buffer);}
+function b2i(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Int32Array(a.buffer);}
+const FACES=b2i(AFACES), ANORMS=b2f(ANORM), AVF=AVERTS.map(b2f);
+const awCol=new THREE.Color(AWRGB[0]/255,AWRGB[1]/255,AWRGB[2]/255);
+const bodyCol=new THREE.Color(BODYRGB[0]/255,BODYRGB[1]/255,BODYRGB[2]/255);
+
+function airwayGeom(){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(AVF[0].slice(),3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(ANORMS.slice(),3));
+  const idx=new Uint32Array(FACES.length); for(let i=0;i<FACES.length;i++) idx[i]=FACES[i];
+  g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+function morph(g,f){
+  const i=Math.floor(f)%N, j=(i+1)%N, t=f-Math.floor(f);
+  const A=AVF[i],B=AVF[j],p=g.attributes.position.array;
+  for(let k=0;k<p.length;k++) p[k]=A[k]*(1-t)+B[k]*t;
+  g.attributes.position.needsUpdate=true;
+}
+function mkRenderer(cv){ const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio,2)); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.15; return r; }
+function lights(scene,cam){ const h=new THREE.DirectionalLight(0xffffff,1.6); h.position.set(0,0.3,1); cam.add(h);
+  const f=new THREE.DirectionalLight(0x8899bb,0.5); f.position.set(0,-0.3,-0.8); cam.add(f);
+  scene.add(new THREE.AmbientLight(0xffffff,0.55)); scene.add(new THREE.HemisphereLight(0xeef4ff,0x223044,0.3)); scene.add(cam); }
+
+// ---- centerline curve (camera path) ----
+const camPts=CAM.map(p=>new THREE.Vector3(p[0],p[1],p[2]));
+const curve=new THREE.CatmullRomCurve3(camPts,false,'centripetal',0.5);
+curve.arcLengthDivisions=1000; curve.updateArcLengths();
+const SEG=600; const fframes=curve.computeFrenetFrames(SEG,false);
+const cpos=new THREE.Vector3(), ctan=new THREE.Vector3(), clook=new THREE.Vector3();
+
+// ===== Panel 2: object overview =====
+const cv2=document.getElementById('cv2');
+const sc2=new THREE.Scene(); sc2.background=new THREE.Color(0x__BG__);
+const cam2=new THREE.PerspectiveCamera(35,1,0.05,100000); lights(sc2,cam2);
+const ren2=mkRenderer(cv2);
+const ctrl2=new OrbitControls(cam2,ren2.domElement); ctrl2.enableDamping=true; ctrl2.dampingFactor=0.08;
+const og=airwayGeom();
+const omat=new THREE.MeshStandardMaterial({color:awCol,metalness:0.1,roughness:0.45,transparent:true,opacity:0.95,side:THREE.DoubleSide});
+const omesh=new THREE.Mesh(og,omat); sc2.add(omesh);
+const marker=new THREE.Mesh(new THREE.SphereGeometry(1,16,16), new THREE.MeshStandardMaterial({color:0xff5577,emissive:0x661122}));
+sc2.add(marker);
+// frame the object
+const bb=new THREE.Box3().setFromBufferAttribute(og.attributes.position);
+const cen=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
+const mx=Math.max(sz.x,sz.y,sz.z)||1; const ds=mx*2.2;
+marker.scale.setScalar(mx*0.02+0.4);
+ctrl2.target.copy(cen); cam2.position.set(cen.x+ds*0.6,cen.y+ds*0.2,cen.z+ds*0.7); ctrl2.update();
+
+// ===== Panel 3: endoluminal fly-through =====
+const cv3=document.getElementById('cv3');
+const sc3=new THREE.Scene(); sc3.background=new THREE.Color(0x__BG__);
+const cam3=new THREE.PerspectiveCamera(85,1,0.05,100000); lights(sc3,cam3);
+const ren3=mkRenderer(cv3);
+const fg=airwayGeom();
+const fmat=new THREE.MeshStandardMaterial({color:awCol,metalness:0.05,roughness:0.6,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false});
+sc3.add(new THREE.Mesh(fg,fmat));
+// translucent body shell: two meshes (back then front) so it sorts cleanly from in/out
+const shellMats=[];
+BODY.forEach(m=>{
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(b2f(m.v),3));
+  if(m.n) g.setAttribute('normal',new THREE.Float32BufferAttribute(b2f(m.n),3)); else g.computeVertexNormals();
+  const fc=b2i(m.f); const idx=new Uint32Array(fc.length); for(let i=0;i<fc.length;i++) idx[i]=fc[i];
+  g.setIndex(new THREE.BufferAttribute(idx,1));
+  [[THREE.BackSide,1],[THREE.FrontSide,2]].forEach(([sd,ro])=>{
+    const mt=new THREE.MeshStandardMaterial({color:bodyCol,metalness:0.0,roughness:0.9,transparent:true,opacity:0.16,depthWrite:false,side:sd});
+    const ms=new THREE.Mesh(g,mt); ms.renderOrder=ro; sc3.add(ms); shellMats.push(mt);
+  });
+});
+function flyCam(f){
+  const u=(f/N)%1.0;
+  curve.getPointAt(u,cpos); curve.getTangentAt(u,ctan);
+  const fi=Math.min(SEG,Math.max(0,Math.round(u*SEG)));
+  cam3.up.copy(fframes.normals[fi]);
+  cam3.position.copy(cpos); cam3.lookAt(clook.copy(cpos).add(ctan));
+}
+
+// ===== shared clock & controls =====
+let frame=0, playing=true; const clock=new THREE.Clock();
+const sl=document.getElementById('sl'), lab=document.getElementById('lab'), pb=document.getElementById('pb');
+const img=document.getElementById('mip'), cap1=document.getElementById('cap1'), cap3=document.getElementById('cap3');
+sl.max=(N-1).toFixed(2); let lastImg=-1;
+function setLabel(){ const fi=Math.floor(frame)%N; lab.textContent='phase '+(fi+1)+' / '+N;
+  cap1.textContent='phase '+(fi+1)+'/'+N+' (air-inverted MIP)';
+  cap3.textContent='depth '+(((frame/N)%1)*100).toFixed(0)+'% down trachea'; }
+function showImg(){ const fi=Math.floor(frame)%N; if(fi!==lastImg){ img.src=MIPS[fi]; lastImg=fi; } }
+document.getElementById('pb').onclick=()=>{ playing=!playing; pb.innerHTML=playing?'&#10073;&#10073; Pause':'&#9654; Play'; };
+sl.oninput=()=>{ frame=parseFloat(sl.value); playing=false; pb.innerHTML='&#9654; Play'; };
+document.getElementById('ob').oninput=e=>{ const v=parseFloat(e.target.value); shellMats.forEach(m=>{m.opacity=v; m.visible=v>0.001;}); };
+document.getElementById('oa').oninput=e=>{ const v=parseFloat(e.target.value); omat.opacity=v; fmat.opacity=v; fmat.depthWrite=v>0.97; };
+document.getElementById('fov').oninput=e=>{ cam3.fov=parseFloat(e.target.value); cam3.updateProjectionMatrix(); };
+document.getElementById('spd').oninput=e=>{ FPS=parseFloat(e.target.value); };
+
+function resize(){ [[cv2,ren2,cam2],[cv3,ren3,cam3]].forEach(([cv,r,c])=>{
+  const w=cv.parentElement.clientWidth||600, h=cv.parentElement.clientHeight||520;
+  r.setSize(w,h); c.aspect=w/h; c.updateProjectionMatrix(); }); }
+window.addEventListener('resize',resize); resize();
+img.src=MIPS[0];
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=clock.getDelta();
+  if(playing){ frame+=dt*FPS; if(frame>=N) frame-=N; sl.value=frame.toFixed(2); }
+  morph(og,frame); morph(fg,frame);
+  flyCam(frame); marker.position.copy(cpos);
+  showImg(); setLabel();
+  ctrl2.update();
+  ren2.render(sc2,cam2); ren3.render(sc3,cam3);
+}
+setLabel(); loop();
 </script></body></html>'''
     for k, v in tokens.items():
         html = html.replace(k, v)
@@ -1589,6 +1794,11 @@ def build_kg_visualization(kg_data, highlight_nodes=None, filter_types=None, hei
         "Outcome":        {"bg": "#14b8a6", "border": "#0d9488", "shape": "hexagon",  "size": 16},
         "OntologyTerm":   {"bg": "#eab308", "border": "#a16207", "shape": "database", "size": 14},
         "ImagingCase":    {"bg": "#0ea5e9", "border": "#0369a1", "shape": "diamond",  "size": 14},
+        # OAKG retrieval-KG types (Try 4 "OAKG Queries")
+        "Query":          {"bg": "#8b5cf6", "border": "#6d28d9", "shape": "star",     "size": 28},
+        "Condition":      {"bg": "#eab308", "border": "#a16207", "shape": "database",  "size": 15},
+        "Candidate":      {"bg": "#0ea5e9", "border": "#0369a1", "shape": "diamond",   "size": 20},
+        "Dataset":        {"bg": "#22c55e", "border": "#16a34a", "shape": "dot",       "size": 24},
         # Legacy/static types kept so the AMIA Case 1 tab still renders
         "CTScan":         {"bg": "#06b6d4", "border": "#0891b2", "shape": "diamond", "size": 18},
         "PancreaticHead": {"bg": "#22c55e", "border": "#16a34a", "shape": "dot", "size": 16},
@@ -1618,6 +1828,10 @@ def build_kg_visualization(kg_data, highlight_nodes=None, filter_types=None, hei
         "hasOutcome":        "#14b8a6",
         "alignsTo":          "#eab308",
         "tumorSizeSimilar":  "#ec4899",
+        "hasCondition":      "#eab308",
+        "retrieves":         "#0ea5e9",
+        "inDataset":         "#22c55e",
+        "matches":           "#ec4899",
     }
 
     def _compact_label(nid, node):
@@ -2100,20 +2314,250 @@ patients, kg_data, schema = _load_all()
 
 
 # ============================================================================
-# MODULE NAVIGATION — TOP-LEVEL TABS IN MAIN PANEL (sidebar stays clean)
+# FLARE22 — SHARED HELPERS
 # ============================================================================
-(mod_vkg, mod_tkg, mod_mmkg, mod_flare24, mod_semir, mod_4d,
- mod_try1, mod_cmh4d, mod_difflab) = st.tabs([
-    "VKG: CT Scan Application",
-    "TKG: CORAL Application",
-    "MMKG: Combined Application",
-    "FLARE24: Multi-Organ Atlas",
-    "SEMIR: GT ↔ Prediction",
-    "4D: Temporal 3D",
-    "Try 1: UD Deliveries",
-    "CMH 4D Airway",
-    "Diffusion Lab",
-])
+# FLARE22 patient-level volumes ship inside the FLARE24 Task2 (LaptopSeg)
+# download because that release redistributes FLARE22 unchanged — the files are
+# named FLARE22_Tr_*/FLARETs_*. mmkg_cache/flare22_index.json (built by
+# build_flare22_index.py) carries the real FLARE22 identity and points each
+# case at its already-meshed cache dir. These helpers are module-level so the
+# FLARE22 module AND the OAKG retrieval panel render the same 3D from one path.
+
+FLARE22_INDEX_PATH = os.path.join(BASE_DIR, "mmkg_cache", "flare22_index.json")
+
+
+@st.cache_data(show_spinner=False)
+def load_flare22_index():
+    """Load the FLARE22 cohort index. Returns None if it has not been built."""
+    if not os.path.exists(FLARE22_INDEX_PATH):
+        return None
+    with open(FLARE22_INDEX_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def flare22_resolve(case_ref, index=None):
+    """Resolve any FLARE22 reference to its case row.
+
+    Accepts the canonical id (FLARE22_Val_0013) or the raw source id used in
+    UD's OAKG delivery (FLARETs_0013) — the two name the same patient.
+    """
+    index = index if index is not None else load_flare22_index()
+    if not index:
+        return None
+    for c in index.get("cases", []):
+        if case_ref in (c.get("case_id"), c.get("source_id")):
+            return c
+    return None
+
+
+def flare22_default_opacity(label_id):
+    """Liver semi-transparent so the inner organs stay visible."""
+    return 0.30 if int(label_id) == 1 else 0.85
+
+
+def flare22_fmt_spacing(voxel_sizes):
+    """Voxel spacing as readable mm, e.g. [0.742, 0.742, 2.5].
+
+    NIfTI zooms carry float32 noise (0.7421879768371582), which is unreadable
+    in a header strip; 3 decimals is well below sub-voxel relevance.
+    """
+    if not voxel_sizes:
+        return "—"
+    return "[" + ", ".join(f"{float(v):g}" for v in
+                           (round(float(z), 3) for z in voxel_sizes)) + "]"
+
+
+def render_flare22_case(case_row, key_prefix, three_h=520, slice_h=380,
+                        show_slices=True, controls=True, slices_default=True,
+                        cache_root="mmkg_cache"):
+    """Render one FLARE22 case: interactive 3D organ surfaces + CT/mask slices.
+
+    Reads the decoded mesh/volume cache the case was preprocessed into. Returns
+    the case metadata dict, or None when the cache is missing.
+
+    `cache_root` selects which cache tree `case_row["cache_dir"]` is resolved
+    against — it defaults to the main `mmkg_cache`, and the UD delivery tabs
+    point it at their own tree (e.g. `mmkg_cache_ud5`). Any cache written with
+    the standard metadata/meshes/volume contract renders here unchanged.
+
+    The slice viewer is gated behind a checkbox because volume.json is ~43 MB
+    per case (256^3 CT + label, base64) versus ~5-10 MB for the meshes. The
+    AAAI tab shows two cases at once, so rendering both slice volumes eagerly
+    inlines >100 MB into the page and visibly stalls a live demo. A checkbox
+    (not st.expander — expander bodies still execute and ship to the browser)
+    is what actually defers that cost until asked for.
+    """
+    if not case_row or not case_row.get("cache_dir"):
+        st.error("No 3D cache linked for this case — run `python build_flare22_index.py`.")
+        return None
+    cdir = os.path.join(BASE_DIR, cache_root, case_row["cache_dir"])
+    mp = os.path.join(cdir, "metadata.json")
+    xp = os.path.join(cdir, "meshes.json")
+    vp = os.path.join(cdir, "volume.json")
+    if not (os.path.exists(mp) and os.path.exists(xp)):
+        st.error(f"Cache incomplete at `{cdir}`.")
+        return None
+
+    with open(mp) as f:
+        meta = json.load(f)
+    with open(xp) as f:
+        mesh_blob = json.load(f)
+
+    label_cfg = meta.get("label_config", {})
+    meshes = {}
+    for lid, mm in mesh_blob.items():
+        meshes[lid] = {
+            "verts":   np.frombuffer(base64.b64decode(mm["verts_b64"]),   dtype=np.float32).reshape(-1, 3),
+            "faces":   np.frombuffer(base64.b64decode(mm["faces_b64"]),   dtype=np.int32).reshape(-1, 3),
+            "normals": np.frombuffer(base64.b64decode(mm["normals_b64"]), dtype=np.float32).reshape(-1, 3),
+            "n_verts": mm["n_verts"], "n_faces": mm["n_faces"],
+        }
+    label_map = {lid: {"name": cfg["name"], "rgb": cfg["rgb"]}
+                 for lid, cfg in label_cfg.items()}
+
+    if controls and meshes:
+        lids = sorted(meshes.keys(), key=lambda x: int(x))
+        b1, b2 = st.columns([1, 1])
+        with b1:
+            if st.button("All organs visible", key=f"{key_prefix}_allon"):
+                for l in lids:
+                    st.session_state[f"{key_prefix}_v_{l}"] = True
+        with b2:
+            if st.button("Reset opacity", key=f"{key_prefix}_reset"):
+                for l in lids:
+                    st.session_state[f"{key_prefix}_o_{l}"] = flare22_default_opacity(l)
+        ncol = min(len(lids), 4)
+        cols = st.columns(ncol)
+        opacity, visible = {}, {}
+        for i, lid in enumerate(lids):
+            nm = label_map.get(lid, {}).get("name", f"Label {lid}")
+            with cols[i % ncol]:
+                visible[lid] = st.checkbox(nm, value=True, key=f"{key_prefix}_v_{lid}")
+                opacity[lid] = st.slider(
+                    f"{nm} opacity", 0.05, 1.0, flare22_default_opacity(lid), 0.05,
+                    key=f"{key_prefix}_o_{lid}", label_visibility="collapsed",
+                )
+        shown = {lid: m for lid, m in meshes.items() if visible.get(lid, True)}
+    else:
+        opacity = {lid: flare22_default_opacity(lid) for lid in meshes}
+        shown = meshes
+
+    if not shown:
+        st.info("All structures hidden — enable at least one above.")
+    else:
+        components.html(
+            build_threejs_viewer(shown, label_map, opacity,
+                                 bg_color="0a0e1a", height=three_h),
+            height=three_h + 20, scrolling=False,
+        )
+    if show_slices and os.path.exists(vp):
+        _mb = os.path.getsize(vp) / (1024 * 1024)
+        if st.checkbox(f"Show CT slices with organ-mask overlay  (~{_mb:.0f} MB)",
+                       value=slices_default, key=f"{key_prefix}_slices"):
+            with open(vp) as f:
+                vol = json.load(f)
+            components.html(build_slice_viewer_html(vol, label_map, height=slice_h),
+                            height=slice_h + 20, scrolling=False)
+    return meta
+
+
+def render_flare22_observation_scope(case_row, index):
+    """The explicit OBSERVED / UNOBSERVED statement for a FLARE22 case.
+
+    Stating tumor status as UNOBSERVED (rather than silently omitting it, or
+    worse, implying absence) is the whole point: FLARE22 carries no tumor
+    class, so a negative tumor claim from this dataset would be unfounded.
+    """
+    reason = index.get("unobserved_reason", "FLARE22 does not provide tumor annotations.")
+    labels_present = set(case_row.get("labels_present", []))
+    has_pancreas = 4 in labels_present
+
+    pan_status = "OBSERVED" if has_pancreas else "NOT LABELLED IN CASE"
+    pan_color = "#22c55e" if has_pancreas else "#94a3b8"
+    rows = [
+        ("Pancreas anatomy",         pan_status,   pan_color),
+        ("Pancreatic morphology",    pan_status,   pan_color),
+        ("Pancreatic tumor status",  "UNOBSERVED", "#f59e0b"),
+    ]
+    body = "".join(
+        f"<div style='display:flex;justify-content:space-between;padding:5px 0;"
+        f"border-bottom:1px solid rgba(148,163,184,0.18);'>"
+        f"<span style='color:#cbd5e1;'>{n}</span>"
+        f"<b style='color:{c};font-family:monospace;'>{s}</b></div>"
+        for n, s, c in rows)
+    st.markdown(f"""
+    <div class="kg-panel" style="border-left:4px solid #f59e0b;">
+        <h4 style="margin-top:0;">Observation scope — {case_row['case_id']}</h4>
+        {body}
+        <p style="margin-top:10px;color:#fbbf24;"><b>Reason:</b> {reason}</p>
+        <p style="margin:4px 0 0;color:#94a3b8;font-size:0.85em;">
+           UNOBSERVED means the dataset does not annotate this finding at all.
+           It must not be read as ABSENT — no tumor claim, positive or negative,
+           can be made from FLARE22.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def render_flare22_measurements(case_row, organs=None):
+    """Per-organ measurement table (volume, max diameter, extent, centroid)."""
+    stats = case_row.get("stats", {})
+    if not stats:
+        st.info("No measurements cached for this case.")
+        return
+    rows = []
+    for lid_str, s in sorted(stats.items(), key=lambda x: int(x[0])):
+        if organs and int(lid_str) not in organs:
+            continue
+        rows.append({
+            "ID": int(lid_str),
+            "Organ": s.get("name"),
+            "Volume (cm³)": s.get("volume_cm3"),
+            "Max diameter (mm)": s.get("max_diameter_mm"),
+            "Extent X×Y×Z (mm)": " × ".join(str(e) for e in s.get("extent_mm", [])),
+            "Centroid (mm)": s.get("centroid_mm"),
+        })
+    if rows:
+        st.dataframe(rows, width='stretch', hide_index=True)
+
+
+# ============================================================================
+# MODULE NAVIGATION — LAZY SELECTOR (renders ONLY the active module)
+# st.tabs renders every tab body eagerly on each run; with 10 heavy 3D tabs
+# that meant a ~60s cold start. A segmented_control gates execution so only
+# the selected module runs — cold start now paints a single tab.
+# ============================================================================
+_MOD_LABELS = {
+    "vkg": "VKG: CT Scan Application",
+    "tkg": "TKG: CORAL Application",
+    "mmkg": "MMKG: Combined Application",
+    "gioncotwin": "GI-OncoTwinBench (MMKG App)",
+    # UD's 2026-08-03 handoff: three datasets (FLARE22 dropped), direct-triple KG.
+    # Kept BESIDE gioncotwin rather than replacing it — the two read different
+    # deliveries with incompatible KG schemas.
+    "swog": "SWOG Imaging Twin (3 datasets)",
+    # FLARE22 is the benchmark actually reported in OAKG, so it leads.
+    # FLARE24 stays available but is explicitly marked as an external example.
+    "flare22": "FLARE22: OAKG 3D (AAAI)",
+    "flare24": "FLARE24: External Example",
+    "semir": "SEMIR: GT ↔ Prediction",
+    "4d": "4D: Temporal 3D",
+    "try1": "Try 1/2: UD Deliveries",
+    "cmh4d": "CMH 4D Airway",
+    "difflab": "Diffusion Lab",
+    "endo": "Airway Endoscopy 3D",
+    "wholeairway": "Whole Airway (CT)",
+    # Clinical-facing consolidation of the airway work for hospital demonstration.
+    # Deliberately excludes the endoscopy SfM pipeline (`endo`) and the diffusion /
+    # world-model bench (`difflab`) — those stay technical modules of their own.
+    "airwaytwin": "Airway Digital Twin",
+}
+_active_module = st.segmented_control(
+    "Module", list(_MOD_LABELS.keys()),
+    format_func=lambda _k: _MOD_LABELS[_k],
+    default="vkg", label_visibility="collapsed", key="active_module",
+)
+if _active_module is None:            # segmented_control returns None if fully deselected
+    _active_module = "vkg"
 
 
 
@@ -2169,9 +2613,46 @@ def _patient_kg_subgraph(kg_data, patient_id):
 
 
 # ============================================================================
+# MODULE: GI-OncoTwinBench — MMKG Visualization & Query Application (advisor spec)
+# LiTS · MSD Pancreas · FLARE22 (anatomy, tumor UNOBSERVED) · FLARE23 (11-subject
+# tumor cohort). Implemented in gio_oncotwin_module.py; reuses this app's own
+# renderers (render_flare22_case, build_kg_visualization) via a ctx dict so the
+# 3D/slice/KG machinery is identical to the rest of the platform.
+# ============================================================================
+if _active_module == "gioncotwin":
+    import gio_oncotwin_module as _gio
+    _gio.render({
+        "BASE_DIR": BASE_DIR,
+        "render_flare22_case": render_flare22_case,
+        "build_kg_visualization": build_kg_visualization,
+    })
+
+
+# ============================================================================
+# MODULE: SWOG Imaging Twin — LiTS + MSD Pancreas + FLARE23 (FLARE22 dropped)
+# Built on coworker UD's 2026-08-03 handoff, whose KG uses direct-triple
+# categoricals instead of observation nodes. Implemented in swog_module.py; same
+# ctx contract as gioncotwin so the 3D/CT/graph renderers are shared.
+# ============================================================================
+if _active_module == "airwaytwin":
+    import airway_twin_module as _atw
+    _atw.render({"BASE_DIR": BASE_DIR})
+    st.stop()
+
+
+if _active_module == "swog":
+    import swog_module as _swog
+    _swog.render({
+        "BASE_DIR": BASE_DIR,
+        "render_flare22_case": render_flare22_case,
+        "build_kg_visualization": build_kg_visualization,
+    })
+
+
+# ============================================================================
 # MODULE 1: VKG - CT Scan Application
 # ============================================================================
-with mod_vkg:
+if _active_module == "vkg":
     st.markdown("""
     <div class="section-hdr">
         <div><span class="pt-tag tag-vkg" style="font-size:0.8em;">VKG</span></div>
@@ -2758,7 +3239,7 @@ with mod_vkg:
 # ============================================================================
 # MODULE 2: TKG - CORAL Application
 # ============================================================================
-with mod_tkg:
+if _active_module == "tkg":
     st.markdown("""
     <div class="section-hdr">
         <div><span class="pt-tag tag-tkg" style="font-size:0.8em;">TKG</span></div>
@@ -3042,7 +3523,7 @@ with mod_tkg:
 # ============================================================================
 # MODULE 3: MMKG - Combined Application
 # ============================================================================
-with mod_mmkg:
+if _active_module == "mmkg":
 
     # ---- CT case mapping: assign representative CT images to patients by KG location ----
     _CT_CASES = {
@@ -5171,7 +5652,7 @@ document.getElementById('f23ca').onwheel=function(e){{e.preventDefault();let v=+
 # 50 Validation-Public). Preprocessed into mmkg_cache/FLARE24_{Tr|Val}_NNNN/
 # by preprocess_flare24.py. No tumor label — purely multi-organ anatomy.
 # Distinct from FLARE23 (single-organ binary masks aggregated across cohort).
-with mod_flare24:
+if _active_module == "flare24":
     st.markdown("""
     <div class="platform-header">
         <div>
@@ -5181,9 +5662,20 @@ with mod_flare24:
                · GT ↔ SSL comparison (SSL ingestion pending coworker delivery)
                · FLARE24-vs-FLARE23 side-by-side (FLARE23 adds the Tumor label FLARE24 lacks)</p>
         </div>
-        <div class="platform-badge">FLARE24 · GT + SSL-ready</div>
+        <div class="platform-badge">FLARE24 · external example</div>
     </div>
     """, unsafe_allow_html=True)
+
+    # FLARE24 is NOT part of the reported OAKG benchmark. It is kept as an
+    # external visualization example only; FLARE22 is the reported benchmark
+    # and has its own module.
+    st.warning(
+        "**External visualization example — not part of the reported OAKG benchmark.** "
+        "FLARE24 Task2 (LaptopSeg) redistributes the FLARE22 volumes, so the cases here "
+        "are the same scans shown under their FLARE24 release identity. For AAAI "
+        "reporting use the **FLARE22: OAKG 3D (AAAI)** module, which carries the real "
+        "FLARE22 case IDs and the OAKG query/retrieval results."
+    )
 
     _F24_INDEX_PATH = os.path.join(BASE_DIR, "mmkg_cache", "flare24_index.json")
     _F24_LABEL_NAMES = {
@@ -5526,6 +6018,384 @@ with mod_flare24:
 
 
 # ============================================================================
+# MODULE 4b: FLARE22 — OAKG patient-level 3D (AAAI reporting module)
+# ============================================================================
+# The benchmark actually reported in OAKG. Renders the real FLARE22 patient-
+# level NIfTI pairs (50 train_gt + 50 validation public) under their true
+# FLARE22 case IDs, driven by mmkg_cache/flare22_index.json.
+#
+# Tumor is deliberately reported as UNOBSERVED rather than absent: FLARE22
+# carries no tumor class, so neither a positive nor a negative tumor claim is
+# supportable from this dataset.
+if _active_module == "flare22":
+    st.markdown("""
+    <div class="platform-header">
+        <div>
+            <h1>FLARE22 — Patient-Level 3D for OAKG</h1>
+            <p>MICCAI FLARE 2022 · 13-organ abdominal segmentation · 100 patient-level CT/mask pairs
+               · CT slice overlays, interactive 3D organ surfaces, organ measurements
+               · OAKG query anchor and retrieval results · tumor status reported as UNOBSERVED</p>
+        </div>
+        <div class="platform-badge">FLARE22 · reported benchmark</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    _f22 = load_flare22_index()
+    if not _f22:
+        st.error(
+            "`mmkg_cache/flare22_index.json` not found. Build it with:\n\n"
+            "```\npython verify_flare22_geometry.py --json mmkg_cache/flare22_geometry_report.json\n"
+            "python build_flare22_index.py\n```"
+        )
+    else:
+        _f22_cases = _f22.get("cases", [])
+        _f22_counts = _f22.get("counts", {})
+        _f22_by_id = {c["case_id"]: c for c in _f22_cases}
+        _f22_labels = {int(k): v for k, v in _f22.get("label_schema", {}).items()}
+
+        st.markdown(f"""
+        <div class="stat-row">
+            <div class="stat-card"><div class="number">{_f22_counts.get('total', 0)}</div><div class="unit">FLARE22 cases</div></div>
+            <div class="stat-card"><div class="number">{_f22_counts.get('with_3d', 0)}</div><div class="unit">with 3D</div></div>
+            <div class="stat-card"><div class="number">{_f22_counts.get('train_gt', 0)}</div><div class="unit">train_gt</div></div>
+            <div class="stat-card"><div class="number">{_f22_counts.get('validation_public', 0)}</div><div class="unit">validation public</div></div>
+            <div class="stat-card"><div class="number">{_f22_counts.get('in_oakg', 0)}</div><div class="unit">used in OAKG</div></div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        _f22_t1, _f22_t2, _f22_t3, _f22_t4, _f22_t5 = st.tabs([
+            "AAAI · OAKG Query & Retrieval",
+            "Case Viewer (3D + Slices)",
+            "Cohort Analytics",
+            "Label Schema & Observation Scope",
+            "Provenance & Geometry QC",
+        ])
+
+        # ------------------------------------------------------------------
+        # TAB 1 — the AAAI demonstration: query anchor + its top retrieved cases
+        # ------------------------------------------------------------------
+        with _f22_t1:
+            _queries = _f22.get("oakg", {}).get("queries", [])
+            if not _queries:
+                st.warning(
+                    "No OAKG queries returning FLARE cases were found in "
+                    "`mmkg_cache_ud4/oakg_queries.json`."
+                )
+            else:
+                st.caption(
+                    "UD's OAKG (ontology-aware KG) retrieval, restricted to the queries whose "
+                    "results are FLARE22 cases. Every case below is a real FLARE22 patient-level "
+                    "volume rendered from its own CT and segmentation. 3D surfaces load "
+                    "immediately; tick **Show CT slices** under either case to add the "
+                    "slice-by-slice mask overlay (~43 MB per case, so it is off by default here)."
+                )
+                _qi = st.selectbox(
+                    "Information need (natural-language query)", range(len(_queries)),
+                    format_func=lambda i: f"{_queries[i]['id']} · {_queries[i]['need']}",
+                    key="f22_qsel",
+                )
+                _q = _queries[_qi]
+
+                _chips = "".join(
+                    f"<span style='background:#1e293b;border:1px solid #334155;border-radius:6px;"
+                    f"padding:3px 9px;margin:3px 5px 3px 0;display:inline-block;font-family:monospace;"
+                    f"font-size:12px;color:#e2e8f0;'>{_c['feature']} "
+                    f"<b style='color:#fbbf24;'>{_c['op']} {_c['value']}</b></span>"
+                    for _c in _q.get("conditions", []))
+                st.markdown(f"**Parsed conditions** ({_q.get('n_conditions')}) &nbsp; {_chips}",
+                            unsafe_allow_html=True)
+
+                # ---- Query case (anchor) ----
+                _anchor_row = flare22_resolve(_q.get("anchor"), _f22)
+                st.markdown("### Query case (anchor)")
+                if not _anchor_row:
+                    st.warning(f"Anchor `{_q.get('anchor')}` is not a FLARE22 case in the index.")
+                else:
+                    st.markdown(f"""
+                    <div class="kg-panel">
+                        <h4 style="margin-top:0;">{_anchor_row['case_id']}
+                          <span style="font-weight:400;color:#94a3b8;">
+                          · source file <code>{_anchor_row['source_id']}</code>
+                          · {_anchor_row['split']}</span></h4>
+                        <p><b>Shape:</b> {_anchor_row.get('shape')} &nbsp;·&nbsp;
+                           <b>Voxel (mm):</b> {flare22_fmt_spacing(_anchor_row.get('voxel_sizes'))} &nbsp;·&nbsp;
+                           <b>Organs labelled:</b> {_anchor_row.get('n_organs')}/13</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    render_flare22_observation_scope(_anchor_row, _f22)
+                    render_flare22_case(_anchor_row, key_prefix="f22anchor",
+                                        three_h=480, slice_h=340,
+                                        slices_default=False)
+                    st.markdown("**Organ measurements — query case**")
+                    render_flare22_measurements(_anchor_row)
+
+                # ---- Retrieved cases ----
+                st.markdown("### Top retrieved cases")
+                _res = _q.get("results", [])
+                _rrows = []
+                for _r in _res:
+                    _row_case = flare22_resolve(_r["candidate"], _f22)
+                    _entry = {
+                        "Rank": _r["rank"],
+                        "Retrieved case": (_row_case["case_id"] if _row_case
+                                           else _r["candidate"]),
+                        "Source ID": _r["candidate"],
+                        "Matched": f"{_r['conditions_matched']}/{_q.get('n_conditions')}",
+                        "3D": "yes" if (_row_case and _row_case.get("has_3d")) else "no",
+                    }
+                    for _k, _v in _r.get("feature_values", {}).items():
+                        _entry[_k] = round(_v, 1) if isinstance(_v, float) else _v
+                    _rrows.append(_entry)
+                st.markdown("Click a row to load that retrieved case in 3D below.")
+                _rev = st.dataframe(_rrows, key="f22_res_table", on_select="rerun",
+                                    selection_mode="single-row", hide_index=True,
+                                    width="stretch", height=230)
+                _rsel = getattr(getattr(_rev, "selection", None), "rows", []) or []
+                _rc = _res[_rsel[0] if _rsel else 0]
+                _rc_row = flare22_resolve(_rc["candidate"], _f22)
+
+                if not _rc_row:
+                    st.error(f"Retrieved case `{_rc['candidate']}` not found in the FLARE22 index.")
+                else:
+                    st.markdown(
+                        f"#### Retrieved · `{_rc_row['case_id']}` "
+                        f"(source `{_rc_row['source_id']}`) · rank {_rc['rank']} · "
+                        f"matched {_rc['conditions_matched']}/{_q.get('n_conditions')}"
+                    )
+                    render_flare22_observation_scope(_rc_row, _f22)
+                    render_flare22_case(_rc_row, key_prefix="f22ret",
+                                        three_h=480, slice_h=340,
+                                        slices_default=False)
+                    st.markdown("**Organ measurements — retrieved case**")
+                    render_flare22_measurements(_rc_row)
+
+                    # Query-vs-retrieved comparison on the queried features only
+                    if _anchor_row:
+                        st.markdown("**Query vs retrieved — queried organs**")
+                        _feat_to_lid = {
+                            "liver_volume_cm3": 1, "right_kidney_volume_cm3": 2,
+                            "spleen_volume_cm3": 3, "pancreas_volume_cm3": 4,
+                            "left_kidney_volume_cm3": 13,
+                        }
+                        _cmp = []
+                        for _c in _q.get("conditions", []):
+                            _lid = _feat_to_lid.get(_c["feature"])
+                            if not _lid:
+                                continue
+                            _a = _anchor_row.get("stats", {}).get(str(_lid), {}).get("volume_cm3")
+                            _b = _rc_row.get("stats", {}).get(str(_lid), {}).get("volume_cm3")
+                            _cmp.append({
+                                "Organ": _f22_labels.get(_lid, str(_lid)),
+                                "Condition": f"{_c['op']} {_c['value']}",
+                                "Query case (cm³)": _a,
+                                "Retrieved (cm³)": _b,
+                                "Δ (cm³)": (round(_b - _a, 2)
+                                            if isinstance(_a, (int, float))
+                                            and isinstance(_b, (int, float)) else None),
+                            })
+                        if _cmp:
+                            st.dataframe(_cmp, width='stretch', hide_index=True)
+
+        # ------------------------------------------------------------------
+        # TAB 2 — free browse of all 100 FLARE22 cases
+        # ------------------------------------------------------------------
+        with _f22_t2:
+            _sf = st.radio("Split filter", ["All", "train_gt", "validation_public",
+                                            "Used in OAKG"],
+                           horizontal=True, key="f22_split")
+            if _sf == "All":
+                _pool22 = _f22_cases
+            elif _sf == "Used in OAKG":
+                _pool22 = [c for c in _f22_cases if c.get("in_oakg")]
+            else:
+                _pool22 = [c for c in _f22_cases if c.get("split") == _sf]
+
+            if not _pool22:
+                st.info("No cases in this split.")
+            else:
+                st.markdown("#### Cohort — click a row to load it in the viewer")
+                _t22 = [{
+                    "Case": c["case_id"],
+                    "Source ID": c["source_id"],
+                    "Split": c.get("split"),
+                    "# Organs": c.get("n_organs", 0),
+                    "Pancreas cm³": c.get("pancreas_cm3", 0),
+                    "Liver cm³": c.get("liver_cm3", 0),
+                    "Spleen cm³": c.get("spleen_cm3", 0),
+                    "In OAKG": "yes" if c.get("in_oakg") else "",
+                } for c in _pool22]
+                _ev22 = st.dataframe(_t22, key="f22_cohort_table", on_select="rerun",
+                                     selection_mode="single-row", hide_index=True,
+                                     width='stretch', height=300)
+                _sr = getattr(getattr(_ev22, "selection", None), "rows", []) or []
+                _sc = _pool22[_sr[0] if _sr else 0]
+
+                _geo = _sc.get("geometry", {})
+                _geo_ok = _geo.get("verified") and not _geo.get("needs_resample")
+                st.markdown(f"""
+                <div class="kg-panel">
+                    <h4 style="margin-top:0;">{_sc['case_id']}
+                      <span style="font-weight:400;color:#94a3b8;">
+                      · <code>{_sc['source_id']}</code> · {_sc.get('split')}</span></h4>
+                    <p><b>Shape:</b> {_sc.get('shape')} &nbsp;·&nbsp;
+                       <b>Voxel (mm):</b> {flare22_fmt_spacing(_sc.get('voxel_sizes'))} &nbsp;·&nbsp;
+                       <b>Orientation:</b> {_geo.get('ct_orientation', '?')} &nbsp;·&nbsp;
+                       <b>Organs:</b> {_sc.get('n_organs')}/13 &nbsp;·&nbsp;
+                       <b>CT/mask geometry:</b>
+                       <span style="color:{'#22c55e' if _geo_ok else '#f59e0b'};">
+                       {'verified aligned' if _geo_ok else 'see Geometry QC tab'}</span></p>
+                    <p style="font-size:0.85em;color:#94a3b8;margin:0;">
+                       CT <code>{_sc.get('source_ct')}</code><br>
+                       Mask <code>{_sc.get('source_seg')}</code></p>
+                </div>
+                """, unsafe_allow_html=True)
+
+                render_flare22_observation_scope(_sc, _f22)
+                # slices_default=False here too: st.tabs executes EVERY tab body
+                # on every rerun (only the active panel is shown), so a slice
+                # viewer defaulted on in this tab would pull its ~43 MB volume
+                # even while the user is looking at the AAAI tab.
+                render_flare22_case(_sc, key_prefix="f22view", three_h=520,
+                                    slice_h=380, slices_default=False)
+                st.markdown("#### Per-organ measurements")
+                render_flare22_measurements(_sc)
+
+        # ------------------------------------------------------------------
+        # TAB 3 — cohort analytics
+        # ------------------------------------------------------------------
+        with _f22_t3:
+            import plotly.graph_objects as _go22
+            st.markdown("#### Cohort distribution")
+            _oakg_ids = {c["case_id"] for c in _f22_cases if c.get("in_oakg")}
+            _xs = [c.get("pancreas_cm3", 0) for c in _f22_cases]
+            _ys = [c.get("liver_cm3", 0) for c in _f22_cases]
+            _cols22 = ["#ef4444" if c["case_id"] in _oakg_ids
+                       else ("#3b82f6" if c.get("split") == "train_gt" else "#f59e0b")
+                       for c in _f22_cases]
+            _sizes = [16 if c["case_id"] in _oakg_ids else 9 for c in _f22_cases]
+            _fig22 = _go22.Figure(data=_go22.Scatter(
+                x=_xs, y=_ys, mode="markers",
+                marker=dict(size=_sizes, color=_cols22, line=dict(width=1, color="#1e293b")),
+                text=[c["case_id"] for c in _f22_cases],
+                hovertemplate="%{text}<br>Pancreas %{x} cm³<br>Liver %{y} cm³<extra></extra>",
+            ))
+            _fig22.update_layout(
+                xaxis_title="Pancreas volume (cm³)", yaxis_title="Liver volume (cm³)",
+                height=380, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="#f8fafc",
+            )
+            st.plotly_chart(_fig22, width='stretch')
+            st.caption("Red (enlarged) = case used in an OAKG query · "
+                       "Blue = train_gt · Orange = validation public")
+
+            _present22 = {}
+            for c in _f22_cases:
+                for _lid in c.get("labels_present", []):
+                    _present22[_lid] = _present22.get(_lid, 0) + 1
+            _fig22b = _go22.Figure(data=_go22.Bar(
+                x=[_f22_labels.get(k, f"label_{k}") for k in sorted(_present22)],
+                y=[_present22[k] for k in sorted(_present22)],
+                marker_color="#3b82f6",
+            ))
+            _fig22b.update_layout(
+                xaxis_title="Organ", yaxis_title="# cases with this organ labelled",
+                height=340, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="#f8fafc",
+            )
+            st.plotly_chart(_fig22b, width='stretch')
+            st.caption("No bar exists for a tumor class — FLARE22 does not annotate tumors.")
+
+        # ------------------------------------------------------------------
+        # TAB 4 — label schema + the dataset-level observation scope
+        # ------------------------------------------------------------------
+        with _f22_t4:
+            st.markdown("#### FLARE22 label schema (13 organs, no tumor class)")
+            _sh = "<table style='font-size:0.85em;'><tr><th>ID</th><th>Organ</th><th>Colour</th></tr>"
+            for _k in sorted(_f22_labels):
+                _rgb = LABEL_CONFIG['flare'].get(_k, {}).get('rgb', [128, 128, 128])
+                _sh += (f"<tr><td>{_k}</td><td>{_f22_labels[_k]}</td><td>"
+                        f"<span style='display:inline-block;width:14px;height:14px;"
+                        f"background:rgb({','.join(str(x) for x in _rgb)});border-radius:3px;"
+                        f"vertical-align:middle;'></span></td></tr>")
+            _sh += "</table>"
+            st.markdown(_sh, unsafe_allow_html=True)
+
+            st.markdown("#### Dataset-level observation scope")
+            st.markdown(f"""
+            <div class="kg-panel" style="border-left:4px solid #22c55e;">
+                <h4 style="margin-top:0;color:#22c55e;">OBSERVED</h4>
+                <p>Abdominal organ anatomy (13 classes) · organ morphology and shape ·
+                   organ volumetry (volume, max diameter, extent, centroid) ·
+                   inter-organ spatial relationships.</p>
+            </div>
+            <div class="kg-panel" style="border-left:4px solid #f59e0b;">
+                <h4 style="margin-top:0;color:#f59e0b;">UNOBSERVED</h4>
+                <p>{" · ".join(_f22.get("unobserved_findings", []))}</p>
+                <p style="color:#fbbf24;"><b>Reason:</b> {_f22.get("unobserved_reason")}</p>
+                <p style="color:#94a3b8;font-size:0.9em;margin-bottom:0;">
+                   UNOBSERVED is not ABSENT. A FLARE22 case with no tumor annotation
+                   is a case whose tumor status was never assessed, so it must not be
+                   counted as a tumor-negative example.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # ------------------------------------------------------------------
+        # TAB 5 — provenance + the CT/mask geometry verification evidence
+        # ------------------------------------------------------------------
+        with _f22_t5:
+            _prov = _f22.get("provenance", {})
+            st.markdown("#### Data provenance")
+            st.info(_prov.get("note", ""))
+            st.markdown(f"""
+            - **Root:** `{_prov.get('root')}`
+            - **Training (labelled):** `{_prov.get('train_gt')}`
+            - **Validation:** `{_prov.get('validation')}`
+            - **Geometry report:** `{_prov.get('geometry_report')}`
+            """)
+
+            st.markdown("#### CT ↔ segmentation geometry verification")
+            st.caption(
+                "Every case is checked header-only for matching dimensions, voxel spacing, "
+                "orientation (which also catches reversed slice order), origin and full affine "
+                "before any mesh is generated. Nearest-neighbour resampling is applied only to "
+                "cases that fail — resampling an already-aligned mask would just degrade labels."
+            )
+            _ng = sum(1 for c in _f22_cases if c.get("geometry", {}).get("verified"))
+            _nr = sum(1 for c in _f22_cases if c.get("geometry", {}).get("needs_resample"))
+            _c1, _c2, _c3 = st.columns(3)
+            _c1.metric("Cases verified", f"{_ng}/{len(_f22_cases)}")
+            _c2.metric("Geometry aligned", f"{_ng - _nr}/{_ng}" if _ng else "—")
+            _c3.metric("Needed resampling", _nr)
+
+            _grows = [{
+                "Case": c["case_id"],
+                "Source ID": c["source_id"],
+                "CT shape": str(c.get("geometry", {}).get("ct_shape")),
+                "Spacing (mm)": str(c.get("geometry", {}).get("ct_spacing")),
+                "Orientation": c.get("geometry", {}).get("ct_orientation"),
+                "Dims": "ok" if c.get("geometry", {}).get("checks", {}).get("dimensions") else "FAIL",
+                "Spacing✓": "ok" if c.get("geometry", {}).get("checks", {}).get("voxel_spacing") else "FAIL",
+                "Orient✓": "ok" if c.get("geometry", {}).get("checks", {}).get("orientation") else "FAIL",
+                "Origin✓": "ok" if c.get("geometry", {}).get("checks", {}).get("origin") else "FAIL",
+                "Affine✓": "ok" if c.get("geometry", {}).get("checks", {}).get("affine") else "FAIL",
+                "Resampled": "yes" if c.get("geometry", {}).get("needs_resample") else "no",
+            } for c in _f22_cases]
+            st.dataframe(_grows, width='stretch', hide_index=True, height=320)
+
+            st.markdown("#### Cache provenance")
+            st.caption(
+                "Each FLARE22 case is linked to its 3D cache only when that cache records "
+                "the FLARE22 source file as its own `source_image`. The cache directories "
+                "carry FLARE24_* names because they were first built under the FLARE24 "
+                "release identity — the underlying scans are FLARE22."
+            )
+            _pv = [{"Case": c["case_id"], "Source ID": c["source_id"],
+                    "Cache dir": c.get("cache_dir"),
+                    "Provenance verified": "yes" if c.get("cache_provenance_verified") else "NO",
+                    "3D mesh": "yes" if c.get("has_3d") else "no"}
+                   for c in _f22_cases]
+            st.dataframe(_pv, width='stretch', hide_index=True, height=280)
+
+
+# ============================================================================
 # MODULE 5: SEMIR — Ground Truth vs Prediction (coworker's GNN/graph-minor model)
 # ============================================================================
 # Renders SEMIR (Miller & Lee, ICML 2026) predicted segmentations side-by-side
@@ -5533,7 +6403,7 @@ with mod_flare24:
 # cache (mmkg_cache/<case>/) and an ingested prediction cache
 # (mmkg_cache_ssl/<case>/, built by ingest_semir.py). Dice: pancreas recomputed
 # vs Task07 GT; LiTS from the model's prediction_summary.json.
-with mod_semir:
+if _active_module == "semir":
     st.markdown("""
     <div class="platform-header">
         <div>
@@ -5669,94 +6539,886 @@ with mod_semir:
                               _kp="sempred", _three_h=460)
 
 
-with mod_try1:
+if _active_module == "try1":
     st.markdown("""
     <div class="platform-header">
         <div>
-            <h1>Try 1: Coworker (UD) Deliveries</h1>
-            <p>UD's raw ground-truth vs prediction deliveries (LiTS liver + pancreas) meshed to 3D.
-               One delivery folder = one case; organ auto-detected; Dice GT↔pred per case.</p>
+            <h1>UD Deliveries — Try 1 / Try 2</h1>
+            <p>Coworker UD's ground-truth vs prediction deliveries meshed to 3D. <b>Try 1</b> was the
+               first raw delivery (single-label); <b>Try 2</b> is the second batch — a new model that is
+               <b>multi-label</b> (pancreas <i>and</i> tumor) across the Task07 pancreas set.</p>
         </div>
         <div class="platform-badge">UD · GT vs Pred</div>
     </div>
     """, unsafe_allow_html=True)
 
-    _UD_INDEX = os.path.join(BASE_DIR, "mmkg_cache_ud", "ud_index.json")
-    if not os.path.exists(_UD_INDEX):
-        st.warning("No UD deliveries ingested yet. Drop each delivery (a folder containing "
-                   "`ct_volume.nii.gz` + `gt_segmentation.nii.gz` + `pred_segmentation.nii.gz`) "
-                   "under `Coworker outputs/`, then run `python ingest_ud.py`.")
-    else:
-        _ud = json.load(open(_UD_INDEX)).get("cases", [])
-        if not _ud:
-            st.info("UD index is empty — run `python ingest_ud.py`.")
+    def _ud_render(_cdir, _kp, _h=470, _opacity=None):
+        _mp = os.path.join(_cdir, "metadata.json")
+        _xp = os.path.join(_cdir, "meshes.json")
+        if not (os.path.exists(_mp) and os.path.exists(_xp)):
+            st.info("No cache for this side.")
+            return
+        with open(_mp) as _f:
+            _m = json.load(_f)
+        with open(_xp) as _f:
+            _mb = json.load(_f)
+        _meshes = {}
+        for _lid, _mm in _mb.items():
+            try:
+                _meshes[_lid] = {
+                    "verts": np.frombuffer(base64.b64decode(_mm["verts_b64"]), np.float32).reshape(-1, 3),
+                    "faces": np.frombuffer(base64.b64decode(_mm["faces_b64"]), np.int32).reshape(-1, 3),
+                    "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), np.float32).reshape(-1, 3),
+                    "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"]}
+            except Exception:
+                continue
+        if not _meshes:
+            st.info("Empty mesh (structure too small).")
+            return
+        _lc = _m.get("label_config", {})
+        _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+               for lid, cfg in _lc.items()}
+        _op = {lid: (_opacity.get(lid, 0.9) if isinstance(_opacity, dict) else 0.92) for lid in _meshes}
+        components.html(build_threejs_viewer(_meshes, _lm, _op, bg_color="0a0e1a", height=_h),
+                        height=_h + 20, scrolling=False)
+
+    def _ud_multi_render(_cdir, _kp, _h=460):
+        """Multi-label GT/pred renderer with per-label visibility + opacity (organ translucent)."""
+        _mp = os.path.join(_cdir, "metadata.json"); _xp = os.path.join(_cdir, "meshes.json")
+        if not (os.path.exists(_mp) and os.path.exists(_xp)):
+            st.info("No cache for this side."); return
+        _m = json.load(open(_mp)); _mb = json.load(open(_xp))
+        _meshes = {}
+        for _lid, _mm in _mb.items():
+            try:
+                _meshes[_lid] = {
+                    "verts": np.frombuffer(base64.b64decode(_mm["verts_b64"]), np.float32).reshape(-1, 3),
+                    "faces": np.frombuffer(base64.b64decode(_mm["faces_b64"]), np.int32).reshape(-1, 3),
+                    "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), np.float32).reshape(-1, 3),
+                    "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"]}
+            except Exception:
+                continue
+        if not _meshes:
+            st.info("Empty mesh (structure too small)."); return
+        _lc = _m.get("label_config", {})
+        _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+               for lid, cfg in _lc.items()}
+        _op = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _meshes}
+        _cols = st.columns(len(_meshes))
+        for _i, _lid in enumerate(sorted(_meshes, key=lambda x: int(x))):
+            with _cols[_i]:
+                _nm = _lm.get(_lid, {}).get("name", _lid)
+                _on = st.checkbox(_nm, value=True, key=f"{_kp}_v_{_lid}")
+                _op[_lid] = st.slider(f"{_nm} op", 0.05, 1.0, _op[_lid], 0.05,
+                                      key=f"{_kp}_o_{_lid}", label_visibility="collapsed")
+                if not _on:
+                    _op[_lid] = None
+        _show = {lid: m for lid, m in _meshes.items() if _op.get(lid) is not None}
+        if not _show:
+            st.info("All structures hidden."); return
+        components.html(build_threejs_viewer(_show, _lm, {k: v for k, v in _op.items() if v is not None},
+                                             bg_color="0a0e1a", height=_h), height=_h + 20, scrolling=False)
+
+    def _flare_player(frames_b64, h=560):
+        """Compact 2D slice player (slider + play) for the FLARE GT-vs-pred overlay frames."""
+        uris = "[" + ",".join('"data:image/jpeg;base64,' + f + '"' for f in frames_b64) + "]"
+        return ("""<div style="width:100%;height:__H__px;background:#0a0e1a;border-radius:10px;overflow:hidden;
+     display:flex;flex-direction:column;font-family:system-ui">
+  <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative">
+    <img id="fp" draggable="false" style="max-width:100%;max-height:100%;object-fit:contain"/>
+    <div id="fc" style="position:absolute;top:8px;right:12px;color:#9fb2d0;font:12px monospace;
+         background:rgba(0,0,0,.5);padding:2px 8px;border-radius:10px"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,.04)">
+    <button id="pp" style="background:rgba(255,255,255,.12);color:#dfe8f5;border:1px solid rgba(255,255,255,.2);
+        border-radius:5px;padding:4px 12px;cursor:pointer;font-size:13px">&#9654; play</button>
+    <input id="sl" type="range" min="0" max="0" value="0" style="flex:1;cursor:pointer"/>
+  </div>
+</div>
+<script>
+const F=__URIS__; const im=document.getElementById('fp'),sl=document.getElementById('sl'),
+  fc=document.getElementById('fc'),pp=document.getElementById('pp');
+let i=0,playing=false,timer=null; sl.max=F.length-1;
+function show(k){ i=((k%F.length)+F.length)%F.length; im.src=F[i]; sl.value=i; fc.textContent='slice '+(i+1)+' / '+F.length; }
+function play(){ playing=!playing; pp.innerHTML=playing?'&#10074;&#10074; pause':'&#9654; play';
+  if(playing){ timer=setInterval(()=>show(i+1),140);} else { clearInterval(timer);} }
+pp.onclick=play; sl.oninput=()=>{ if(playing)play(); show(parseInt(sl.value)); };
+show(0);
+</script>""".replace("__H__", str(h)).replace("__URIS__", uris))
+
+    _ud_batch = st.radio("Delivery batch", ["Try 1", "Try 2", "Try 3", "Try 4", "Try 5"], index=4,
+                         horizontal=True, key="ud_batch")
+
+    if _ud_batch == "Try 1":
+        _UD_INDEX = os.path.join(BASE_DIR, "mmkg_cache_ud", "ud_index.json")
+        if not os.path.exists(_UD_INDEX):
+            st.warning("No UD deliveries ingested yet. Drop each delivery (a folder containing "
+                       "`ct_volume.nii.gz` + `gt_segmentation.nii.gz` + `pred_segmentation.nii.gz`) "
+                       "under `Coworker outputs/`, then run `python ingest_ud.py`.")
         else:
-            st.caption("All of UD's raw deliveries land here as they arrive — each folder under "
-                       "`Coworker outputs/` is one case. Organ is auto-detected from laterality + "
-                       "elongation + size; re-run `python ingest_ud.py` after dropping new folders.")
-            _sel_name = st.selectbox(
-                "Delivery / case", [c["name"] for c in _ud], key="ud_case",
-                format_func=lambda n: f"{n}  ·  {next(c['organ_name'] for c in _ud if c['name'] == n)}")
-            _c = next(x for x in _ud if x["name"] == _sel_name)
+            _ud = json.load(open(_UD_INDEX)).get("cases", [])
+            if not _ud:
+                st.info("UD index is empty — run `python ingest_ud.py`.")
+            else:
+                st.caption("UD's first raw delivery — each folder under `Coworker outputs/` is one case. "
+                           "Organ is auto-detected from laterality + elongation + size; single label, "
+                           "no organ/tumor split.")
+                _sel_name = st.selectbox(
+                    "Delivery / case", [c["name"] for c in _ud], key="ud_case",
+                    format_func=lambda n: f"{n}  ·  {next(c['organ_name'] for c in _ud if c['name'] == n)}")
+                _c = next(x for x in _ud if x["name"] == _sel_name)
 
-            _dc = _c.get("dice")
-            _dcol = ("#16a34a" if (_dc or 0) >= 0.7 else "#d97706" if (_dc or 0) >= 0.4 else "#dc2626")
-            _grid = "×".join(str(s) for s in _c.get("shape", []))
-            st.markdown(f"""
-            <div class="stat-row">
-                <div class="stat-card"><div class="number">{_c['organ_name']}</div><div class="unit">auto-detected organ</div></div>
-                <div class="stat-card"><div class="number" style="color:{_dcol}">{_dc if _dc is not None else '—'}</div><div class="unit">Dice (GT vs pred)</div></div>
-                <div class="stat-card"><div class="number">{_c.get('gt_cm3', 0)} / {_c.get('pred_cm3', 0)}</div><div class="unit">cm³ (GT / pred)</div></div>
-                <div class="stat-card"><div class="number">{_grid}</div><div class="unit">grid (voxels)</div></div>
-            </div>
-            """, unsafe_allow_html=True)
-            _g = _c.get("geom", {})
-            st.caption(
-                f"Organ guess from laterality {_g.get('laterality')} · elongation {_g.get('elongation')} · "
-                f"volume {_g.get('volume_cm3')} cm³. CT is "
-                + ("Hounsfield." if _c.get("ct_is_hu") else "**normalized [0,1]** (not HU).")
-                + " Single label — no organ/tumor split in this delivery.")
+                _dc = _c.get("dice")
+                _dcol = ("#16a34a" if (_dc or 0) >= 0.7 else "#d97706" if (_dc or 0) >= 0.4 else "#dc2626")
+                _grid = "×".join(str(s) for s in _c.get("shape", []))
+                st.markdown(f"""
+                <div class="stat-row">
+                    <div class="stat-card"><div class="number">{_c['organ_name']}</div><div class="unit">auto-detected organ</div></div>
+                    <div class="stat-card"><div class="number" style="color:{_dcol}">{_dc if _dc is not None else '—'}</div><div class="unit">Dice (GT vs pred)</div></div>
+                    <div class="stat-card"><div class="number">{_c.get('gt_cm3', 0)} / {_c.get('pred_cm3', 0)}</div><div class="unit">cm³ (GT / pred)</div></div>
+                    <div class="stat-card"><div class="number">{_grid}</div><div class="unit">grid (voxels)</div></div>
+                </div>
+                """, unsafe_allow_html=True)
+                _g = _c.get("geom", {})
+                st.caption(
+                    f"Organ guess from laterality {_g.get('laterality')} · elongation {_g.get('elongation')} · "
+                    f"volume {_g.get('volume_cm3')} cm³. CT is "
+                    + ("Hounsfield." if _c.get("ct_is_hu") else "**normalized [0,1]** (not HU).")
+                    + " Single label — no organ/tumor split in this delivery.")
 
-            def _ud_render(_cdir, _kp, _h=470):
-                _mp = os.path.join(_cdir, "metadata.json")
-                _xp = os.path.join(_cdir, "meshes.json")
-                if not (os.path.exists(_mp) and os.path.exists(_xp)):
-                    st.info("No cache for this side.")
-                    return
-                with open(_mp) as _f:
-                    _m = json.load(_f)
-                with open(_xp) as _f:
-                    _mb = json.load(_f)
-                _meshes = {}
-                for _lid, _mm in _mb.items():
-                    try:
-                        _meshes[_lid] = {
-                            "verts": np.frombuffer(base64.b64decode(_mm["verts_b64"]), np.float32).reshape(-1, 3),
-                            "faces": np.frombuffer(base64.b64decode(_mm["faces_b64"]), np.int32).reshape(-1, 3),
-                            "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), np.float32).reshape(-1, 3),
-                            "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"]}
-                    except Exception:
-                        continue
-                if not _meshes:
-                    st.info("Empty mesh (structure too small).")
-                    return
-                _lc = _m.get("label_config", {})
-                _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
-                       for lid, cfg in _lc.items()}
-                _op = {lid: 0.92 for lid in _meshes}
-                components.html(build_threejs_viewer(_meshes, _lm, _op, bg_color="0a0e1a", height=_h),
-                                height=_h + 20, scrolling=False)
+                _cL, _cR = st.columns(2)
+                with _cL:
+                    st.markdown(f"**Ground Truth** · {_sel_name}")
+                    _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "gt"), "udgt")
+                with _cR:
+                    st.markdown(f"**UD Prediction** · {_sel_name}  ·  Dice {_dc if _dc is not None else '—'}")
+                    _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "pred"), "udpred")
 
-            _cL, _cR = st.columns(2)
-            with _cL:
-                st.markdown(f"**Ground Truth** · {_sel_name}")
-                _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "gt"), "udgt")
-            with _cR:
-                st.markdown(f"**UD Prediction** · {_sel_name}  ·  Dice {_dc if _dc is not None else '—'}")
-                _ud_render(os.path.join(BASE_DIR, "mmkg_cache_ud", _c["key"], "pred"), "udpred")
+    elif _ud_batch == "Try 2":
+        # ============================ TRY 2 ============================
+        _UD2 = os.path.join(BASE_DIR, "mmkg_cache_ud2", "ud2_index.json")
+        if not os.path.exists(_UD2):
+            st.warning("No Try 2 deliveries ingested yet. Run `python ingest_ud2.py` over "
+                       "`Coworker outputs/try 2/.../delivery_v2` — it meshes the multi-label "
+                       "(pancreas + tumor) GT/pred masks and recomputes Dice.")
+        else:
+            _d2 = json.load(open(_UD2))
+            _cases2 = _d2.get("cases", [])
+            _S = _d2.get("summary", {})
+            if not _cases2:
+                st.info("Try 2 index is empty — run `python ingest_ud2.py`.")
+            else:
+                # Per-side renderer with visibility + opacity controls (like the SEMIR tab).
+                def _ud2_render(_cdir, _kp, _h=460):
+                    _mp = os.path.join(_cdir, "metadata.json")
+                    _xp = os.path.join(_cdir, "meshes.json")
+                    if not (os.path.exists(_mp) and os.path.exists(_xp)):
+                        st.info("No cache for this side.")
+                        return
+                    with open(_mp) as _f:
+                        _m = json.load(_f)
+                    with open(_xp) as _f:
+                        _mb = json.load(_f)
+                    _meshes = {}
+                    for _lid, _mm in _mb.items():
+                        try:
+                            _meshes[_lid] = {
+                                "verts": np.frombuffer(base64.b64decode(_mm["verts_b64"]), np.float32).reshape(-1, 3),
+                                "faces": np.frombuffer(base64.b64decode(_mm["faces_b64"]), np.int32).reshape(-1, 3),
+                                "normals": np.frombuffer(base64.b64decode(_mm["normals_b64"]), np.float32).reshape(-1, 3),
+                                "n_verts": _mm["n_verts"], "n_faces": _mm["n_faces"]}
+                        except Exception:
+                            continue
+                    if not _meshes:
+                        st.info("Empty mesh (structure too small).")
+                        return
+                    _lc = _m.get("label_config", {})
+                    _lm = {lid: {"name": cfg.get("name", lid), "rgb": cfg.get("rgb", [200, 120, 60])}
+                           for lid, cfg in _lc.items()}
+                    _op = {lid: (0.35 if int(lid) == 1 else 0.95) for lid in _meshes}
+                    _cols = st.columns(len(_meshes))
+                    for _i, _lid in enumerate(sorted(_meshes, key=lambda x: int(x))):
+                        with _cols[_i]:
+                            _nm = _lm.get(_lid, {}).get("name", _lid)
+                            _on = st.checkbox(_nm, value=True, key=f"{_kp}_v_{_lid}")
+                            _op[_lid] = st.slider(f"{_nm} op", 0.05, 1.0, _op[_lid], 0.05,
+                                                  key=f"{_kp}_o_{_lid}", label_visibility="collapsed")
+                            if not _on:
+                                _op[_lid] = None
+                    _show = {lid: m for lid, m in _meshes.items() if _op.get(lid) is not None}
+                    if not _show:
+                        st.info("All structures hidden.")
+                        return
+                    components.html(
+                        build_threejs_viewer(_show, _lm, {k: v for k, v in _op.items() if v is not None},
+                                             bg_color="0a0e1a", height=_h),
+                        height=_h + 20, scrolling=False)
+
+                if _S.get("building"):
+                    st.info(f"Ingest in progress — {_S.get('n_cases')}/{_S.get('n_total_to_mesh')} cases meshed. "
+                            "Press R to rerun and pull in more.")
+
+                # ---- summary (plain text, percentages) ----
+                def _pct(v):
+                    return f"{v * 100:.1f}%" if isinstance(v, (int, float)) else "—"
+
+                _sm = _S.get("semir_matched", {})
+                _lines = [
+                    "UD's **second** delivery — a new, **multi-label** model (pancreas **+** tumor) over the "
+                    "Task07 pancreas set. Dice is **recomputed from the delivered masks**; his GT is "
+                    "byte-identical to Task07 ground truth.",
+                    f"**Cases delivered:** {_S.get('n_cases', 0)} &nbsp;·&nbsp; "
+                    f"**in manifest, not delivered:** {_S.get('n_undelivered', 0)} &nbsp;·&nbsp; "
+                    f"**mean pancreas Dice:** {_pct(_S.get('mean_organ_dice'))} &nbsp;·&nbsp; "
+                    f"**mean tumor Dice:** {_pct(_S.get('mean_tumor_dice'))}",
+                ]
+                if _sm.get("n"):
+                    _lines.append(
+                        f"**Improvement vs his first SEMIR attempt** (same {_sm['n']} cases, same Task07 GT): "
+                        f"pancreas {_pct(_sm['mean_organ_dice_then'])} → {_pct(_sm['mean_organ_dice_now'])}, "
+                        f"tumor {_pct(_sm['mean_tumor_dice_then'])} → {_pct(_sm['mean_tumor_dice_now'])}.")
+                if _S.get("manifest_matches_recompute"):
+                    _lines.append("His reported Dice **matches the recomputed Dice** on every delivered case "
+                                  "(metrics file is accurate this time).")
+                _nopred_tum = [c for c in _cases2 if c.get("gt_tumor_present") and not c.get("pred_tumor_present")]
+                if _nopred_tum:
+                    _lines.append(f"**Tumor entirely missed (GT tumor, no predicted tumor):** {len(_nopred_tum)} "
+                                  f"case(s) — {', '.join(c['case_id'] for c in _nopred_tum[:8])}.")
+                _und = _S.get("undelivered", [])
+                if _und:
+                    _lines.append(f"**Not delivered ({len(_und)}):** {', '.join(_und[:16])}"
+                                  f"{' …' if len(_und) > 16 else ''}.")
+                st.markdown("\n\n".join(_lines))
+
+                # ---- sortable cohort table (click a row to compare; click a header to sort) ----
+                st.markdown("#### Cohort — click a row to compare it below · click a column header to sort")
+
+                def _p1(v):
+                    return round(v * 100, 1) if isinstance(v, (int, float)) else None
+
+                _rows = []
+                for c in _cases2:
+                    _sb = c.get("semir") or {}
+                    _o, _t = c.get("organ_dice"), c.get("tumor_dice")
+                    _o0, _t0 = _sb.get("organ_dice"), _sb.get("tumor_dice")
+                    _rows.append({
+                        "Case": c["case_id"],
+                        "Organ %": _p1(_o),
+                        "Prev organ %": _p1(_o0),
+                        "Δ organ %": (round((_o - _o0) * 100, 1) if (_o is not None and _o0 is not None) else None),
+                        "Tumor %": _p1(_t),
+                        "Prev tumor %": _p1(_t0),
+                        "Δ tumor %": (round((_t - _t0) * 100, 1) if (_t is not None and _t0 is not None) else None),
+                        "GT organ cm³": c.get("gt_organ_cm3"),
+                        "Pred organ cm³": c.get("pred_organ_cm3"),
+                        "GT tumor cm³": c.get("gt_tumor_cm3"),
+                        "Pred tumor cm³": c.get("pred_tumor_cm3"),
+                        "Tumor pred": "yes" if c.get("pred_tumor_present") else "no",
+                    })
+                _ev = st.dataframe(_rows, key="ud2_table", on_select="rerun",
+                                   selection_mode="single-row", hide_index=True,
+                                   width="stretch", height=340)
+                st.caption("`Organ %` / `Tumor %` = Dice ×100 recomputed from the delivered masks. "
+                           "`Prev` = his first SEMIR attempt on the same case; `Δ` = improvement (now − prev). "
+                           "Sort ascending on a Dice column to surface his weakest cases.")
+
+                _selrows = getattr(getattr(_ev, "selection", None), "rows", []) or []
+                _c2 = _cases2[_selrows[0] if _selrows else 0]
+                _cid2 = _c2["case_id"]
+
+                # ---- selected-case info (plain text) ----
+                _od, _td = _c2.get("organ_dice"), _c2.get("tumor_dice")
+                _grid2 = "×".join(str(s) for s in _c2.get("shape", []))
+                _sb2 = _c2.get("semir") or {}
+                _info = (f"**{_cid2}** — pancreas Dice **{_pct(_od)}**, tumor Dice **{_pct(_td)}**. "
+                         f"Organ cm³ (GT / pred) {_c2.get('gt_organ_cm3', 0)} / {_c2.get('pred_organ_cm3', 0)} · "
+                         f"tumor cm³ (GT / pred) {_c2.get('gt_tumor_cm3', 0)} / {_c2.get('pred_tumor_cm3', 0)} · "
+                         f"grid {_grid2}.")
+                if _sb2.get("organ_dice") is not None:
+                    _info += (f" First attempt → now: pancreas {_pct(_sb2.get('organ_dice'))} → {_pct(_od)}, "
+                              f"tumor {_pct(_sb2.get('tumor_dice'))} → {_pct(_td)}.")
+                st.markdown(_info)
+
+                # ---- side-by-side 3D with visibility + opacity controls ----
+                _cL2, _cR2 = st.columns(2)
+                with _cL2:
+                    st.markdown(f"**Ground Truth** · {_cid2}")
+                    _ud2_render(os.path.join(BASE_DIR, "mmkg_cache_ud2", _cid2, "gt"), "ud2gt")
+                with _cR2:
+                    st.markdown(f"**UD Prediction** · {_cid2}")
+                    _ud2_render(os.path.join(BASE_DIR, "mmkg_cache_ud2", _cid2, "pred"), "ud2pred")
+
+    elif _ud_batch == "Try 3":
+        # ============================ TRY 3 (SAM3) ============================
+        _UD3 = os.path.join(BASE_DIR, "mmkg_cache_ud3", "ud3_index.json")
+        if not os.path.exists(_UD3):
+            st.warning("No Try 3 (SAM3) deliveries ingested yet. Run `python ingest_ud3.py` over "
+                       "`Coworker outputs/try 3/...` — it meshes the multi-label (organ + tumor) GT/pred "
+                       "masks for both the pancreas and LiTS sets and recomputes Dice.")
+        else:
+            _d3 = json.load(open(_UD3))
+            _S3 = _d3.get("summary", {})
+            _all3 = _d3.get("cases", [])
+            if not _all3:
+                st.info("Try 3 index is empty — run `python ingest_ud3.py`.")
+            else:
+                st.caption(f"UD's **third** delivery — model: **{_d3.get('model', 'SAM3')}**. Two datasets "
+                           "(pancreas + LiTS), **multi-label** (organ + tumor). Dice is **recomputed from the "
+                           "delivered masks**; his reported Dice is shown alongside as a trust check.")
+
+                def _pct3(v):
+                    return f"{v * 100:.1f}%" if isinstance(v, (int, float)) else "—"
+
+                def _p13(v):
+                    return round(v * 100, 1) if isinstance(v, (int, float)) else None
+
+                _dslabels = {"Pancreas": "pancreas", "LiTS (liver)": "lits"}
+                _avail = [k for k, v in _dslabels.items() if any(c["dataset"] == v for c in _all3)]
+                _flare = None
+                _flare_p = os.path.join(BASE_DIR, "mmkg_cache_ud3", "flare_sam3.json")
+                if os.path.exists(_flare_p):
+                    _flare = json.load(open(_flare_p))
+                    _avail = _avail + ["FLARE (abdominal)"]
+                _dspick = st.radio("Dataset", _avail, horizontal=True, key="ud3_ds")
+
+                if _dspick == "FLARE (abdominal)":
+                    st.caption("UD ran SAM3 on the **FLARE** abdominal dataset. This delivery is **stacked "
+                               "2D test slices** per structure (not 3D volumes), so it is shown as a "
+                               "**per-slice GT vs prediction overlay** — the honest view of a 2D slice model. "
+                               "CT here is 8-bit (not Hounsfield).")
+                    _fst = st.radio("Structure", [s["name"].title() for s in _flare["structures"]],
+                                    horizontal=True, key="flare_struct")
+                    _fs = next(s for s in _flare["structures"] if s["name"].title() == _fst)
+                    st.markdown(f"**{_fst}** (FLARE class {_fs['class_id']}) — per-slice Dice "
+                                f"**{_fs['dice_reported_slice'] * 100:.1f}%** (reported), volumetric Dice "
+                                f"**{(_fs.get('dice_recomputed_volume') or 0) * 100:.1f}%** (recomputed over "
+                                f"{_fs['n_test_slices']:,} test slices).")
+                    st.caption("Overlay — Green = GT only (missed) · Red = prediction only (false positive) "
+                               "· Yellow = overlap (correct). Scrub the sampled test slices below.")
+                    components.html(_flare_player(_fs["frames_b64"], 560), height=590, scrolling=False)
+                    st.info("FLARE CT is 8-bit (normalized, not Hounsfield) and the delivery is 2D test "
+                            "slices, so there is no 3D mesh here — a patient-specific 3D organ would need "
+                            "the real volumetric CT per case. This is UD's SAM3 result on the abdominal "
+                            "multi-organ set.")
+                else:
+                    _dskey = _dslabels[_dspick]
+                    _cases3 = [c for c in _all3 if c["dataset"] == _dskey]
+                    _b = (_S3.get("by_dataset") or {}).get(_dskey, {})
+
+                    if _S3.get("building"):
+                        st.info(f"Ingest in progress — {_S3.get('n_cases')}/{_S3.get('n_total_to_mesh')} cases meshed "
+                                "across both datasets. Press R to pull in more.")
+
+                    _organ = _b.get("organ_name", "Organ")
+                    _sc = _b.get("split_counts") or {}
+                    _lines3 = [
+                        f"**{_organ} Dice — test split ({_b.get('n_test', 0)} held-out cases), the honest "
+                        f"headline:** organ **{_pct3(_b.get('mean_organ_dice_test'))}**, tumor "
+                        f"**{_pct3(_b.get('mean_tumor_dice_test'))}** &nbsp;(he reported "
+                        f"{_pct3(_b.get('reported_organ_dice'))} / {_pct3(_b.get('reported_tumor_dice'))}).",
+                        f"All {_b.get('n_cases', 0)} delivered (train {_sc.get('train', 0)} · val "
+                        f"{_sc.get('val', 0)} · test {_sc.get('test', 0)}): organ "
+                        f"{_pct3(_b.get('mean_organ_dice'))}, tumor {_pct3(_b.get('mean_tumor_dice'))} — "
+                        f"**includes train cases the model saw; read the test row, not this one.**",
+                    ]
+                    if _b.get("reported_matches_recompute"):
+                        _lines3.append("His reported per-case Dice **matches the recomputed Dice** — the metrics "
+                                       "file is accurate.")
+                    _v2 = _b.get("vs_ud2")
+                    if _v2 and _v2.get("n"):
+                        _lines3.append(f"**vs Try 2** (same {_v2['n']} pancreas cases): organ "
+                                       f"{_pct3(_v2['organ_then'])} → {_pct3(_v2['organ_now'])}, tumor "
+                                       f"{_pct3(_v2['tumor_then'])} → {_pct3(_v2['tumor_now'])}.")
+                    _vs = _b.get("vs_semir")
+                    if _vs and _vs.get("n"):
+                        _lines3.append(f"**vs first SEMIR attempt** ({_vs['n']} cases): organ "
+                                       f"{_pct3(_vs['organ_then'])} → {_pct3(_vs['organ_now'])}, tumor "
+                                       f"{_pct3(_vs['tumor_then'])} → {_pct3(_vs['tumor_now'])}.")
+                    st.markdown("\n\n".join(_lines3))
+
+                    st.warning(
+                        "**Read these Dice with his model-card caveats.** (1) **Semi-oracle:** every SAM3 "
+                        "prediction was handed a **ground-truth-derived bounding box** (±3 px) around each "
+                        "structure — the model was told *where* to look, so detection/localisation (the hard "
+                        "part) was given away and the Dice is **optimistic, not autonomous** segmentation "
+                        "(his CRISP-SAM prompt-generator is meant to close this). "
+                        + ("(2) **LiTS liver (label 1) is copied from ground truth** — only the tumor is "
+                           "actually predicted, so liver GT vs pred are identical and its ~100% Dice is not a "
+                           "real result." if _dskey == "lits" else
+                           "(2) Predictions are **2D per-slice** (256×256) stacked to a volume, not 3D."))
+
+                    st.markdown("#### Cohort — click a row to compare it below · click a column header to sort")
+                    _rows3 = []
+                    for c in _cases3:
+                        _u2 = c.get("ud2") or {}
+                        _o, _o2 = c.get("organ_dice"), _u2.get("organ_dice")
+                        _rows3.append({
+                            "Case": c["case_id"],
+                            "Split": c.get("split") or "—",
+                            "Organ %": _p13(_o),
+                            "Reported organ %": _p13(c.get("reported_organ_dice")),
+                            "Tumor %": _p13(c.get("tumor_dice")),
+                            "Reported tumor %": _p13(c.get("reported_tumor_dice")),
+                            "Δ organ vs Try2": (round((_o - _o2) * 100, 1)
+                                                if (_o is not None and _o2 is not None) else None),
+                            "GT organ cm³": c.get("gt_organ_cm3"),
+                            "Pred organ cm³": c.get("pred_organ_cm3"),
+                            "GT tumor cm³": c.get("gt_tumor_cm3"),
+                            "Pred tumor cm³": c.get("pred_tumor_cm3"),
+                            "Tumor pred": "yes" if c.get("pred_tumor_present") else "no",
+                        })
+                    _ev3 = st.dataframe(_rows3, key="ud3_table", on_select="rerun",
+                                        selection_mode="single-row", hide_index=True, width="stretch", height=340)
+                    st.caption("`Organ %` / `Tumor %` = Dice ×100 recomputed from the delivered masks; "
+                               "`Reported` = his SAM3 metrics file; `Δ organ vs Try2` = SAM3 − Try 2 on the same "
+                               "pancreas case. Sort ascending on a Dice column to surface the weakest cases.")
+
+                    _sel3 = getattr(getattr(_ev3, "selection", None), "rows", []) or []
+                    _c3 = _cases3[_sel3[0] if _sel3 else 0]
+                    _cid3 = _c3["case_id"]
+                    _grid3 = "×".join(str(s) for s in _c3.get("shape", []))
+                    _ph = _c3.get("phenotype") or {}
+                    _info3 = (f"**{_cid3}** — {_organ} Dice **{_pct3(_c3.get('organ_dice'))}**, tumor Dice "
+                              f"**{_pct3(_c3.get('tumor_dice'))}** (reported {_pct3(_c3.get('reported_organ_dice'))} / "
+                              f"{_pct3(_c3.get('reported_tumor_dice'))}). Organ cm³ (GT / pred) "
+                              f"{_c3.get('gt_organ_cm3', 0)} / {_c3.get('pred_organ_cm3', 0)} · tumor cm³ "
+                              f"{_c3.get('gt_tumor_cm3', 0)} / {_c3.get('pred_tumor_cm3', 0)} · grid {_grid3}.")
+                    if _ph.get("tumor_diameter_mm"):
+                        _info3 += (f" Phenotype: tumor Ø {_ph.get('tumor_diameter_mm')} mm, "
+                                   f"{_ph.get('anatomic_location', '?')}.")
+                    st.markdown(_info3)
+
+                    _cL3, _cR3 = st.columns(2)
+                    with _cL3:
+                        st.markdown(f"**Ground Truth** · {_cid3}")
+                        _ud_multi_render(os.path.join(BASE_DIR, "mmkg_cache_ud3", _cid3, "gt"), "ud3gt")
+                    with _cR3:
+                        st.markdown(f"**SAM3 Prediction** · {_cid3}")
+                        _ud_multi_render(os.path.join(BASE_DIR, "mmkg_cache_ud3", _cid3, "pred"), "ud3pred")
+
+    elif _ud_batch == "Try 4":
+        # ============================ TRY 4 (SAM3 v2 response) ============================
+        _UD4 = os.path.join(BASE_DIR, "mmkg_cache_ud4", "ud4_index.json")
+        if not os.path.exists(_UD4):
+            st.warning("No Try 4 (SAM3 v2) delivery ingested yet. Run `python ingest_ud4.py` over "
+                       "`Coworker outputs/try 4/...` — it parses the autonomous-vs-oracle metrics and "
+                       "meshes the LiTS tumor-only predictions.")
+        else:
+            import math as _math
+            _d4 = json.load(open(_UD4))
+            _all4 = _d4.get("cases", [])
+            _sm4 = _d4.get("summary", {})
+            if not _all4:
+                st.info("Try 4 index is empty — run `python ingest_ud4.py`.")
+            else:
+                def _num4(v):
+                    return v if isinstance(v, (int, float)) and _math.isfinite(v) else None
+
+                def _pc4(v):
+                    v = _num4(v)
+                    return f"{v * 100:.1f}%" if v is not None else "—"
+
+                def _p14(v):
+                    v = _num4(v)
+                    return round(v * 100, 1) if v is not None else None
+
+                _names4 = {"pancreas": {"organ": "Pancreas", "tumor": "Pancreatic Tumor"},
+                           "lits": {"organ": "Liver", "tumor": "Liver Tumor"}}
+
+                st.caption(f"UD's **FINAL SSL handoff** (FLARE24) — {_d4.get('model', 'SAM3')}. Ships full GT + "
+                           "SSL predictions for **both** datasets, with **autonomous** numbers (GT box removed) "
+                           "beside the **semi-oracle** ones. The 3D below is the **real delivered prediction**. "
+                           "Held-out **test split** (57 pancreas, 27 LiTS).")
+
+                _ov4 = _d4.get("overview", {}) or {}
+                if _ov4:
+                    _ocs = st.columns(len(_ov4))
+                    for _oi, (_okey, _ovd) in enumerate(_ov4.items()):
+                        with _ocs[_oi]:
+                            _tds = _ovd.get("test_dice_by_structure", {}) or {}
+                            _tds_txt = " · ".join(
+                                f"{_k} **{_v * 100:.0f}%**" for _k, _v in _tds.items()
+                                if isinstance(_v, (int, float)))
+                            _spc = _ovd.get("split_counts", {}) or {}
+                            _spc_txt = ", ".join(f"{_k} {_v}" for _k, _v in _spc.items())
+                            st.markdown(
+                                f"**{_ovd.get('dataset_name', _okey)}**  \n"
+                                f"`{_ovd.get('architecture', '?')}`  \n"
+                                f"SSL pretrain — {_ovd.get('ssl_pretrain_method', '?')}  \n"
+                                f"Split: {_spc_txt}"
+                                + (f"  \nTest Dice — {_tds_txt}" if _tds_txt else ""))
+
+                with st.expander("What the FINAL handoff delivers (point by point)"):
+                    for _a in _d4.get("addressed", []):
+                        st.markdown(f"- {_a}")
+
+                _dsl4 = {"Pancreas": "pancreas", "LiTS (liver)": "lits"}
+                _av4 = [k for k, v in _dsl4.items() if any(c["dataset"] == v for c in _all4)]
+                # FLARE (abdominal) SAM3 delivery ships in this Try-4 batch (sam3_delivery/) —
+                # 2D test slices per organ, ingested to mmkg_cache_ud3/flare_sam3.json.
+                _flare4_p = os.path.join(BASE_DIR, "mmkg_cache_ud3", "flare_sam3.json")
+                _flare4 = json.load(open(_flare4_p)) if os.path.exists(_flare4_p) else None
+                if _flare4:
+                    _av4 = _av4 + ["FLARE (abdominal)"]
+                # OAKG retrieval queries (Try 4 queries/) — natural-language cross-dataset search
+                _oakg_p = os.path.join(BASE_DIR, "mmkg_cache_ud4", "oakg_queries.json")
+                _oakg = json.load(open(_oakg_p, encoding="utf-8")) if os.path.exists(_oakg_p) else None
+                if _oakg:
+                    _av4 = _av4 + ["OAKG Queries"]
+                _dp4 = st.radio("Dataset", _av4, horizontal=True, key="ud4_ds")
+
+                if _dp4 == "OAKG Queries":
+                    st.caption("UD's **OAKG** (ontology-aware KG) retrieval — natural-language, multi-condition "
+                               "queries over the 512-case cross-dataset benchmark. Each need returns OAKG's "
+                               "top-5, spanning **pancreas, LiTS and FLARE**. Mean conditions-matched@5 = **0.86**.")
+                    _qlist = _oakg["queries"]
+                    _qi = st.selectbox("Information need (natural-language query)", range(len(_qlist)),
+                                       format_func=lambda i: f"{_qlist[i]['id']} · {_qlist[i]['need']}",
+                                       key="oakg_qsel")
+                    _q = _qlist[_qi]
+                    _chips = "".join(
+                        f"<span style='background:#1e293b;border:1px solid #334155;border-radius:6px;"
+                        f"padding:3px 9px;margin:3px 5px 3px 0;display:inline-block;font-family:monospace;"
+                        f"font-size:12px;color:#e2e8f0;'>{_c['feature']} "
+                        f"<b style='color:#fbbf24;'>{_c['op']} {_c['value']}</b></span>"
+                        for _c in _q["conditions"])
+                    st.markdown(f"**Parsed conditions** ({_q['n_conditions']}) &nbsp; {_chips}",
+                                unsafe_allow_html=True)
+                    _dsc = " · ".join(f"{_k} {_v}" for _k, _v in _q.get("dataset_counts", {}).items())
+                    # Recount rather than trusting the delivered n_meshed: UD's count
+                    # missed the FLARE22 cases, which do have 3D (see flare22_index).
+                    _n3d = sum(1 for _r in _q["results"]
+                               if _r["has_mesh"]
+                               or (_r["dataset"] == "FLARE"
+                                   and (flare22_resolve(_r["candidate"]) or {}).get("has_3d")))
+                    st.caption(f"Query anchor: `{_q.get('anchor', '?')}` · result mix: {_dsc} · "
+                               f"{_n3d}/{len(_q['results'])} retrieved cases have a 3D mesh.")
+
+                    st.markdown("#### Knowledge graph — need → conditions → retrieved cases → dataset")
+                    components.html(build_kg_visualization(_q["kg"], height=430), height=450, scrolling=False)
+
+                    st.markdown("#### OAKG top-5 — click a row to view that case below")
+                    _orows = []
+                    for _r in _q["results"]:
+                        _f22r = (flare22_resolve(_r["candidate"])
+                                 if _r["dataset"] == "FLARE" else None)
+                        _has3d = _r["has_mesh"] or bool(_f22r and _f22r.get("has_3d"))
+                        _row = {"Rank": _r["rank"], "Candidate": _r["candidate"], "Dataset": _r["dataset"],
+                                "Matched": f"{_r['conditions_matched']}/{_q['n_conditions']}",
+                                "View": "3D" if _has3d else "cards"}
+                        for _k, _v in _r["feature_values"].items():
+                            _row[_k] = round(_v, 1) if isinstance(_v, float) else _v
+                        _orows.append(_row)
+                    _oev = st.dataframe(_orows, key="oakg_table", on_select="rerun",
+                                        selection_mode="single-row", hide_index=True,
+                                        width="stretch", height=240)
+                    _os4 = getattr(getattr(_oev, "selection", None), "rows", []) or []
+                    _rc = _q["results"][_os4[0] if _os4 else 0]
+
+                    st.markdown(f"#### Retrieved case · `{_rc['candidate']}` · {_rc['dataset']} · "
+                                f"matched {_rc['conditions_matched']}/{_q['n_conditions']}")
+                    # UD's delivery sets has_mesh=false for every FLARE result
+                    # because its lookup only covered mmkg_cache_ud3/. The FLARE22
+                    # volumes are on disk and already meshed, so resolve them
+                    # through the FLARE22 index rather than falling back to cards.
+                    _f22_hit = (flare22_resolve(_rc["candidate"])
+                                if _rc["dataset"] == "FLARE" else None)
+                    if _rc["has_mesh"]:
+                        _ud_multi_render(os.path.join(BASE_DIR, "mmkg_cache_ud3", _rc["candidate"], "gt"),
+                                         "oakg_view")
+                        st.caption("Ground-truth 3D (organ + tumor) of the retrieved case — the same public "
+                                   "Task07 / LiTS labels used across the Try tabs.")
+                    elif _f22_hit and _f22_hit.get("has_3d"):
+                        st.success(
+                            f"**FLARE22 patient-level 3D** — resolved `{_rc['candidate']}` to "
+                            f"`{_f22_hit['case_id']}`. Rendered from the case's own CT and "
+                            f"segmentation NIfTI (13-organ FLARE22 schema). Full controls, "
+                            f"slice overlays and measurements are in the "
+                            f"**FLARE22: OAKG 3D (AAAI)** module."
+                        )
+                        render_flare22_observation_scope(_f22_hit, load_flare22_index())
+                        render_flare22_case(_f22_hit, key_prefix="oakg_f22",
+                                            three_h=460, slice_h=320)
+                        render_flare22_measurements(_f22_hit)
+                    else:
+                        st.info("This retrieved case has no 3D cache yet — the delivered organ "
+                                "volumes are shown below.")
+                        _fv = _rc["feature_values"]
+                        if _fv:
+                            _fc = st.columns(len(_fv))
+                            for _ci, (_k, _v) in enumerate(_fv.items()):
+                                with _fc[_ci]:
+                                    st.markdown(
+                                        f"**{_k.replace('_volume_cm3', '').replace('_', ' ').title()}**  \n"
+                                        f"<span style='font-size:1.4em;font-family:monospace;'>{_v}</span> cm³",
+                                        unsafe_allow_html=True)
+                    st.stop()
+
+                if _dp4 == "FLARE (abdominal)":
+                    st.caption("UD's SAM3 on the **FLARE** abdominal multi-organ set — delivered in this Try 4 "
+                               "batch (`sam3_delivery/`). Stacked **2D test slices** per structure (not 3D "
+                               "volumes), shown as a **per-slice GT vs prediction overlay** — the honest view of "
+                               "a 2D slice model. CT is 8-bit (not Hounsfield).")
+                    _fcols = st.columns(len(_flare4["structures"]))
+                    for _fi, _sfl in enumerate(_flare4["structures"]):
+                        with _fcols[_fi]:
+                            st.markdown(
+                                f"**{_sfl['name'].title()}** · FLARE class {_sfl['class_id']}  \n"
+                                f"slice Dice **{_sfl['dice_reported_slice'] * 100:.1f}%** · vol "
+                                f"**{(_sfl.get('dice_recomputed_volume') or 0) * 100:.1f}%**  \n"
+                                f"{_sfl['n_test_slices']:,} test slices")
+                    _fst4 = st.radio("Structure", [s["name"].title() for s in _flare4["structures"]],
+                                     horizontal=True, key="ud4_flare_struct")
+                    _fs4 = next(s for s in _flare4["structures"] if s["name"].title() == _fst4)
+                    st.markdown(f"**{_fst4}** (FLARE class {_fs4['class_id']}) — per-slice Dice "
+                                f"**{_fs4['dice_reported_slice'] * 100:.1f}%** (reported), volumetric Dice "
+                                f"**{(_fs4.get('dice_recomputed_volume') or 0) * 100:.1f}%** (recomputed over "
+                                f"{_fs4['n_test_slices']:,} test slices).")
+                    st.caption("Overlay — Green = GT only (missed) · Red = prediction only (false positive) "
+                               "· Yellow = overlap (correct). Scrub the sampled test slices below.")
+                    components.html(_flare_player(_fs4["frames_b64"], 560), height=590, scrolling=False)
+                    st.stop()
+
+                _dk4 = _dsl4[_dp4]
+                _cases4 = [c for c in _all4 if c["dataset"] == _dk4]
+                _s4 = _sm4.get(_dk4, {})
+
+                st.markdown("#### Semi-oracle (GT box given) vs Autonomous (GT box removed) — test split")
+                _structs4 = [s for s in ("organ", "tumor") if (_s4.get("gtbox") or {}).get(s)]
+                _tbl = ("| Structure | Semi-oracle Dice | Autonomous Dice | Change | HD95 oracle → auto |\n"
+                        "|---|---|---|---|---|\n")
+                for s in _structs4:
+                    g = (_s4.get("gtbox") or {}).get(s, {})
+                    f = (_s4.get("fullbox") or {}).get(s, {})
+                    _gd, _fd = _num4(g.get("dice")), _num4(f.get("dice"))
+                    _chg = f"{(_fd - _gd) * 100:+.1f} pts" if (_gd is not None and _fd is not None) else "—"
+                    _tbl += (f"| {_names4[_dk4][s]} | {_pc4(_gd)} | **{_pc4(_fd)}** | {_chg} | "
+                             f"{_num4(g.get('hd95_mm'))} → {_num4(f.get('hd95_mm'))} mm |\n")
+                st.markdown(_tbl)
+                st.caption("Autonomous = full-image box, no GT localization hint — the honest deployable "
+                           "number. The gap shows how much the semi-oracle box was doing: pancreatic tumor "
+                           "essentially collapses (0.91 → 0.11) — the model can't localize small tumors on "
+                           "its own. HD95/NSD/sensitivity/specificity are per case in the JSON.")
+
+                st.markdown("#### Cohort (test split) — click a row to view its 3D below")
+                _rows4 = []
+                for c in _cases4:
+                    g, f = c.get("gtbox") or {}, c.get("fullbox") or {}
+                    r = {"Case": c["case_id"]}
+                    if _dk4 == "pancreas":
+                        r["Organ oracle %"] = _p14((g.get("organ") or {}).get("dice"))
+                        r["Organ auto %"] = _p14((f.get("organ") or {}).get("dice"))
+                    r["Tumor oracle %"] = _p14((g.get("tumor") or {}).get("dice"))
+                    r["Tumor auto %"] = _p14((f.get("tumor") or {}).get("dice"))
+                    r["Tumor HD95 auto (mm)"] = _num4((f.get("tumor") or {}).get("hd95_mm"))
+                    r["Tumor NSD auto"] = _num4((f.get("tumor") or {}).get("nsd_2mm"))
+                    _rows4.append(r)
+                _ev4 = st.dataframe(_rows4, key="ud4_table", on_select="rerun",
+                                    selection_mode="single-row", hide_index=True, width="stretch", height=320)
+                st.caption("`oracle` = GT-box prompt · `auto` = GT box removed (autonomous). Sort ascending "
+                           "on an `auto` column to surface where autonomy fails hardest.")
+
+                _sel4 = getattr(getattr(_ev4, "selection", None), "rows", []) or []
+                _c4 = _cases4[_sel4[0] if _sel4 else 0]
+                _cid4 = _c4["case_id"]
+                _g4, _f4 = _c4.get("gtbox") or {}, _c4.get("fullbox") or {}
+                _info4 = f"**{_cid4}** — tumor Dice: semi-oracle **{_pc4((_g4.get('tumor') or {}).get('dice'))}**, autonomous **{_pc4((_f4.get('tumor') or {}).get('dice'))}**."
+                if _dk4 == "pancreas":
+                    _info4 += f" Organ: {_pc4((_g4.get('organ') or {}).get('dice'))} → {_pc4((_f4.get('organ') or {}).get('dice'))}."
+                st.markdown(_info4)
+
+                _gtdir4 = os.path.join(BASE_DIR, "mmkg_cache_ud3", _cid4, "gt")
+                _prcache = "mmkg_cache_ud4" if _c4.get("pred_cache") == "ud4" else "mmkg_cache_ud3"
+                _prdir4 = os.path.join(BASE_DIR, _prcache, _cid4, "pred")
+                _cL4, _cR4 = st.columns(2)
+                with _cL4:
+                    st.markdown(f"**Ground Truth** · {_cid4}")
+                    _ud_multi_render(_gtdir4, "ud4gt")
+                with _cR4:
+                    _plabel = ("SAM3 pred · tumor-only" if _dk4 == "lits" else "SAM3 pred · organ + tumor")
+                    st.markdown(f"**{_plabel}** · {_cid4}")
+                    _ud_multi_render(_prdir4, "ud4pred")
+                st.caption("3D shows the **FINAL delivered prediction** vs ground truth — LiTS predicted "
+                           "tumor-only (liver taken from GT), pancreas predicts organ + tumor. GT meshes are "
+                           "the identical public labels (reused); the **autonomous** run is reported as "
+                           "metrics. Inference to reproduce either mode ships in `inference/`.")
+
+    elif _ud_batch == "Try 5":
+        # ============================ TRY 5 ============================
+        # First FLARE delivery carrying full 3D volumes — Try 4's FLARE component
+        # was 2D test slices only (mmkg_cache_ud3/flare_sam3.json). Because
+        # ingest_ud5.py writes the standard metadata/meshes/volume contract, both
+        # sides render through render_flare22_case, i.e. the same 3D + axial /
+        # coronal / sagittal viewer the pancreas, LiTS and FLARE GT cases use.
+        _UD5 = os.path.join(BASE_DIR, "mmkg_cache_ud5", "ud5_index.json")
+        if not os.path.exists(_UD5):
+            st.warning("No Try 5 (`flare23_full`) delivery ingested yet — run "
+                       "`python ingest_ud5.py` over `Coworker outputs/try 5/"
+                       "flare23_full-.../flare23_full`.")
+        else:
+            _u5 = json.load(open(_UD5, encoding="utf-8"))
+            _c5s = _u5.get("cases", [])
+            if not _c5s:
+                st.info("Try 5 index is empty — run `python ingest_ud5.py`.")
+            else:
+                _fv5 = _u5.get("flare_version", {})
+                _gap5 = _u5.get("gaps", {})
+                _pl5 = _u5.get("per_label", {})
+                _nm5 = _u5.get("label_ids", {})
+
+                st.caption(
+                    "UD's **Try 5** — `flare23_full`: the first FLARE delivery that ships **full 3D "
+                    "volumes** (CT + ground truth + SSL prediction) rather than 2D test slices. CT is "
+                    "int16 Hounsfield; GT and prediction share the CT grid and affine on all 9 cases "
+                    "— checked in the voxels, not the headers.")
+
+                st.markdown(
+                    "<div style='background:#0f172a;border-left:4px solid #38bdf8;border-radius:8px;"
+                    "padding:12px 14px;margin:8px 0;'>"
+                    "<b style='color:#e2e8f0;'>Which FLARE this actually is</b>"
+                    "<ul style='color:#cbd5e1;font-size:.87em;margin:8px 0 0;'>"
+                    f"<li><b style='color:#38bdf8;'>Data — FLARE23.</b> {_fv5.get('data','')}</li>"
+                    f"<li><b style='color:#f59e0b;'>Organ model — FLARE22.</b> {_fv5.get('organ_model','')}</li>"
+                    f"<li><b style='color:#22c55e;'>Tumor model — FLARE23.</b> {_fv5.get('tumor_model','')}</li>"
+                    "</ul><p style='color:#94a3b8;font-size:.82em;margin:8px 0 0;'>"
+                    "The organ predictions are FLARE22-derived and only the tumor is FLARE23-derived — "
+                    "this is not one model over one dataset, and the two should not be reported as a "
+                    "single 'FLARE23 result'.</p></div>", unsafe_allow_html=True)
+
+                _ntum5 = sum(1 for c in _c5s if c.get("has_tumor"))
+                _nmiss5 = len(_gap5.get("cases_in_our_cohort_not_delivered", []))
+                _nnp5 = len(_gap5.get("labels_never_predicted", []))
+                st.markdown(f"""
+                <div class="stat-row">
+                    <div class="stat-card"><div class="number">{len(_c5s)}</div><div class="unit">cases (CT+GT+pred)</div></div>
+                    <div class="stat-card"><div class="number">{_ntum5}</div><div class="unit">with tumor (label 14)</div></div>
+                    <div class="stat-card"><div class="number" style="color:#f59e0b">{_nmiss5}</div><div class="unit">of our 11 not delivered</div></div>
+                    <div class="stat-card"><div class="number" style="color:#f59e0b">{_nnp5}</div><div class="unit">organ classes never predicted</div></div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                # ---------------- what is missing ----------------
+                st.markdown("#### What's missing in this delivery")
+                _mc5 = _gap5.get("cases_in_our_cohort_not_delivered", [])
+                _mn5 = _gap5.get("labels_never_predicted_names", [])
+                st.markdown(
+                    "<div style='background:#0f172a;border-left:4px solid #f59e0b;border-radius:8px;"
+                    "padding:12px 14px;'>"
+                    "<b style='color:#e2e8f0;'>Gaps against our FLARE23 cohort and against the GT it ships</b>"
+                    "<ul style='color:#cbd5e1;font-size:.87em;margin:8px 0 0;'>"
+                    f"<li><b>{len(_mc5)} of our 11 FLARE23 subjects are not in this delivery:</b> "
+                    f"{', '.join(_mc5) if _mc5 else 'none'} — the 9 delivered cases match our own GT "
+                    f"label sets exactly.</li>"
+                    f"<li><b>{len(_mn5)} organ classes are delivered as GT but never predicted:</b> "
+                    f"{', '.join(_mn5) if _mn5 else 'none'}. Two whole-abdomen cases carry all 13 organs "
+                    f"in GT, but the model only ever outputs liver / right kidney / spleen / pancreas / "
+                    f"left kidney (+ tumor), so those 8 have no prediction to score against.</li>"
+                    "<li><b>Prompting:</b> predictions are GT-box prompted (semi-oracle). There is no "
+                    "autonomous/full-box run here, unlike Try 4 — so these Dice values are an upper "
+                    "bound, not a deployable number.</li>"
+                    "</ul></div>", unsafe_allow_html=True)
+
+                # ---------------- per-label coverage ----------------
+                st.markdown("#### Per-label coverage & agreement")
+                _rows5 = []
+                for _lid, _d in sorted(_pl5.items(), key=lambda kv: int(kv[0])):
+                    # keep numeric columns numeric — a mixed float/str column
+                    # fails Arrow serialization and Streamlit only recovers by
+                    # coercing the whole column to text
+                    _rows5.append({
+                        "Label": f"{_lid} · {_d.get('name')}",
+                        "Cases with GT": _d.get("n_cases_gt"),
+                        "Cases predicted": _d.get("n_cases_predicted"),
+                        "Mean Dice": _d.get("mean_dice"),
+                        "Status": ("predicted" if _d.get("n_cases_predicted")
+                                   else "GT ONLY — never predicted"),
+                    })
+                st.dataframe(_rows5, width="stretch", hide_index=True)
+                st.caption("Dice is recomputed here from the delivered volumes, independently of the "
+                           "manifest — the two agree to <0.006 on every case.")
+
+                # ---------------- per-case viewer ----------------
+                st.divider()
+                _ids5 = [c["case_id"] for c in _c5s]
+                _sel5 = st.selectbox(
+                    "Case", _ids5, key="ud5_case",
+                    format_func=lambda i: (
+                        f"{i} — " + (f"tumor {next(c for c in _c5s if c['case_id']==i).get('tumor_cm3')} cm³"
+                                     if next(c for c in _c5s if c["case_id"] == i).get("has_tumor")
+                                     else f"{len(next(c for c in _c5s if c['case_id']==i)['gt_labels'])} organs, no tumor")))
+                _c5 = next(c for c in _c5s if c["case_id"] == _sel5)
+
+                _grid5 = "×".join(str(s) for s in _c5.get("shape", []))
+                _sp5 = "×".join(str(s) for s in _c5.get("voxel_spacing_mm", []))
+                st.markdown(f"""
+                <div class="stat-row">
+                    <div class="stat-card"><div class="number">{_grid5}</div><div class="unit">grid (voxels)</div></div>
+                    <div class="stat-card"><div class="number">{_sp5}</div><div class="unit">spacing (mm)</div></div>
+                    <div class="stat-card"><div class="number">{_c5.get('orientation','—')}</div><div class="unit">orientation</div></div>
+                    <div class="stat-card"><div class="number">{_c5.get('tumor_cm3') if _c5.get('has_tumor') else '—'}</div><div class="unit">tumor cm³ (GT)</div></div>
+                    <div class="stat-card"><div class="number">{_c5.get('tumor_lesions') if _c5.get('has_tumor') else '—'}</div><div class="unit">lesion count</div></div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                _dr5 = []
+                for _lid in _c5.get("gt_labels", []):
+                    _d = (_c5.get("dice") or {}).get(str(_lid))
+                    _gv = (_c5.get("gt_volumes_cm3") or {}).get(str(_lid))
+                    _pv = (_c5.get("pred_volumes_cm3") or {}).get(str(_lid))
+                    _dr5.append({
+                        "Label": f"{_lid} · {_nm5.get(str(_lid), _lid)}",
+                        "Dice": _d,
+                        "GT cm³": _gv,
+                        "Pred cm³": _pv,
+                        "Δ cm³": (round(_pv - _gv, 2)
+                                  if (_pv is not None and _gv is not None) else None),
+                        "Predicted": "yes" if _d is not None else "NO — GT only",
+                    })
+                st.dataframe(_dr5, width="stretch", hide_index=True)
+                if _c5.get("not_predicted_names"):
+                    st.warning(f"**{len(_c5['not_predicted_names'])} structures in this case's ground "
+                               f"truth have no prediction:** {', '.join(_c5['not_predicted_names'])}. "
+                               f"They are shown in the GT view below and are simply absent from the "
+                               f"prediction view — that gap is the delivery's, not a rendering failure.")
+
+                _view5 = st.radio("View", ["Ground truth", "SSL prediction", "Side-by-side 3D"],
+                                  horizontal=True, key="ud5_view")
+                if _view5 == "Side-by-side 3D":
+                    # controls=False: render_flare22_case lays its toggles out in
+                    # st.columns, which cannot be nested inside these columns
+                    _s1, _s2 = st.columns(2)
+                    with _s1:
+                        st.markdown(f"**Ground truth** · {_sel5}")
+                        render_flare22_case({"cache_dir": os.path.join(_sel5, "gt")},
+                                            key_prefix="ud5cmpg", three_h=430,
+                                            show_slices=False, controls=False,
+                                            cache_root="mmkg_cache_ud5")
+                    with _s2:
+                        st.markdown(f"**SSL prediction** · {_sel5}")
+                        render_flare22_case({"cache_dir": os.path.join(_sel5, "pred")},
+                                            key_prefix="ud5cmpp", three_h=430,
+                                            show_slices=False, controls=False,
+                                            cache_root="mmkg_cache_ud5")
+                    st.caption("Same camera, same label colours. Structures present on the left and "
+                               "missing on the right are the never-predicted classes listed above.")
+                else:
+                    _side5 = "gt" if _view5 == "Ground truth" else "pred"
+                    st.markdown(f"**{_view5}** · {_sel5} — 3D surfaces, per-structure visibility and "
+                                f"opacity, plus axial / coronal / sagittal CT with the mask overlay.")
+                    render_flare22_case({"cache_dir": os.path.join(_sel5, _side5)},
+                                        key_prefix=f"ud5_{_side5}", three_h=520,
+                                        show_slices=True, controls=True, slices_default=False,
+                                        cache_root="mmkg_cache_ud5")
+
+                _prev5 = os.path.join(BASE_DIR, "Coworker outputs", "try 5",
+                                      "flare23_full-20260725T082046Z-1-001", "flare23_full",
+                                      "previews", f"{_sel5}_triplanar.png")
+                if os.path.exists(_prev5):
+                    with st.expander("UD's own triplanar preview for this case", expanded=False):
+                        st.image(_prev5, width="stretch")
 
 
-with mod_cmh4d:
+if _active_module == "cmh4d":
     st.markdown("""
     <div class="platform-header">
         <div>
@@ -5830,7 +7492,7 @@ with mod_cmh4d:
                    "magnified for visibility.")
 
 
-with mod_difflab:
+if _active_module == "difflab":
     st.markdown("""
     <div class="platform-header">
         <div>
@@ -5877,6 +7539,140 @@ with mod_difflab:
                        "sharpness/detail — and that some of it is **invented** by the model, not measured. "
                        "This is the runnable-on-1080Ti instance of the diffusion family; the heavier 3D/4D "
                        "generative methods (GaussianObject for the branching tree, video/world models) are larger lifts.")
+
+    # ---- 3D reconstruction FROM the diffusion output ----------------------
+    # The per-slice restoration above is what the slices were always for: run it
+    # over the whole z-sweep, stack the restored slices, reconstruct a 3D object.
+    st.markdown("---")
+    st.markdown("### From slices → a 3D object")
+    _d3p = os.path.join(BASE_DIR, "mmkg_cache_diffusion", "diffusion_3d.json")
+    if not os.path.exists(_d3p):
+        st.info("No diffusion 3D reconstruction built yet. Run `python diffusion_airway_3d.py` — it runs the "
+                "same SD-Turbo restoration over the **whole axial z-sweep** (every slice, per PEEP), stacks the "
+                "restored slices, and reconstructs a real 3D airway object from that diffusion-restored stack.")
+    else:
+        with open(_d3p) as _f:
+            _d3 = json.load(_f)
+        _cases3 = {c["peep"]: c for c in _d3.get("cases", [])}
+        st.caption(
+            "The per-slice restoration above is run over the **entire axial sweep**, the restored slices are "
+            "**stacked into a volume**, and a real **3D airway object is reconstructed** from that stack (central-"
+            "airway / trachea cast, same pipeline as the CMH 3D/4D tabs). Below: the reconstruction from the **raw** "
+            "8-bit stack vs. from the **diffusion-restored** stack — Play morphs between them. ⚠️ SD-Turbo is trained "
+            "on natural images and **does not preserve the air-lumen signal** the segmentation needs (it fills the dark "
+            "lumen with invented texture), so the diffusion reconstruction **fuses** the restored stack with the "
+            "measured stack to re-anchor the lumen; the per-case **diffusion weight** is shown on the viewer. The "
+            "geometry is genuine, but this is a **capability demo, not a faithful medical reconstruction** "
+            "(no HU, 8-bit video → trachea-level geometry only).")
+        if not _cases3:
+            st.warning("No cases in diffusion_3d.json.")
+        else:
+            _pp3 = sorted(_cases3)
+            _cc1, _cc2 = st.columns([3, 1])
+            with _cc1:
+                _selp3 = st.radio("PEEP case", _pp3, horizontal=True,
+                                  format_func=lambda p: f"PEEP {p} cm H₂O", key="diff3d_peep")
+            with _cc2:
+                _fps3 = st.slider("Play FPS", 1, 6, 2, key="diff3d_fps")
+            _case3 = _cases3[_selp3]
+
+            _mca, _mcb = st.columns(2)
+            with _mca:
+                st.markdown("**Raw stack** · air-inverted coronal MIP")
+                st.markdown(f'<img src="{_case3["raw_mip"]}" style="width:100%;border-radius:8px;border:1px solid #1f2937;">',
+                            unsafe_allow_html=True)
+            with _mcb:
+                st.markdown("**Diffusion-restored stack** · same MIP")
+                st.markdown(f'<img src="{_case3["diff_mip"]}" style="width:100%;border-radius:8px;border:1px solid #1f2937;">',
+                            unsafe_allow_html=True)
+            st.caption(f"The {_case3['n_slices']} stacked axial slices the 3D object is reconstructed from "
+                       "(trachea = bright central column).")
+
+            _lc3 = _d3.get("label_config", {})
+            _lmap3 = {lid: {"name": c.get("name", lid), "rgb": c.get("rgb", [95, 180, 240]), "show": True}
+                      for lid, c in _lc3.items()}
+            _opac3 = {lid: 0.97 for lid in _lc3}
+
+            def _orient3(a):
+                o = a.copy(); o[:, 0] = a[:, 2]; o[:, 1] = -a[:, 0]; o[:, 2] = -a[:, 1]
+                return o
+
+            def _dec3(m):
+                _nb = m.get("normals_b64")
+                return {"verts": _orient3(np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3)),
+                        "faces": np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3),
+                        "normals": _orient3(np.frombuffer(base64.b64decode(_nb), np.float32).reshape(-1, 3)) if _nb else None,
+                        "n_verts": m["n_verts"], "n_faces": m["n_faces"]}
+
+            _wcfg = _case3.get("diff_cfg", {}).get("w")
+            _difflab = "Diffusion-restored stack" + (f" (w={_wcfg:g})" if isinstance(_wcfg, (int, float)) else "")
+            _frames3, _flabels3 = [], []
+            for _src3, _lab3 in [("raw", "Raw 8-bit stack"), ("diff", _difflab)]:
+                _mset3 = _case3.get(_src3, {}).get("meshes", {})
+                if _mset3:
+                    _frames3.append({lid: _dec3(m) for lid, m in _mset3.items()})
+                    _flabels3.append(_lab3)
+            if not _frames3:
+                st.warning("No airway mesh could be reconstructed for this case.")
+            else:
+                _views3 = [
+                    {"name": "Anterior", "dir": [0, 0, 1], "up": [0, 1, 0]},
+                    {"name": "Posterior", "dir": [0, 0, -1], "up": [0, 1, 0]},
+                    {"name": "Left", "dir": [1, 0, 0], "up": [0, 1, 0]},
+                    {"name": "Right", "dir": [-1, 0, 0], "up": [0, 1, 0]},
+                    {"name": "Superior", "dir": [0, 1, 0], "up": [0, 0, 1]},
+                    {"name": "Inferior", "dir": [0, -1, 0], "up": [0, 0, -1]},
+                ]
+                components.html(
+                    build_4d_viewer_html({}, _frames3, _lmap3, _opac3, frame_labels=_flabels3,
+                                         height=560, fps=_fps3, views=_views3),
+                    height=585, scrolling=False)
+                st.caption("Drag to orbit; views A/P/L/R/Sup/Inf (top-left). **Play** morphs raw-stack ↔ "
+                           "diffusion-stack reconstruction. The geometry tracks the measured trachea (it has to — the "
+                           "lumen signal is re-anchored from the raw stack); the diffusion contributes the restored "
+                           "caliber/detail. The **collapsed cases need a lower diffusion weight** to stay on the "
+                           "trachea axis — the more collapsed the airway, the less the per-slice diffusion can "
+                           "contribute before its invented texture corrupts the recovered geometry.")
+
+    # ---- 4D fly-through: per-phase diffusion objects + endoluminal camera --------
+    st.markdown("---")
+    st.markdown("### 4D fly-through — per-phase 3D objects + endoluminal camera")
+    _d4p = os.path.join(BASE_DIR, "mmkg_cache_diffusion", "diffusion_4d.json")
+    if not os.path.exists(_d4p):
+        st.info("No 4D fly-through built yet. Run `python diffusion_airway_4d.py` — it diffusion-restores "
+                "the z-sweep (clean trachea + body) and every phase of the cine (the real motion), then builds "
+                "a per-phase parametric airway tube + an endoluminal camera path.")
+    else:
+        with open(_d4p) as _f:
+            _d4 = json.load(_f)
+        _cases4 = {c["peep"]: c for c in _d4.get("cases", [])}
+        _lc4 = _d4.get("label_config", {})
+        if not _cases4:
+            st.warning("No cases in diffusion_4d.json.")
+        else:
+            st.caption(
+                "Each cine phase is **diffusion-restored and reconstructed into its own 3D airway object** — the "
+                "sequence is the **4D**. Three panels play on **one clock**: (1) the original measured cine "
+                "(air-inverted), (2) the 4D airway object morphing across phases with a marker showing the camera "
+                "location, (3) an **endoluminal fly-through** — a camera travelling down the centerline *inside* "
+                "the airway as it widens/narrows, with the translucent surrounding tissue around it. ⚠️ 8-bit "
+                "video, no HU: geometry is trachea-level and the diffusion invents texture (lumen re-anchored from "
+                "the measured stack) — capability demo, **not clinical**. The body shell is the de-identified "
+                "tissue slab (corner PHI cropped), shown translucent.")
+            _pp4 = sorted(_cases4)
+            _c41, _c42 = st.columns([3, 1])
+            with _c41:
+                _selp4 = st.radio("PEEP case", _pp4, horizontal=True,
+                                  format_func=lambda p: f"PEEP {p} cm H₂O", key="diff4d_peep")
+            with _c42:
+                _fps4 = st.slider("Play FPS", 1, 15, 6, key="diff4d_fps")
+            _case4 = _cases4[_selp4]
+            components.html(build_airway_flythrough_html(_case4, _lc4, height=520, fps=_fps4),
+                            height=520 + 120, scrolling=False)
+            st.caption(f"PEEP {_selp4}: **{_case4.get('n_phases')} phases**, "
+                       f"{_case4.get('station_count')}×{_case4.get('ring_count')} tube, caliber amplitude "
+                       f"×{_case4.get('ampl')}. In-viewer sliders set body/airway opacity, fly-through FOV and "
+                       "speed; drag panel 2 to orbit; press Pause to scrub the time slider.")
 
 
 def build_airway_scrub_html(frames_b64, height=440, fps=6):
@@ -6033,6 +7829,468 @@ show(0);
 
 
 # ============================================================================
+# MODULE: AIRWAY ENDOSCOPY 3D  (new endoscopy cohort — DIFFERENT subject from CT)
+# placed BEFORE MODULE 6 because the 4D block calls st.stop() (which would halt
+# the whole script before this tab's content renders).
+# ============================================================================
+@st.cache_data(show_spinner=False)
+def _load_endoscopy():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                     "mmkg_cache_endoscopy", "endoscopy_3d.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
+
+
+@st.cache_data(show_spinner=False)
+def _load_endo_frames(scope):
+    p = os.path.join(BASE_DIR, "mmkg_cache_endoscopy", "frames", scope + ".json")
+    return json.load(open(p))["frames_b64"] if os.path.exists(p) else None
+
+
+@st.cache_data(show_spinner=False)
+def _load_mast3r_recovery():
+    """Additive foundation-model (MASt3R) recovery of clips COLMAP couldn't solve. Separate cache;
+    endoscopy_3d.json (the COLMAP reconstructions) is never touched. Returns (by_scope, meta)."""
+    p = os.path.join(BASE_DIR, "mmkg_cache_endoscopy", "mast3r_recovery.json")
+    if not os.path.exists(p):
+        return {}, None
+    j = json.load(open(p, encoding="utf-8"))
+    by_scope = {c["scope"]: c for c in j.get("cases", [])}
+    return by_scope, j
+
+
+def _decode_endo_mesh(m):
+    """mesh['1'] dict (base64) -> viewer arrays."""
+    return {"1": {
+        "verts":   np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3),
+        "faces":   np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3),
+        "normals": np.frombuffer(base64.b64decode(m["normals_b64"]), np.float32).reshape(-1, 3),
+        "n_verts": m["n_verts"], "n_faces": m["n_faces"]}}
+
+
+def _frame_player_html(frames_b64, h=520):
+    """Linear frame-by-frame player: slider + prev/next + play/pause + counter. Shows the exact
+    undistorted frames that built the 3D, so surface texture ties back to the source clip."""
+    uris = "[" + ",".join('"data:image/jpeg;base64,' + f + '"' for f in frames_b64) + "]"
+    return ("""
+<div style="width:100%;height:__H__px;background:#0a0e1a;border-radius:10px;overflow:hidden;
+     display:flex;flex-direction:column;font-family:system-ui">
+  <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative">
+    <img id="fp" draggable="false" style="max-width:100%;max-height:100%;object-fit:contain"/>
+    <div id="fc" style="position:absolute;top:8px;right:12px;color:#9fb2d0;font:12px monospace;
+         background:rgba(0,0,0,.5);padding:2px 8px;border-radius:10px"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,.04)">
+    <button id="pp" style="background:rgba(255,255,255,.12);color:#dfe8f5;border:1px solid rgba(255,255,255,.2);
+        border-radius:5px;padding:4px 12px;cursor:pointer;font-size:13px">&#9654; play</button>
+    <button id="pv" style="background:rgba(255,255,255,.1);color:#cfd8e5;border:1px solid rgba(255,255,255,.18);
+        border-radius:5px;padding:4px 11px;cursor:pointer">&#9664;</button>
+    <input id="sl" type="range" min="0" max="0" value="0" style="flex:1;cursor:pointer"/>
+    <button id="nx" style="background:rgba(255,255,255,.1);color:#cfd8e5;border:1px solid rgba(255,255,255,.18);
+        border-radius:5px;padding:4px 11px;cursor:pointer">&#9654;</button>
+  </div>
+</div>
+<script>
+const F=__URIS__; const im=document.getElementById('fp'),sl=document.getElementById('sl'),
+  fc=document.getElementById('fc'),pp=document.getElementById('pp');
+let i=0,playing=false,timer=null;
+sl.max=F.length-1;
+function show(k){ i=((k%F.length)+F.length)%F.length; im.src=F[i]; sl.value=i; fc.textContent=(i+1)+' / '+F.length; }
+function play(){ playing=!playing; pp.innerHTML=playing?'&#10074;&#10074; pause':'&#9654; play';
+  if(playing){ timer=setInterval(()=>show(i+1),120);} else { clearInterval(timer);} }
+document.getElementById('pv').onclick=()=>{ if(playing)play(); show(i-1); };
+document.getElementById('nx').onclick=()=>{ if(playing)play(); show(i+1); };
+pp.onclick=play;
+sl.oninput=()=>{ if(playing)play(); show(parseInt(sl.value)); };
+show(0);
+</script>""".replace("__H__", str(h)).replace("__URIS__", uris))
+
+
+if _active_module == "endo":
+    st.markdown("### Airway Endoscopy 3D — faithful reconstruction from calibrated video")
+    st.caption(
+        "New hospital cohort: flexible **airway endoscopy** (HD) with a per-scope checkerboard "
+        "calibration. Pick a patient to see the clip, its calibration, and — where reconstructed — "
+        "a faithful **dense multi-view-stereo** 3D **airway-wall surface** — a patch of the inner "
+        "wall the scope filmed. Up-to-scale, not clinical, "
+        "and a different subject from the CT airway tabs."
+    )
+    _endo = _load_endoscopy()
+    _mrec, _mmeta = _load_mast3r_recovery()   # additive foundation-model recovery (never touches COLMAP cache)
+    if not _endo:
+        st.info("Cache missing — run `python endoscopy_ingest.py` to build "
+                "`mmkg_cache_endoscopy/endoscopy_3d.json`.")
+    else:
+        _cases = _endo["cases"]
+        def _endo_mark(c):
+            if c["recon"]["status"] == "done":
+                return "  ●3D"
+            if _mrec.get(c["scope"], {}).get("recon", {}).get("status") == "done":
+                return "  ◆M"          # recovered by the MASt3R foundation model
+            return ""
+        _opts = [c["scope"] + _endo_mark(c) for c in _cases]
+        _pick = st.radio("Patient   ( ●3D = COLMAP dense recon · ◆M = MASt3R foundation-model recovery )",
+                         _opts, horizontal=True, key="endo_pick")
+        _c = _cases[_opts.index(_pick)]
+        _cal, _clip, _rec = _c["calib"], _c["clip"], _c["recon"]
+
+        _colA, _colB = st.columns([3, 2])
+        with _colA:
+            st.markdown("**Endoscopy clip** — undistorted endoluminal frames")
+            for _sc, _s in zip(st.columns(len(_clip["stills_b64"])), _clip["stills_b64"]):
+                _sc.image(base64.b64decode(_s), use_container_width=True)
+            if _clip.get("undistort_b64"):
+                st.image(base64.b64decode(_clip["undistort_b64"]),
+                         caption="lens-distortion correction — original (left) vs undistorted (right)",
+                         use_container_width=True)
+            st.caption(f"{_clip['duration_s']}s · {_clip['fps']} fps · "
+                       f"{_clip['frame_wh'][0]}×{_clip['frame_wh'][1]}")
+        with _colB:
+            st.markdown("**Scope calibration**")
+            _bd = _cal.get("board") or [0, 0]
+            st.markdown(
+                f"- focal length: **{_cal['fx']:.0f} / {_cal['fy']:.0f}** px  \n"
+                f"- optical centre: {_cal['cx']:.0f}, {_cal['cy']:.0f}  \n"
+                f"- checkerboard: {_bd[0]}×{_bd[1]} inner corners  \n"
+                f"- reprojection RMS: **{_cal['rms_px']:.2f} px**  \n"
+                f"- rational distortion model"
+            )
+            st.caption("Up-to-scale — the board fixes lens shape, not absolute size. "
+                       "Metric mm needs a known in-frame object (pending from the hospital).")
+
+        st.markdown("**Airway-wall surface (endoscopy)** — a reconstructed *patch of the inner wall* "
+                    "the scope filmed, not a whole airway")
+        if _rec["status"] == "done":
+            _m = _rec["mesh"]["1"]
+            _meshes = {"1": {
+                "verts":   np.frombuffer(base64.b64decode(_m["verts_b64"]), np.float32).reshape(-1, 3),
+                "faces":   np.frombuffer(base64.b64decode(_m["faces_b64"]), np.int32).reshape(-1, 3),
+                "normals": np.frombuffer(base64.b64decode(_m["normals_b64"]), np.float32).reshape(-1, 3),
+                "n_verts": _m["n_verts"], "n_faces": _m["n_faces"]}}
+            _frames = _load_endo_frames(_c["scope"])
+            _fcol, _mcol = st.columns(2)
+            with _fcol:
+                st.caption("**Source frames** — step through the exact frames that built the surface")
+                if _frames:
+                    components.html(_frame_player_html(_frames, h=520), height=545, scrolling=False)
+                else:
+                    st.info("Frame cache missing — run `python endoscopy_frames_cache.py`.")
+            with _mcol:
+                st.caption("**Reconstructed 3D** — drag to orbit · buttons are camera views, **not anatomical**")
+                components.html(
+                    build_threejs_viewer(_meshes, {"1": _endo["label_config"]["1"]}, {"1": 1.0}, height=520,
+                                         views=[("Front", "A"), ("Back", "P"), ("Left", "L"),
+                                                ("Right", "R"), ("Top", "S"), ("Bottom", "I")]),
+                    height=545, scrolling=False)
+            st.caption(f"{_rec['n_frames_reg']} frames registered · {_rec['n_pts_dense']:,} dense MVS points · "
+                       f"Poisson surface {_m['n_faces']:,} faces · **up-to-scale** (no metric size) · an open "
+                       f"wall patch in its own coordinate frame — not a closed tube, not anatomically oriented.")
+        elif _rec["status"] == "attempted":
+            st.info("Reconstruction **attempted** — this clip did **not** yield a faithful surface "
+                    "(low parallax / diffuse or degenerate dense cloud). Not shown, to avoid "
+                    "displaying misleading geometry — the honest outcome for a hard monocular clip.")
+            if _rec.get("reason"):
+                st.caption(_rec["reason"])
+        else:
+            st.info("Reconstruction **pending** for this patient — calibration is ready; the "
+                    "SfM → dense-MVS pilot just hasn't been run on this clip yet.")
+
+        # --- Additive foundation-model (MASt3R) recovery / trust cross-check ---
+        _mr = _mrec.get(_c["scope"]) if _mrec else None
+        if _mr and _mr.get("recon", {}).get("status") == "done" and _mmeta:
+            _mrc = _mr["recon"]
+            _mmeshes = _decode_endo_mesh(_mrc["mesh"]["1"])
+            _val = _mmeta.get("validation") or {}
+            _cc = _val.get("cross_check") or {}
+            _is_val = (_c["scope"] == _val.get("scope"))
+            st.divider()
+            if _is_val:
+                st.markdown("**Trust cross-check — the *same* clip, solved independently by MASt3R**")
+                st.caption("COLMAP solved this clip (surface above). We also ran the foundation model on the "
+                           "very same frames: if two independent engines agree here, that is the evidence "
+                           "MASt3R is *measuring*, not inventing, on the clips COLMAP could not solve.")
+            else:
+                st.markdown("**Recovered with a foundation model (MASt3R)** — COLMAP produced no usable "
+                            "surface for this clip; a feed-forward SfM model recovered a candidate")
+            _fc2, _mc2 = st.columns(2)
+            with _fc2:
+                st.caption("**Source frames**")
+                for _s in (_mr.get("clip", {}).get("stills_b64") or []):
+                    st.image(base64.b64decode(_s), use_container_width=True)
+            with _mc2:
+                st.caption("**MASt3R 3D** — drag to orbit · camera views, not anatomical")
+                components.html(
+                    build_threejs_viewer(_mmeshes, {"1": _mmeta["label_config"]["1"]}, {"1": 1.0},
+                                         height=460, bg_color="16202f",
+                                         views=[("Front", "A"), ("Back", "P"), ("Left", "L"),
+                                                ("Right", "R"), ("Top", "S"), ("Bottom", "I")]),
+                    height=485, scrolling=False)
+            _q = _mrc.get("qc", {})
+            _ptl = "points (percentile fallback)" if _mrc.get("confidence") == "low" else "confident points"
+            _cap = (f"{_mrc.get('n_frames_reg', 0)} views · {_mrc.get('n_pts_dense', 0):,} {_ptl} · "
+                    f"{_q.get('n_faces', 0):,} faces · extent {_q.get('extent')} · **up-to-scale**")
+            if _cc.get("available"):
+                _fit = int(100 * _cc.get("overlap_fitness", 0))
+                _cap += ("  \n**Trust cross-check vs COLMAP on 16-V1** (align + overlap): inlier RMSE **"
+                         f"{_cc.get('inlier_rmse_norm')}** of object size at ~{_fit}% overlap — "
+                         + ("the two independent engines **agree** where both reconstructed → MASt3R is "
+                            "*measuring*, not inventing." if _cc.get("agree")
+                            else "the engines **differ** — treat this recovered geometry as a candidate only."))
+            st.caption(_cap)
+            if _mrc.get("confidence") == "low":
+                st.warning(f"**Low-confidence recovery** — no point cleared the standard confidence gate "
+                           f"(max {_mrc.get('conf_max')}); the surface used the percentile fallback. Shown "
+                           f"for completeness; the weakest of the MASt3R recoveries. COLMAP also failed here.")
+            st.info("MASt3R is a **feed-forward foundation model** (naver, CC BY-NC-SA, non-commercial "
+                    "research). It is **additive**: the COLMAP reconstructions are unchanged and COLMAP "
+                    "remains the cross-check. Up-to-scale — **not** a metric clinical measurement.")
+
+        st.warning(
+            "**Faithful** dense multi-view-stereo from calibrated endoscopy — geometry from real "
+            "image correspondences, **no generative infill / hallucination**. **Up-to-scale** (not "
+            "metric). Research/demo, **not clinical**. This is a **different subject** from the CT "
+            "airway (PEEP) tabs — shared patient labels are coincidental."
+        )
+
+
+# ============================================================================
+# MODULE: WHOLE AIRWAY (CT) — the complete airway tree, real 0.6mm CT.
+# Endoscopy shows local mucosa; this shows how the WHOLE airway is built:
+#   (1) the patient's actual clinical VR segmentation (de-identified rotation),
+#   (2) an interactive reference bronchial tree from a public CT.
+# ============================================================================
+def _airway_360_html(frames_b64, h=470):
+    """Drag-to-rotate turntable of the de-identified VR airway rotation frames."""
+    uris = "[" + ",".join('"data:image/jpeg;base64,' + f + '"' for f in frames_b64) + "]"
+    return ("""
+<div id="w" style="position:relative;width:100%;height:__H__px;background:#0a0e1a;border-radius:10px;
+     overflow:hidden;cursor:ew-resize;user-select:none;display:flex;align-items:center;justify-content:center">
+  <img id="im" draggable="false" style="max-width:100%;max-height:100%;object-fit:contain"/>
+  <div id="hint" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#9fb2d0;
+       font:13px system-ui;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px">◄ drag to rotate ►</div>
+</div>
+<script>
+const F=__URIS__; let i=0,drag=false,lx=0,auto=true;
+const im=document.getElementById('im'),w=document.getElementById('w'),hint=document.getElementById('hint');
+function show(k){i=((k%F.length)+F.length)%F.length; im.src=F[i];}
+show(0);
+function step(){ if(auto){ show(i+1); setTimeout(step,140);} }
+setTimeout(step,500);
+function start(x){drag=true;lx=x;auto=false;hint.style.opacity=.4;}
+function move(x){ if(!drag)return; const d=x-lx; if(Math.abs(d)>9){ show(i+(d>0?1:-1)); lx=x; } }
+w.addEventListener('mousedown',e=>start(e.clientX));
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('mousemove',e=>move(e.clientX));
+w.addEventListener('touchstart',e=>start(e.touches[0].clientX),{passive:true});
+w.addEventListener('touchmove',e=>move(e.touches[0].clientX),{passive:true});
+window.addEventListener('touchend',()=>drag=false);
+</script>""".replace("__H__", str(h)).replace("__URIS__", uris))
+
+
+@st.cache_data(show_spinner=False)
+def _load_airway_rot():
+    base = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh_airway")
+    out = {}
+    for peep in ("5", "7", "8"):
+        d = os.path.join(base, "peep" + peep)
+        if not os.path.isdir(d):
+            continue
+        fs = sorted([x for x in os.listdir(d) if x.startswith("rot_") and x.endswith(".jpg")],
+                    key=lambda p: int("".join(c for c in p if c.isdigit()) or 0))
+        frames = [base64.b64encode(open(os.path.join(d, f), "rb").read()).decode() for f in fs]
+        if frames:
+            out[peep] = frames
+    return out
+
+
+@st.cache_data(show_spinner=False)
+def _load_airway_ref():
+    p = os.path.join(BASE_DIR, "mmkg_cache_airway", "reference_tree.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
+
+
+@st.cache_data(show_spinner=False)
+def _load_cmh_slice4d():
+    base = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh_slice4d")
+    out = {}
+    for peep in ("5", "7", "8"):
+        p = os.path.join(base, "peep" + peep + ".json")
+        if os.path.exists(p):
+            out[peep] = json.load(open(p))["frames_b64"]
+    return out
+
+
+@st.cache_data(show_spinner=False)
+def _load_cmh_cast():
+    """Per-PEEP airway cast (from cmh3d_airway), oriented + recentered like the 4D-tab compare."""
+    p = os.path.join(BASE_DIR, "mmkg_cache_4d", "cmh3d_airway", "series.json")
+    if not os.path.exists(p):
+        return {}
+    d = json.load(open(p))
+    out = {}
+    for fr in d.get("frames", []):
+        m = fr.get("meshes", {}).get("1")
+        if not m:
+            continue
+        v = np.frombuffer(base64.b64decode(m["verts_b64"]), np.float32).reshape(-1, 3)
+        o = np.empty_like(v); o[:, 0] = v[:, 2]; o[:, 1] = -v[:, 0]; o[:, 2] = -v[:, 1]
+        o = o - o.mean(0)
+        no = None
+        if m.get("normals_b64"):
+            nn = np.frombuffer(base64.b64decode(m["normals_b64"]), np.float32).reshape(-1, 3)
+            no = np.empty_like(nn); no[:, 0] = nn[:, 2]; no[:, 1] = -nn[:, 0]; no[:, 2] = -nn[:, 1]
+        f = np.frombuffer(base64.b64decode(m["faces_b64"]), np.int32).reshape(-1, 3)
+        peep = fr.get("label", "").replace("PEEP", "").strip()
+        out[peep] = {
+            "verts_b64": base64.b64encode(np.ascontiguousarray(o, np.float32).tobytes()).decode(),
+            "faces_b64": base64.b64encode(np.ascontiguousarray(f, np.int32).tobytes()).decode(),
+            "normals_b64": (base64.b64encode(np.ascontiguousarray(no, np.float32).tobytes()).decode()
+                            if no is not None else ""),
+        }
+    return out
+
+
+def _slice4d_html(frames_b64, mesh, color=(212, 180, 140), height=520, bg="0f1524"):
+    """Synced side-by-side: LEFT = de-identified axial CT slice player; RIGHT = 3D airway cast
+    with a blue cut-plane that sweeps along the airway's long axis in lockstep with the slice.
+    One slider/play drives both. PEEP is chosen upstream in Streamlit (the real 4th axis)."""
+    uris = "[" + ",".join('"data:image/jpeg;base64,' + f + '"' for f in frames_b64) + "]"
+    tpl = """
+<div style="font-family:system-ui">
+  <div style="display:flex;gap:10px;height:__H__px">
+    <div style="flex:1;position:relative;background:#0a0e1a;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+      <img id="im" draggable="false" style="max-width:100%;max-height:100%;object-fit:contain"/>
+      <div style="position:absolute;top:8px;left:10px;color:#9fb2d0;font:11px system-ui;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:9px">AXIAL CT SLICE &middot; de-identified &middot; head&rarr;toe</div>
+      <div id="lc" style="position:absolute;top:8px;right:10px;color:#bfe;font:12px monospace;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:9px"></div>
+    </div>
+    <div id="rp" style="flex:1;position:relative;background:#__BG__;border-radius:8px;overflow:hidden">
+      <canvas id="cv" style="display:block"></canvas>
+      <div style="position:absolute;top:8px;left:10px;color:#9fb2d0;font:11px system-ui;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:9px">3D AIRWAY CAST &middot; blue plane = this slice&#39;s level &middot; drag to orbit</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;padding:9px 2px">
+    <button id="pp" style="background:rgba(255,255,255,.14);color:#eaf1fb;border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:5px 14px;cursor:pointer;font-size:13px">&#9654; play</button>
+    <button id="pv" style="background:rgba(255,255,255,.1);color:#cfd8e5;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:5px 10px;cursor:pointer">&#9664;</button>
+    <input id="sl" type="range" min="0" max="0" value="0" style="flex:1;cursor:pointer"/>
+    <button id="nx" style="background:rgba(255,255,255,.1);color:#cfd8e5;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:5px 10px;cursor:pointer">&#9654;</button>
+  </div>
+</div>
+<script type="importmap">{ "imports": { "three":"https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const F=__URIS__;
+const im=document.getElementById('im'),sl=document.getElementById('sl'),lc=document.getElementById('lc'),pp=document.getElementById('pp');
+sl.max=F.length-1;
+function b64f(s){const b=atob(s),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Float32Array(a.buffer);}
+function b64i(s){const b=atob(s),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Uint32Array(a.buffer);}
+const verts=b64f("__VERTS__"),faces=b64i("__FACES__"),nrmB="__NORMALS__";
+const cv=document.getElementById('cv'),rp=document.getElementById('rp');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x__BG__);
+const cam=new THREE.PerspectiveCamera(35,1,0.01,100000);
+function rsize(){const w=rp.clientWidth,h=rp.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(verts,3));
+geo.setIndex(new THREE.BufferAttribute(faces,1));
+if(nrmB){geo.setAttribute('normal',new THREE.BufferAttribute(b64f(nrmB),3));}else{geo.computeVertexNormals();}
+const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(__CR__/255,__CG__/255,__CB__/255),roughness:0.62,metalness:0.05,side:THREE.DoubleSide});
+scene.add(new THREE.Mesh(geo,mat));
+geo.computeBoundingBox();const bb=geo.boundingBox;const size=new THREE.Vector3().subVectors(bb.max,bb.min);const ctr=new THREE.Vector3().addVectors(bb.min,bb.max).multiplyScalar(0.5);
+const ext=[size.x,size.y,size.z];let ax=0;if(ext[1]>ext[ax])ax=1;if(ext[2]>ext[ax])ax=2;
+const amin=[bb.min.x,bb.min.y,bb.min.z][ax],amax=[bb.max.x,bb.max.y,bb.max.z][ax];
+const S=Math.max(size.x,size.y,size.z)*1.25;
+const pl=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshBasicMaterial({color:0x39d0ff,transparent:true,opacity:0.26,side:THREE.DoubleSide,depthWrite:false}));
+const eg=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshBasicMaterial({color:0x7fe3ff,wireframe:true,transparent:true,opacity:0.55}));
+if(ax===0){pl.rotation.y=Math.PI/2;eg.rotation.y=Math.PI/2;}else if(ax===1){pl.rotation.x=Math.PI/2;eg.rotation.x=Math.PI/2;}
+scene.add(pl);scene.add(eg);
+scene.add(new THREE.HemisphereLight(0xffffff,0x222233,0.55));
+scene.add(new THREE.AmbientLight(0xffffff,0.35));
+const key=new THREE.DirectionalLight(0xffffff,0.85);scene.add(key);
+const controls=new OrbitControls(cam,cv);controls.target.copy(ctr);
+const dd=Math.max(size.x,size.y,size.z)||1;cam.position.set(ctr.x+dd*1.7,ctr.y+dd*0.25,ctr.z+dd*1.9);controls.update();
+rsize();window.addEventListener('resize',rsize);
+function setPlane(t){const p=amax-t*(amax-amin);const q=[ctr.x,ctr.y,ctr.z];q[ax]=p;pl.position.set(q[0],q[1],q[2]);eg.position.set(q[0],q[1],q[2]);}
+let i=0,playing=false,timer=null;
+function show(k){i=((k%F.length)+F.length)%F.length;im.src=F[i];sl.value=i;lc.textContent='slice '+(i+1)+' / '+F.length;setPlane(F.length>1?i/(F.length-1):0);}
+function play(){playing=!playing;pp.innerHTML=playing?'&#10074;&#10074; pause':'&#9654; play';if(playing)timer=setInterval(()=>show(i+1),130);else clearInterval(timer);}
+document.getElementById('pv').onclick=()=>{if(playing)play();show(i-1);};
+document.getElementById('nx').onclick=()=>{if(playing)play();show(i+1);};
+pp.onclick=play;sl.oninput=()=>{if(playing)play();show(parseInt(sl.value));};
+function loop(){requestAnimationFrame(loop);key.position.copy(cam.position);controls.update();ren.render(scene,cam);}
+show(0);loop();
+</script>"""
+    return (tpl.replace("__URIS__", uris).replace("__VERTS__", mesh["verts_b64"])
+            .replace("__FACES__", mesh["faces_b64"]).replace("__NORMALS__", mesh.get("normals_b64") or "")
+            .replace("__H__", str(height)).replace("__BG__", bg)
+            .replace("__CR__", str(color[0])).replace("__CG__", str(color[1])).replace("__CB__", str(color[2])))
+
+
+if _active_module == "wholeairway":
+    st.markdown("### Whole Airway — how the real airway is built")
+    st.caption("The complete airway tree — trachea → carina → main bronchi → lobar branches — from real "
+               "0.6 mm chest CT. This is the whole-airway context the endoscopy tab (local mucosal "
+               "surfaces) can't give: it shows where any scope view actually sits in the airway.")
+
+    st.markdown("#### 1 · Patient airway (CMH 16-V1) — clinical CT segmentation, de-identified")
+    _rot = _load_airway_rot()
+    if not _rot:
+        st.info("Rotation frames not found (mmkg_cache_4d/cmh_airway/peep*/rot_*.jpg).")
+    else:
+        _pe = st.radio("PEEP airway pressure (cmH₂O) — the airway changes with pressure",
+                       [p for p in ("5", "7", "8") if p in _rot], horizontal=True,
+                       format_func=lambda p: "PEEP " + p, key="airway_peep")
+        components.html(_airway_360_html(_rot[_pe]), height=490, scrolling=False)
+        st.caption("Real **Vitrea VR** airway cast from the 0.6 mm CT (CT THORAX W/O CONTRAST · "
+                   "AIRWAY 0.6 ST AXIAL · PEEP " + _pe + ") — " + str(len(_rot[_pe])) + " rotation views, "
+                   "de-identified. Drag to rotate. This is the patient's **actual** airway anatomy "
+                   "(a clinical segmentation, not something we reconstructed).")
+        st.warning("Real clinical CT airway cast (hospital Vitrea segmentation), de-identified — the "
+                   "patient's own anatomy. **Different subject** from the endoscopy cohort. PEEP 5/7/8 "
+                   "are three airway-pressure states of the same child (dynamic airway).")
+
+    st.markdown("#### 2 · Build the airway from its slices — axial CT ↔ 3D (per PEEP)")
+    st.caption("For each **2D axial CT slice** (left, playing head→toe) the blue plane on the **3D airway "
+               "cast** (right) marks where that slice sits — so you watch the whole airway assemble from its "
+               "cross-sections. The **PEEP** switch is the real 4th axis: change the airway pressure and the 3D "
+               "shape changes. Honest note: the sweep axis is *slice position* (space), **not time** — a true "
+               "breathing-cycle 4D would need a time-resolved 4D-CT.")
+    _s4 = _load_cmh_slice4d(); _cast4 = _load_cmh_cast()
+    if not _s4 or not _cast4:
+        st.info("Slice↔3D cache pending — run `python ingest_cmh_slice4d.py` (de-identified axial slices); "
+                "needs `mmkg_cache_4d/cmh3d_airway/series.json` for the cast.")
+    else:
+        _peeps4 = [p for p in ("5", "7", "8") if p in _s4 and p in _cast4]
+        _pe4 = st.radio("PEEP airway pressure (cmH₂O) — the real 4th axis", _peeps4, horizontal=True,
+                        format_func=lambda p: "PEEP " + p, key="slice4d_peep")
+        components.html(_slice4d_html(_s4[_pe4], _cast4[_pe4], height=520), height=620, scrolling=False)
+        st.caption("Left: **real de-identified axial CT** (0.6 mm, PHI cropped off). Right: our **airway cast** "
+                   "reconstructed from that stack (trachea resolves; fine bronchi don't in 8-bit video). Blue "
+                   "plane ≈ the current slice's level along the airway. **Up-to-scale, research, not clinical.**")
+        st.warning("Axial CT frames are **de-identified** — patient name / MRN / DOB / accession cropped off. "
+                   "The sweep is **slice position (space), not time** (honest labeling). Real CT segmentation, "
+                   "no generative infill.")
+
+    st.markdown("#### 3 · Reference bronchial-tree anatomy — interactive 3D")
+    _ref = _load_airway_ref()
+    if not _ref:
+        st.info("Reference airway mesh pending — being segmented from a public chest CT "
+                "(TotalSegmentator) and will render here as a rotatable/zoomable bronchial tree.")
+    else:
+        _rm = _ref["mesh"]["1"]
+        _rmesh = {"1": {
+            "verts":   np.frombuffer(base64.b64decode(_rm["verts_b64"]), np.float32).reshape(-1, 3),
+            "faces":   np.frombuffer(base64.b64decode(_rm["faces_b64"]), np.int32).reshape(-1, 3),
+            "normals": np.frombuffer(base64.b64decode(_rm["normals_b64"]), np.float32).reshape(-1, 3),
+            "n_verts": _rm["n_verts"], "n_faces": _rm["n_faces"]}}
+        components.html(build_threejs_viewer(_rmesh, {"1": _ref["label_config"]["1"]}, {"1": 1.0}, height=520),
+                        height=540, scrolling=False)
+        st.caption(_ref.get("caption", ""))
+        st.warning("Reference anatomy segmented from a **public** chest CT (TotalSegmentator airway model) — "
+                   "how a normal bronchial tree branches. **Not this patient**; anatomical reference only.")
+
+
+# ============================================================================
 # MODULE 6: 4D — Temporal 3D (array of 3D volumes scrubbed over time)
 # ============================================================================
 # 4D = a time-series of 3D segmentations. Like the 2D slice slider drags through
@@ -6041,7 +8299,7 @@ show(0);
 # placeholder time-series from a ground-truth case by evolving the tumor over T
 # frames (the organ stays as a static anchor). Real frames drop straight into
 # build_4d_viewer_html(frames=...).
-with mod_4d:
+if _active_module == "4d":
     st.markdown("""
     <div class="platform-header">
         <div>

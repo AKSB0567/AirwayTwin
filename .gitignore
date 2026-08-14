@@ -59,9 +59,18 @@ sample_4d_input/
 
 # UD coworker delivery meshes (local, regenerable from "Coworker outputs/")
 mmkg_cache_ud/
+mmkg_cache_ud2/
+mmkg_cache_ud3/
+mmkg_cache_ud4/
+mmkg_cache_ud5/
 
 # Diffusion demo before/after pairs (local, regenerable)
 mmkg_cache_diffusion/
+
+# ===== BronchoPose validation dataset (109 GB spanned zip + meshes, local only) =====
+# Public CC0 dataset (doi:10.34810/data2251) used to validate our endoscopy SfM
+# pipeline against ground-truth camera poses + airway meshes. Regenerable via download.
+bronchopose_data/
 
 # ===== Airway RAW data — NEVER COMMIT (PHI + huge) =====
 # "HCM data" = pediatric dynamic airway CT with live burned-in PHI (306 MB).
@@ -69,3 +78,37 @@ mmkg_cache_diffusion/
 # mmkg_cache_4d/ caches are read by the app; the raw sources stay local.
 HCM data/
 4DLUNG/
+
+# ===== Airway Digital Twin — inputs and generated media (NEVER COMMIT) =====
+# "Airway-Digital Twin/" holds ATM'22 (~30 GB of CT + masks, registration-gated),
+# the delivered PLY meshes and the source decks. "static/" is what the console
+# SERVES: transcoded clips, pre-rendered CT slice PNGs and decimated meshes —
+# ~240 MB, and every byte of it is regenerable from the ingests.
+Airway-Digital Twin/
+static/
+*.ply
+*.nii
+*.nii.gz
+
+# Per-case caches the ingests rebuild (large, regenerable)
+mmkg_cache_swog3d/
+mmkg_cache_endoscopy/
+mmkg_cache_airway/
+mmkg_cache_airway_ref/
+mmkg_cache_airway_twin/
+
+# Reviewer feedback is RUNTIME data, not source. It is also the one thing here
+# that could carry a named person's opinion, so it stays off GitHub entirely;
+# export the CSV from the app instead.
+mmkg_cache/*.db
+mmkg_cache/*.db-wal
+mmkg_cache/*.db-shm
+
+# Vendored third-party checkouts (MASt3R / DUSt3R / COLMAP helpers)
+tools/
+
+# Downloaded reference datasets and coworker drops
+bronchopose_val/
+SIRGLab/
+Bronco/
+deliverables/

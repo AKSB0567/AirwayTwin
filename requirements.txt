@@ -3,3 +3,9 @@ plotly>=5.18.0
 numpy>=1.24.0
 nibabel>=5.2.0
 pyvista>=0.43.0
+scipy>=1.11.0
+
+# Delivery tooling only (screenshots + demonstration video) — not needed to run
+# the app. After installing, run: playwright install chromium
+playwright>=1.40.0
+imageio-ffmpeg>=0.4.9
