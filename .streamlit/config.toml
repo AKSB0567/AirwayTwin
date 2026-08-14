@@ -1,0 +1,15 @@
+# Streamlit configuration for the demo machine.
+#
+# gatherUsageStats: Streamlit otherwise posts usage telemetry to data.streamlit.io
+# and a Fivetran webhook on every session. Harmless at a desk; on a hospital
+# network it is an outbound call nobody asked for, and it shows up in any traffic
+# capture taken during a demo. Turned off so the only traffic is the app itself.
+[browser]
+gatherUsageStats = false
+
+# The Airway Digital Twin console shows a bronchoscopy clip beside an ATM22 CT.
+# Inlining that media would make the component page hundreds of MB; served from
+# ./static it streams natively through <video>/<img>, which a sandboxed component
+# iframe is allowed to load even though it cannot fetch().
+[server]
+enableStaticServing = true

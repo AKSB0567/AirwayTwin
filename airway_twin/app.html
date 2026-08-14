@@ -1,0 +1,234 @@
+<div class="app" id="app">
+
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#56d8ff"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v7"/><path d="M12 9c0 3-3 4-4.5 6.5C6 18 6.4 21 8.6 21c1.9 0 2.2-2 2.4-4"/>
+          <path d="M12 9c0 3 3 4 4.5 6.5C18 18 17.6 21 15.4 21c-1.9 0-2.2-2-2.4-4"/>
+          <path d="M9 5h6"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="brandTitle">Airway Digital Twin</h1>
+        <small id="brandSub">Project GENESIS · pediatric airway</small>
+      </div>
+    </div>
+
+    <!-- Only the top-right panel changes with these. The clip and the three CT
+         planes stay put and follow the PATIENT, not the tab. -->
+    <nav class="modebar" role="tablist" aria-label="3D representation">
+      <button role="tab" data-mode="atm" class="active">
+        CT airway tree <span class="kbd">1</span></button>
+      <button role="tab" data-mode="recon">
+        Reconstruction <span class="kbd">2</span></button>
+      <button role="tab" data-mode="lumen">
+        Lumen &amp; rings <span class="kbd">3</span></button>
+      <button role="tab" data-mode="planning">
+        Planning <span class="kbd">4</span></button>
+    </nav>
+
+    <div class="head-right">
+      <span class="pill" id="statusPill"><i class="dot" id="statusDot"></i>
+        <span id="statusText">Case loaded</span></span>
+      <span class="pill research" title="This tool does not diagnose or recommend treatment">
+        Research use only</span>
+      <button class="iconbtn" id="helpBtn" title="Keyboard shortcuts (?)" aria-label="Shortcuts">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>
+          <path d="M9.2 9a2.8 2.8 0 1 1 3.8 2.6c-.7.3-1 .9-1 1.6v.3"/><path d="M12 17.2v.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ------------------------------------------------------ left rail -- -->
+    <section class="panel rail-l" aria-label="Patient and study">
+      <div class="panel-h"><span>Patient / Study</span><span class="chip info" id="cohortChip">—</span></div>
+      <div class="panel-b">
+
+        <div>
+          <span class="cap">Current case</span>
+          <div class="cases" id="caseList" role="listbox" aria-label="Cases"></div>
+        </div>
+
+        <div class="card">
+          <div class="row"><span class="k">Clinical region</span><b class="v" id="mRegion">—</b></div>
+          <div class="row"><span class="k">Reconstruction</span><b class="v" id="mRecon">—</b></div>
+          <div class="row"><span class="k">Reliability</span><span class="v" id="mRel"></span></div>
+          <div class="row"><span class="k">Source video</span><b class="v" id="mVideo">—</b></div>
+          <div class="row"><span class="k">Reference CT</span><b class="v" id="mAtm">—</b></div>
+        </div>
+
+        <div>
+          <span class="cap">Available evidence</span>
+          <div class="evidence" id="evidenceList"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- stage -- -->
+    <section class="panel stage" aria-label="Airway viewer">
+      <div class="panel-h">
+        <span id="stageTitle">Endoscopy, airway tree and CT</span>
+        <span class="chip" id="stageChip">—</span>
+      </div>
+
+      <div class="stagebody">
+
+        <!-- ===== pane 1 — the clinical grid ============================ -->
+        <div class="clingrid" id="paneClinical">
+
+          <div class="cell" style="grid-area:video">
+            <div class="cell-h"><span>Bronchoscopy — <b id="vidName">—</b></span>
+              <span class="chip info" id="vidChip">this patient</span></div>
+            <div class="cell-b video-b">
+              <video id="vid" playsinline muted loop preload="metadata"></video>
+              <div class="vidbar">
+                <button class="playbtn sm" id="vidPlay" aria-label="Play clip">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/></svg></button>
+                <div class="seekwrap">
+                  <!-- the band marks the only segment that reconstructed; without it
+                       a 2-minute clip implies 2 minutes of measurable airway -->
+                  <div class="seekband" id="vidBand" hidden></div>
+                  <input type="range" id="vidSeek" min="0" max="1000" value="0" step="1">
+                </div>
+                <button class="vtool tiny" id="vidJump" hidden
+                        title="Jump to the reconstructed window">window</button>
+                <span class="tl-val" id="vidTime">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- the ONLY panel that changes with the tab -->
+          <div class="cell" style="grid-area:atm">
+            <div class="cell-h"><span id="d3Title">Airway tree</span> —
+              <b id="atmName">—</b>
+              <span class="chip warn" id="atmChip">reference CT</span></div>
+            <div class="cell-b" id="atmSlot">
+              <div class="vtools" id="vtools">
+                <button class="vtool on" data-layer="lumen"><i class="swatch"
+                  style="color:#7fb6d8"></i>Surface</button>
+                <button class="vtool" data-layer="centerline"><i class="swatch"
+                  style="color:#ffc861"></i>Centerline</button>
+                <button class="vtool" data-layer="rings"><i class="swatch"
+                  style="color:#4fe3c3"></i>Rings</button>
+                <button class="vtool" id="spinBtn" title="Turntable spin (T)">Spin</button>
+                <button class="vtool" id="resetView">Reset</button>
+              </div>
+              <div class="vhint"><span>drag · orbit 360°</span><span>shift-drag · pan</span>
+                <span>wheel · zoom</span></div>
+              <div class="readout" id="readout"></div>
+              <div class="nogeo" id="nogeo" hidden>
+                <div class="inner">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff7a7a"
+                       stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>
+                    <path d="M8 8l8 8M16 8l-8 8"/></svg>
+                  <h3 id="nogeoTitle">No usable reconstruction for this clip</h3>
+                  <p class="note" id="nogeoNote"></p>
+                </div>
+              </div>
+            </div>
+            <div class="provenance" id="provenance"></div>
+          </div>
+
+          <div class="ctrow" style="grid-area:ct">
+            <div class="cell ct" data-plane="axial">
+              <div class="cell-h"><span>Axial</span><span class="tl-val slicelbl">—</span></div>
+              <div class="cell-b ct-b"><img alt="Axial CT slice"><div class="ctwait">loading…</div></div>
+              <input type="range" min="0" max="0" value="0" step="1">
+            </div>
+            <div class="cell ct" data-plane="coronal">
+              <div class="cell-h"><span>Coronal</span><span class="tl-val slicelbl">—</span></div>
+              <div class="cell-b ct-b"><img alt="Coronal CT slice"><div class="ctwait">loading…</div></div>
+              <input type="range" min="0" max="0" value="0" step="1">
+            </div>
+            <div class="cell ct" data-plane="sagittal">
+              <div class="cell-h"><span>Sagittal</span><span class="tl-val slicelbl">—</span></div>
+              <div class="cell-b ct-b"><img alt="Sagittal CT slice"><div class="ctwait">loading…</div></div>
+              <input type="range" min="0" max="0" value="0" step="1">
+            </div>
+          </div>
+        </div>
+
+        <!-- the WebGL canvas lives permanently in the top-right cell -->
+        <div class="glhost" id="glhost"><canvas id="gl"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------- right rail -- -->
+    <section class="panel rail-r" aria-label="Clinical digital twin">
+      <div class="panel-h"><span>Clinical digital twin</span><span class="chip info">3D</span></div>
+      <div class="panel-b">
+
+        <div class="card">
+          <div class="finding">
+            <h3 id="findTitle">—</h3><span class="chip" id="findChip">—</span>
+          </div>
+          <p class="note" id="findNote"></p>
+        </div>
+
+        <div style="margin-top:13px">
+          <span class="cap">Quantitative phenotype</span>
+          <div class="metrics" id="metrics"></div>
+        </div>
+
+        <!-- the CSA profile lives beside the numbers it produces, since the
+             bottom of the stage is permanently the three CT planes -->
+        <div id="profileBlock" style="margin-top:13px;display:none">
+          <div class="tl-head" style="margin-bottom:2px">
+            <span class="cap" style="margin:0">CSA along the centerline</span>
+            <span class="tl-val" id="tlVal">—</span>
+          </div>
+          <div class="profile" id="profile"></div>
+          <div class="tl-marks"><span>Proximal</span><span>Distal</span></div>
+        </div>
+
+        <div style="margin-top:13px">
+          <span class="cap">Boundary-aligned evidence chain</span>
+          <div class="chain" id="chain"></div>
+        </div>
+
+        <div id="planBlock" style="margin-top:13px;display:none">
+          <span class="cap">Virtual intervention planning</span>
+          <div class="plan-opts" id="planOpts"></div>
+          <div style="margin-top:11px">
+            <div class="tl-head" style="margin-bottom:3px">
+              <span class="cap" style="margin:0">Target lumen expansion</span>
+              <span class="tl-val" id="expandVal">0%</span>
+            </div>
+            <input type="range" id="expand" min="0" max="40" value="0" step="1">
+          </div>
+          <div class="compare" id="compare"></div>
+          <p class="note" id="planNote" style="margin-top:10px"></p>
+
+          <div style="margin-top:14px">
+            <span class="cap">Knowledge graph — this case</span>
+            <div class="kgwrap"><svg id="kgSvg"></svg></div>
+            <p class="note" id="kgNote"></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="flow" id="flow"></div>
+    <div class="disclaim" id="disclaim"></div>
+  </footer>
+
+  <div class="scrim" id="helpScrim">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+      <h2>Driving the demo</h2>
+      <p class="note">Case data streams from this machine only — the clip, the CT slices
+        and the airway mesh all come off localhost, never the internet.</p>
+      <div class="keys" id="keyList"></div>
+      <p class="note" style="margin-top:14px" id="helpFoot"></p>
+    </div>
+  </div>
+</div>
